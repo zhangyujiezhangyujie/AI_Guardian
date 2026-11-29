@@ -10,7 +10,7 @@ import {
   QUESTION_MAX_LENGTH,
   ask,
   chatSession,
-  resetChatSession
+  renameConversation
 } from '@/stores/chatSession'
 import { resolveAnswerView } from '@/utils/answerView'
 
@@ -42,9 +42,34 @@ const elapsedSeconds = computed(() => {
   return Math.max(0, Math.floor((now.value - chatSession.pendingSince) / 1000))
 })
 
-const roundCount = computed(() => {
-  return chatSession.messages.filter((m) => m.type === 'question').length
-})
+// 顶栏标题点击后可重命名
+const editingTitle = ref(false)
+const titleDraft = ref('')
+const titleInputRef = ref(null)
+
+function startRename() {
+  if (!chatSession.key) {
+    return
+  }
+  titleDraft.value = chatSession.title
+  editingTitle.value = true
+  nextTick(() => {
+    if (titleInputRef.value) {
+      titleInputRef.value.focus()
+      titleInputRef.value.select()
+    }
+  })
+}
+
+function finishRename(save) {
+  if (!editingTitle.value) {
+    return
+  }
+  if (save) {
+    renameConversation(chatSession.key, titleDraft.value)
+  }
+  editingTitle.value = false
+}
 
 function submit() {
   const question = input.value
@@ -53,12 +78,6 @@ function submit() {
   }
   input.value = ''
   ask(question)
-}
-
-function newSession() {
-  resetChatSession()
-  input.value = ''
-  focusInput()
 }
 
 function useExample(question) {
@@ -153,29 +172,34 @@ onBeforeUnmount(() => {
     :class="{ 'is-empty': isEmpty }"
   >
     <div class="chat-topbar">
-      <div
-        v-if="!isEmpty"
-        class="chat-topbar__title"
-      >
-        {{ chatSession.title || '新会话' }}
-      </div>
-      <span class="chat-session">
-        <template v-if="chatSession.sessionId">
-          会话 {{ chatSession.sessionId }} · 第 {{ roundCount }} 轮
-        </template>
-        <template v-else>
-          新会话
-        </template>
-      </span>
-      <el-button
-        v-if="!isEmpty"
-        class="chat-topbar__new"
-        text
-        :icon="EditPen"
-        @click="newSession"
-      >
-        新会话
-      </el-button>
+      <template v-if="!isEmpty">
+        <input
+          v-if="editingTitle"
+          ref="titleInputRef"
+          v-model="titleDraft"
+          class="chat-topbar__input"
+          maxlength="30"
+          aria-label="会话名称"
+          @keydown.enter.prevent="finishRename(true)"
+          @keydown.esc.prevent="finishRename(false)"
+          @blur="finishRename(true)"
+        >
+        <button
+          v-else
+          type="button"
+          class="chat-topbar__title"
+          :title="chatSession.key ? '点击重命名' : ''"
+          @click="startRename"
+        >
+          <span class="chat-topbar__text">{{ chatSession.title || '新会话' }}</span>
+          <el-icon
+            v-if="chatSession.key"
+            class="chat-topbar__edit"
+          >
+            <EditPen />
+          </el-icon>
+        </button>
+      </template>
     </div>
 
     <div
@@ -275,7 +299,6 @@ onBeforeUnmount(() => {
                 >
                   <el-icon><Document /></el-icon>
                   <span>审计详情</span>
-                  <code>{{ message.response.requestId }}</code>
                 </router-link>
               </div>
             </div>
@@ -400,29 +423,59 @@ onBeforeUnmount(() => {
 }
 
 .chat-topbar__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-width: 0;
-  overflow: hidden;
+  max-width: 60%;
+  padding: 4px 8px;
+  margin-left: -8px;
+  font: inherit;
   font-size: 15px;
   font-weight: 600;
   color: var(--el-text-color-primary);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.chat-topbar__title:hover {
+  background-color: var(--el-fill-color-light);
+}
+
+.chat-topbar__text {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.chat-session {
+.chat-topbar__edit {
   flex: none;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--el-text-color-placeholder);
+  opacity: 0;
+  transition: opacity 0.15s;
 }
 
-.is-empty .chat-session {
-  display: none;
+.chat-topbar__title:hover .chat-topbar__edit {
+  opacity: 1;
 }
 
-.chat-topbar__new {
-  flex: none;
-  margin-left: auto;
+.chat-topbar__input {
+  width: min(420px, 60%);
+  height: 32px;
+  padding: 0 10px;
+  margin-left: -8px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+  background-color: #fff;
+  border: 1px solid var(--el-color-primary-light-5);
+  border-radius: 8px;
+  outline: none;
 }
 
 /* ---------- 消息区 ---------- */
@@ -606,11 +659,6 @@ onBeforeUnmount(() => {
   background-color: var(--el-fill-color-light);
 }
 
-.chat-actions__link code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px;
-  color: var(--el-text-color-placeholder);
-}
 
 /* ---------- 等待状态 ---------- */
 .chat-loading {

@@ -6,7 +6,7 @@ vi.mock('../src/api/chat.js', () => ({
   sendQuestion: (...args) => sendQuestion(...args)
 }))
 
-const { ask, chatSession, chatStore, resetChatSession, clearConversations, selectConversation, deleteConversation, QUESTION_MAX_LENGTH } = await import('../src/stores/chatSession')
+const { ask, chatSession, chatStore, resetChatSession, clearConversations, selectConversation, deleteConversation, renameConversation, QUESTION_MAX_LENGTH } = await import('../src/stores/chatSession')
 
 function deferred() {
   let resolve
@@ -123,5 +123,18 @@ describe('chatSession.ask', () => {
     d.resolve(fakeResponse())
     await running
     expect(chatStore.conversations).toHaveLength(0)
+  })
+
+  it('重命名：去除空白、截断 30 字，空白或不存在的会话不改', async () => {
+    sendQuestion.mockResolvedValue(fakeResponse())
+    await ask('原标题')
+    const key = chatSession.key
+    expect(renameConversation(key, '  新 \n 标题 ')).toBe(true)
+    expect(chatSession.title).toBe('新 标题')
+    expect(renameConversation(key, '   ')).toBe(false)
+    expect(chatSession.title).toBe('新 标题')
+    expect(renameConversation('nope', 'x')).toBe(false)
+    renameConversation(key, '字'.repeat(40))
+    expect(chatSession.title).toHaveLength(30)
   })
 })
