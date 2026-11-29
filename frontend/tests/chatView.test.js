@@ -10,7 +10,7 @@ vi.mock('../src/api/chat.js', () => ({
 
 const { mount } = await import('./helpers/mount')
 const { default: ChatView } = await import('../src/views/ChatView.vue')
-const { resetChatSession, clearConversations, chatStore } = await import('../src/stores/chatSession')
+const { resetChatSession, clearConversations, chatStore, chatSession } = await import('../src/stores/chatSession')
 const { CASES } = await import('../src/mock/fixtures/cases')
 const { buildExchange } = await import('../src/mock/fixtures/builder')
 
@@ -41,8 +41,10 @@ function sendButton() {
   return mounted.el.querySelector('.chat-input .chat-send')
 }
 
-function newSessionButton() {
-  return mounted.el.querySelector('.chat-topbar__new')
+// “新会话”按钮在侧边栏（App.vue），这里直接调用 store
+async function newSession() {
+  resetChatSession()
+  await flush()
 }
 
 async function type(value) {
@@ -125,9 +127,11 @@ describe('ChatView', () => {
     expect(mounted.el.querySelector('.chat-loading')).toBeNull()
     expect(mounted.el.querySelector('.chat-row--assistant .answer-card')).not.toBeNull()
     expect(sendButton().disabled).toBe(false)
-    expect(mounted.el.querySelector('.chat-session').textContent).toContain('第 1 轮')
     expect(mounted.el.querySelector('.chat-topbar__title').textContent).toContain('公司员工有哪些福利？')
     expect(mounted.el.querySelector('.chat-actions a').getAttribute('href')).toMatch(/^\/audit\/req_/)
+    // 会话编号、请求编号不直接显示在页面上
+    expect(mounted.el.querySelector('.chat-view').textContent).not.toMatch(/ses_|req_/)
+    expect(mounted.el.querySelector('.chat-topbar__new')).toBeNull()
   })
 
   it('请求失败：插入错误卡片，显示 message 与 requestId', async () => {
@@ -164,12 +168,10 @@ describe('ChatView', () => {
     await flush()
     expect(mounted.el.querySelectorAll('.chat-row')).toHaveLength(2)
 
-    expect(newSessionButton()).not.toBeNull()
-    newSessionButton().click()
-    await flush()
+    await newSession()
     expect(mounted.el.querySelectorAll('.chat-row')).toHaveLength(0)
     expect(mounted.el.querySelector('.chat-welcome')).not.toBeNull()
-    expect(mounted.el.querySelector('.chat-session').textContent).toContain('新会话')
+    expect(chatSession.sessionId).toBeNull()
     // 旧会话保留在列表中
     expect(chatStore.conversations).toHaveLength(1)
   })
@@ -179,8 +181,7 @@ describe('ChatView', () => {
     sendQuestion.mockReturnValueOnce(d.promise)
     await type('问题')
     await keydown({ key: 'Enter' })
-    newSessionButton().click()
-    await flush()
+    await newSession()
     expect(mounted.el.querySelector('.chat-loading')).toBeNull()
     expect(sendButton().disabled).toBe(true)
     await type('新会话里的问题')
@@ -190,5 +191,32 @@ describe('ChatView', () => {
     await flush()
     expect(mounted.el.querySelectorAll('.chat-row')).toHaveLength(0)
     expect(chatStore.conversations[0].messages.map((m) => m.type)).toEqual(['question', 'answer'])
+  })
+
+  it('点击顶栏标题可重命名：Enter 保存，Esc 取消，空白不保存', async () => {
+    sendQuestion.mockResolvedValueOnce(buildExchange(CASES.allSupported).response)
+    await type('年假有几天')
+    await keydown({ key: 'Enter' })
+    await flush()
+
+    const rename = async (value, key) => {
+      mounted.el.querySelector('.chat-topbar__title').click()
+      await flush()
+      const input = mounted.el.querySelector('.chat-topbar__input')
+      input.value = value
+      input.dispatchEvent(new Event('input'))
+      input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+      await flush()
+    }
+
+    await rename('  年假政策  ', 'Enter')
+    expect(mounted.el.querySelector('.chat-topbar__title').textContent).toContain('年假政策')
+    expect(chatStore.conversations[0].title).toBe('年假政策')
+
+    await rename('不保存', 'Escape')
+    expect(chatStore.conversations[0].title).toBe('年假政策')
+
+    await rename('   ', 'Enter')
+    expect(chatStore.conversations[0].title).toBe('年假政策')
   })
 })

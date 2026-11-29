@@ -99,6 +99,17 @@ export function selectConversation(key) {
   }
 }
 
+/** 重命名会话；去除首尾空白后为空时不改，超过 30 字截断。返回是否修改成功。 */
+export function renameConversation(key, title) {
+  const conversation = findConversation(key)
+  const text = typeof title === 'string' ? title.replace(/\s+/g, ' ').trim() : ''
+  if (!conversation || !text) {
+    return false
+  }
+  conversation.title = text.slice(0, TITLE_MAX_LENGTH)
+  return true
+}
+
 /** 从列表删除会话（只删浏览器里的记录，审计日志不受影响）。 */
 export function deleteConversation(key) {
   const index = chatStore.conversations.findIndex((c) => c.key === key)
