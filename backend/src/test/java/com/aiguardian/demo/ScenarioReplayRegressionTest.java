@@ -1,5 +1,6 @@
 package com.aiguardian.demo;
 
+import com.aiguardian.domain.injection.LLMInjectionClassifier;
 import com.aiguardian.domain.injection.PromptInjectionGuard;
 import com.aiguardian.domain.injection.RuleBasedInjectionDetector;
 import com.aiguardian.application.ChatCommand;
@@ -105,7 +106,8 @@ class ScenarioReplayRegressionTest {
                                                       ObjectMapper json) {
         return new ChatOrchestratorImpl(properties, retriever, mockLLM, List.of(verifier),
                 citationValidator, guards, audit, json,
-                new PromptInjectionGuard(new RuleBasedInjectionDetector(), properties));
+                new PromptInjectionGuard(new RuleBasedInjectionDetector(),
+                        new LLMInjectionClassifier(mockLLM, json, properties), properties));
     }
 
     private static void assertAuditOutcome(Scenario scenario, ChatResponse response, int httpStatus,

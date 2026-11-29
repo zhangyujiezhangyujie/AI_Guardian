@@ -91,5 +91,10 @@ public class AiGuardianProperties {
         private double threshold = 0.6;
         /** true 时隔离可疑片段；false 时只记录。 */
         private boolean quarantineEvidence = true;
+        /** 是否叠加大模型语义分类（契约 3.13）。 */
+        private boolean llmClassifier = true;
+        /** 大模型判为注入且置信度不低于该值时才采纳。 */
+        private double llmMinConfidence = 0.7;
+        private long llmTimeoutMs = 15000;
     }
 }

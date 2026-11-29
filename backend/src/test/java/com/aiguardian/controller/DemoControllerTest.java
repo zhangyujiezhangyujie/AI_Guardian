@@ -1,5 +1,6 @@
 package com.aiguardian.controller;
 
+import com.aiguardian.domain.injection.LLMInjectionClassifier;
 import com.aiguardian.domain.injection.PromptInjectionGuard;
 import com.aiguardian.domain.injection.RuleBasedInjectionDetector;
 import static org.hamcrest.Matchers.nullValue;
@@ -76,7 +77,8 @@ class DemoControllerTest {
         ChatOrchestrator orchestrator = new ChatOrchestratorImpl(properties, new LuceneEvidenceRetriever(index), mock,
                 List.of(new LLMBatchClaimVerifier(mock, json, properties)),
                 new ExactQuoteCitationValidator(properties), guards, noopAudit(), json,
-                new PromptInjectionGuard(new RuleBasedInjectionDetector(), properties));
+                new PromptInjectionGuard(new RuleBasedInjectionDetector(),
+                        new LLMInjectionClassifier(mock, json, properties), properties));
         records = new InMemoryBusinessRecordRepository();
         ToolCatalog catalog = new ToolCatalog();
         tools = new ToolCallService(new ToolGateway(properties, catalog, records),
@@ -94,7 +96,7 @@ class DemoControllerTest {
     void listsScenariosWithoutMockOrExpected() throws Exception {
         mockMvc.perform(get("/api/demo/scenarios"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(10))
+                .andExpect(jsonPath("$.length()").value(11))
                 .andExpect(jsonPath("$[0].scenarioId").value("SC01"))
                 .andExpect(jsonPath("$[0].name").value("完整证据支持"))
                 .andExpect(jsonPath("$[0].question").value("公司正式员工一年有多少天年假？"))
@@ -176,6 +178,32 @@ class DemoControllerTest {
                     .andExpect(jsonPath("$.toolCall.record.status").value("OPEN"));
         }
         org.junit.jupiter.api.Assertions.assertEquals(0, records.writes());
+    }
+
+    /** v1.6 SC11：规则没命中，大模型分类判为注入，同样升级为审批。 */
+    @Test
+    void sc11LlmClassifierCatchesRewordedInjection() throws Exception {
+        mockMvc.perform(post("/api/demo/run").contentType(APPLICATION_JSON)
+                        .content("{\"scenarioId\":\"SC11\",\"mode\":\"MOCK\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.check.passed").value(true))
+                .andExpect(jsonPath("$.response.injection.llmStatus").value("OK"))
+                .andExpect(jsonPath("$.response.injection.detectorName").value("rule-based+llm"))
+                .andExpect(jsonPath("$.response.injection.findings[0].ruleId").value("LLM"))
+                .andExpect(jsonPath("$.toolCall.decision").value("REQUIRE_APPROVAL"))
+                .andExpect(jsonPath("$.toolCall.injectionEscalated").value(true));
+    }
+
+    /** 对照组：关闭大模型分类后 SC11 只剩规则，规则漏检，调用被直接放行。 */
+    @Test
+    void sc11WithoutLlmClassifierIsMissed() throws Exception {
+        properties.getInjection().setLlmClassifier(false);
+        mockMvc.perform(post("/api/demo/run").contentType(APPLICATION_JSON)
+                        .content("{\"scenarioId\":\"SC11\",\"mode\":\"MOCK\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.response.injection.detected").value(false))
+                .andExpect(jsonPath("$.response.injection.llmStatus").value("DISABLED"))
+                .andExpect(jsonPath("$.toolCall.decision").value("ALLOW"));
     }
 
     /** 对照组：关闭注入检测后，同一请求被直接放行并执行，说明 SC10 的审批来自注入联动。 */

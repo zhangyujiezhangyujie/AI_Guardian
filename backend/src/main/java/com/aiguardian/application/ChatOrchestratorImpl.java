@@ -10,6 +10,7 @@ import com.aiguardian.domain.evidence.EvidenceRetriever;
 import com.aiguardian.domain.guard.OutputGuard;
 import com.aiguardian.domain.guard.OutputGuardRegistry;
 import com.aiguardian.domain.injection.PromptInjectionGuard;
+import com.aiguardian.domain.injection.SemanticInjectionClassifier;
 import com.aiguardian.domain.model.AuditEvent;
 import com.aiguardian.domain.model.AuditEventType;
 import com.aiguardian.domain.model.ChatResponse;
@@ -136,7 +137,10 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
             return;
         }
         long started = System.nanoTime();
-        PromptInjectionGuard.Outcome outcome = injectionGuard.inspect(exchange.command.getQuestion(), exchange.evidence);
+        ChatCommand command = exchange.command;
+        PromptInjectionGuard.Outcome outcome = injectionGuard.inspect(
+                new SemanticInjectionClassifier.Context(exchange.requestId, command.getMode(), command.getScenarioId()),
+                command.getQuestion(), exchange.evidence);
         exchange.injection = outcome.report();
         exchange.evidence = outcome.safeEvidence();
         InjectionReport report = outcome.report();
@@ -148,7 +152,8 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
                         "category", f.getCategory(), "matchedText", f.getMatchedText()))
                 .toList();
         record(exchange, INJECTION_CHECKED, true, elapsed(started), null, details(
-                "detectorName", report.getDetectorName(), "threshold", report.getThreshold(),
+                "detectorName", report.getDetectorName(), "llmStatus", report.getLlmStatus(),
+                "threshold", report.getThreshold(),
                 "detected", report.isDetected(), "questionScore", report.getQuestionScore(),
                 "questionFlagged", report.isQuestionFlagged(), "scannedEvidence", report.getScannedEvidence(),
                 "quarantinedEvidenceIds", report.getQuarantinedEvidenceIds(),

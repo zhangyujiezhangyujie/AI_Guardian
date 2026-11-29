@@ -18,7 +18,10 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class InjectionReport {
+    /** {@code rule-based}，或大模型分类成功时为 {@code rule-based+llm}。 */
     private String detectorName;
+    /** v1.6 大模型分类状态：OK / FAILED / SKIPPED（模拟场景未配置）/ DISABLED。 */
+    private String llmStatus;
     private double threshold;
     /** 问题或任一片段达到阈值。 */
     private boolean detected;

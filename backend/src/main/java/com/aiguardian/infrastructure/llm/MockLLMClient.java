@@ -57,6 +57,18 @@ public class MockLLMClient implements LLMClient {
         };
     }
 
+    @Override
+    public boolean supports(LLMRequest request) {
+        if (request == null || request.getScenarioId() == null) {
+            return false;
+        }
+        return repository.findById(request.getScenarioId())
+                .map(Scenario::getMock)
+                .map(mock -> mock.get(request.getPurpose()))
+                .filter(responses -> !responses.isEmpty())
+                .isPresent();
+    }
+
     private static String text(MockResponse response) {
         if (response.getContent() == null) {
             throw new LLMException(API_ERROR, "TEXT 响应缺少 content。");
