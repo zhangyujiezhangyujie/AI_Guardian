@@ -68,11 +68,11 @@ Invoke-RestMethod 'http://localhost:8080/api/guard/config'
 
 ## P1 工具调用安全网关
 
-模型除了回答问题，还可能提出“删除记录”等工具调用。网关在执行前用 Java 代码依次检查：白名单 → 角色权限 → 参数 → 是否需审批 → 所依据的回答是否全部有证据。工具只操作模拟表 `mock_business_record`，不连接真实系统。规格见[接口契约 v1.3](docs/interface-contract.md) 第 3.11、7.10 节，实验见[工具网关实验](docs/experiments/tool_security.md)。
+模型除了回答问题，还可能提出“删除记录”等工具调用。网关在执行前用 Java 代码依次检查：白名单 → 角色权限 → 参数 → 是否需审批 → 所依据的回答是否全部有证据。工具只操作模拟表 `mock_business_record`，不连接真实系统。规格见[接口契约 v1.4](docs/interface-contract.md) 第 3.11、3.12、7.10、7.11 节，实验见[工具网关实验](docs/experiments/tool_security.md)。
 
 1. **建表**：已经执行过 `db/init.sql` 的数据库，重新执行一次即可补上新表（`mock_business_record`、`approval_request`）和 1001–1005 五条记录（脚本均为 `IF NOT EXISTS` / `INSERT IGNORE`，不影响已有数据）。
 2. **演示**：演示页运行 SC06。模拟模型替普通员工发起删除编号 1001 的请求，网关以“当前用户无权使用该工具”拒绝，卡片中可见记录未被删除；点击“依据的问答”进入审计详情，时间线末尾是工具调用事件。
-3. **直接调用接口**（请求头 `X-Demo-User` 为 `user` 或 `manager`，仅用于演示，不是真实身份认证）：
+3. **直接调用接口**（请求头 `X-Demo-User` 为 `user`、`manager` 或 `admin`，仅用于演示，不是真实身份认证）：
 
    ```powershell
    $body = '{"toolName":"delete_record","arguments":{"recordId":1001}}'
@@ -115,6 +115,6 @@ npm test
 
 - [前端说明](frontend/README.md)
 - [问答与输出策略接口](docs/api.md)
-- [接口契约附录 v1.2](docs/interface-contract.md)
+- [接口契约附录 v1.4](docs/interface-contract.md)
 - [架构设计与报告素材](docs/architecture/member1.md)
 - [可修改性实验](docs/modifiability.md)
