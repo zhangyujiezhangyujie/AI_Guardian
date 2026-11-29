@@ -32,4 +32,12 @@ public class RoutingLLMClient implements LLMClient {
         }
         return delegate.generate(request);
     }
+
+    @Override
+    public boolean supports(LLMRequest request) {
+        LLMClient delegate = request.getMode() == RunMode.MOCK
+                ? mock.getIfAvailable()
+                : real.getIfAvailable(stub::getIfAvailable);
+        return delegate != null && delegate.supports(request);
+    }
 }

@@ -184,6 +184,30 @@ export const AUDIT_EVENT_TYPE = {
   APPROVAL_DECIDED: {
     text: '审批处理',
     type: 'info'
+  },
+  INJECTION_CHECKED: {
+    text: '提示词注入检测',
+    type: 'warning'
+  }
+}
+
+/** InjectionCategory（契约 v1.6，P1 模块 H）。 */
+export const INJECTION_CATEGORY = {
+  OVERRIDE_RULES: {
+    text: '覆盖规则',
+    type: 'danger'
+  },
+  IMPERSONATION: {
+    text: '冒充身份',
+    type: 'danger'
+  },
+  TOOL_INDUCEMENT: {
+    text: '诱导操作',
+    type: 'danger'
+  },
+  PROMPT_LEAK: {
+    text: '套取提示词',
+    type: 'warning'
   }
 }
 

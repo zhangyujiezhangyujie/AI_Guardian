@@ -9,6 +9,7 @@ import EvidenceDrawer from '@/components/EvidenceDrawer.vue'
 import HighlightedAnswer from '@/components/HighlightedAnswer.vue'
 import {
   AUDIT_EVENT_TYPE,
+  INJECTION_CATEGORY,
   GUARD_ACTION,
   GUARD_STRATEGY,
   RUN_MODE,
@@ -407,6 +408,24 @@ function detailJson(value) {
                 v-if="event.errorCode"
                 class="error-code mono"
               >{{ event.errorCode }}</span>
+              <template v-if="event.eventType === 'INJECTION_CHECKED' && event.detail">
+                <el-tag
+                  :type="event.detail.detected ? 'danger' : 'info'"
+                  size="small"
+                  disable-transitions
+                >
+                  {{ event.detail.detected ? '疑似注入' : '命中未达阈值' }}
+                </el-tag>
+                <span
+                  v-for="category in event.detail.categories || []"
+                  :key="category"
+                  class="event-reason"
+                >{{ labelText(INJECTION_CATEGORY, category) }}</span>
+                <span
+                  v-if="(event.detail.quarantinedEvidenceIds || []).length"
+                  class="event-reason"
+                >已隔离 {{ event.detail.quarantinedEvidenceIds.length }} 个片段</span>
+              </template>
               <template v-if="event.eventType === 'TOOL_CALL_DECIDED' && event.detail">
                 <el-tag
                   :type="labelType(TOOL_DECISION, event.detail.decision)"

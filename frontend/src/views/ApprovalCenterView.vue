@@ -350,6 +350,16 @@ onMounted(loadApprovals)
             >
               {{ labelText(APPROVAL_STATUS, row.status) }}
             </el-tag>
+            <el-tag
+              v-if="row.injectionSuspected"
+              class="injection-tag"
+              type="danger"
+              size="small"
+              effect="plain"
+              disable-transitions
+            >
+              疑似提示词注入
+            </el-tag>
             <div
               v-if="row.failureReason"
               class="failure"
@@ -431,6 +441,13 @@ onMounted(loadApprovals)
           审批单 <span class="mono">{{ dialog.approval.approvalId }}</span>：{{ labelText(DEMO_USER, dialog.approval.requester) }}申请{{ labelText(TOOL_NAME, dialog.approval.toolName) }}
           <span class="mono">{{ argumentsText(dialog.approval.arguments) }}</span>
         </div>
+        <el-alert
+          v-if="dialog.approval.injectionSuspected"
+          type="warning"
+          :closable="false"
+          show-icon
+          title="该操作依据的问答疑似包含提示词注入，网关已将其升级为人工审批。请核实申请是否出于本人意愿。"
+        />
         <div class="muted">
           当前操作身份：{{ labelText(DEMO_USER, demoUser.current) }}
         </div>
@@ -562,5 +579,8 @@ onMounted(loadApprovals)
   gap: 10px;
   font-size: 14px;
   line-height: 1.7;
+}
+.injection-tag {
+  margin-left: 4px;
 }
 </style>

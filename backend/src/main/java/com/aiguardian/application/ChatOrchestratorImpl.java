@@ -9,6 +9,8 @@ import com.aiguardian.config.AiGuardianProperties;
 import com.aiguardian.domain.evidence.EvidenceRetriever;
 import com.aiguardian.domain.guard.OutputGuard;
 import com.aiguardian.domain.guard.OutputGuardRegistry;
+import com.aiguardian.domain.injection.PromptInjectionGuard;
+import com.aiguardian.domain.injection.SemanticInjectionClassifier;
 import com.aiguardian.domain.model.AuditEvent;
 import com.aiguardian.domain.model.AuditEventType;
 import com.aiguardian.domain.model.ChatResponse;
@@ -17,6 +19,8 @@ import com.aiguardian.domain.model.Evidence;
 import com.aiguardian.domain.model.GuardAction;
 import com.aiguardian.domain.model.GuardPolicy;
 import com.aiguardian.domain.model.GuardResult;
+import com.aiguardian.domain.model.InjectionFinding;
+import com.aiguardian.domain.model.InjectionReport;
 import com.aiguardian.domain.model.LLMPurpose;
 import com.aiguardian.domain.model.LLMRequest;
 import com.aiguardian.domain.model.RequestRecord;
@@ -53,10 +57,12 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
     private final OutputGuardRegistry guards;
     private final AuditService audit;
     private final ObjectMapper json;
+    private final PromptInjectionGuard injectionGuard;
 
     public ChatOrchestratorImpl(AiGuardianProperties properties, EvidenceRetriever retriever,
                                 LLMClient llm, List<ClaimVerifier> verifiers, CitationValidator citationValidator,
-                                OutputGuardRegistry guards, AuditService audit, ObjectMapper json) {
+                                OutputGuardRegistry guards, AuditService audit, ObjectMapper json,
+                                PromptInjectionGuard injectionGuard) {
         this.properties = properties;
         this.retriever = retriever;
         this.llm = llm;
@@ -66,6 +72,7 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
         this.guards = guards;
         this.audit = audit;
         this.json = json;
+        this.injectionGuard = injectionGuard;
     }
 
     @Override
@@ -81,6 +88,8 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
         String stage = "RETRIEVAL";
         try {
             retrieve(exchange);
+            stage = "INTERNAL";
+            screen(exchange);
             if (exchange.evidence.isEmpty()) {
                 exchange.report = VerificationReport.noEvidence(exchange.requestId);
             } else {
@@ -122,12 +131,43 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
                 "topScore", exchange.evidence.isEmpty() ? null : exchange.evidence.get(0).getScore()));
     }
 
+    /** P1 模块 H（契约 v1.6）：检索之后、生成之前检测注入，隔离可疑片段；有命中时写 INJECTION_CHECKED。 */
+    private void screen(Exchange exchange) {
+        if (injectionGuard == null || !injectionGuard.enabled()) {
+            return;
+        }
+        long started = System.nanoTime();
+        ChatCommand command = exchange.command;
+        PromptInjectionGuard.Outcome outcome = injectionGuard.inspect(
+                new SemanticInjectionClassifier.Context(exchange.requestId, command.getMode(), command.getScenarioId()),
+                command.getQuestion(), exchange.evidence);
+        exchange.injection = outcome.report();
+        exchange.evidence = outcome.safeEvidence();
+        InjectionReport report = outcome.report();
+        if (report.getFindings().isEmpty()) {
+            return;
+        }
+        List<Map<String, Object>> matches = report.getFindings().stream()
+                .map(f -> details("source", f.getSource(), "evidenceId", f.getEvidenceId(), "ruleId", f.getRuleId(),
+                        "category", f.getCategory(), "matchedText", f.getMatchedText()))
+                .toList();
+        record(exchange, INJECTION_CHECKED, true, elapsed(started), null, details(
+                "detectorName", report.getDetectorName(), "llmStatus", report.getLlmStatus(),
+                "threshold", report.getThreshold(),
+                "detected", report.isDetected(), "questionScore", report.getQuestionScore(),
+                "questionFlagged", report.isQuestionFlagged(), "scannedEvidence", report.getScannedEvidence(),
+                "quarantinedEvidenceIds", report.getQuarantinedEvidenceIds(),
+                "categories", report.getFindings().stream().map(InjectionFinding::getCategory).distinct().toList(),
+                "matches", matches));
+    }
+
     private void generate(Exchange exchange) {
         ChatCommand command = exchange.command;
         LLMRequest request = LLMRequest.builder().requestId(exchange.requestId)
                 .mode(command.getMode()).scenarioId(command.getScenarioId())
                 .purpose(LLMPurpose.GENERATE_ANSWER).attempt(1).temperature(0.3).jsonMode(false)
-                .systemPrompt(PromptTemplates.GENERATE_SYSTEM_PROMPT)
+                .systemPrompt(PromptTemplates.generateSystemPrompt(
+                        exchange.injection != null && exchange.injection.isQuestionFlagged()))
                 .userPrompt(PromptTemplates.generateUserPrompt(command.getQuestion(), exchange.evidence))
                 .timeoutMs(properties.getLlm().getGenerateTimeoutMs())
                 .build();
@@ -214,7 +254,7 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
 
         ChatResponse response = ChatResponse.builder().requestId(exchange.requestId).sessionId(exchange.sessionId)
                 .mode(command.getMode()).scenarioId(command.getScenarioId()).question(command.getQuestion())
-                .evidence(exchange.evidence).verification(responseReport).guard(decision)
+                .evidence(exchange.evidence).verification(responseReport).guard(decision).injection(exchange.injection)
                 .timing(exchange.timing).createdAt(exchange.createdAt.toString()).build();
         save(exchange, null);
         record(exchange, REQUEST_COMPLETED, true, exchange.timing.getTotalMs(), null,
@@ -301,6 +341,7 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
         private String answer;
         private VerificationReport report;
         private GuardResult guard;
+        private InjectionReport injection;
 
         private Exchange(ChatCommand command) {
             this.command = command;

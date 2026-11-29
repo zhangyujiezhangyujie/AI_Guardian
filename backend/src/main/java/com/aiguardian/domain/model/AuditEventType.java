@@ -14,5 +14,6 @@ public enum AuditEventType {
     TOOL_CALL_DECIDED,
     TOOL_CALL_EXECUTED,
     APPROVAL_REQUESTED,
-    APPROVAL_DECIDED
+    APPROVAL_DECIDED,
+    INJECTION_CHECKED     // P1 v1.6：提示词注入检测有命中
 }

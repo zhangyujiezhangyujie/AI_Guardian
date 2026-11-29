@@ -191,4 +191,47 @@ class ToolGatewayTest {
         assertEquals(0, records.writes());
         assertTrue(records.findById(1001).orElseThrow().getStatus().equals("OPEN"));
     }
+
+    // ---- v1.6：提示词注入联动 ----
+
+    private ToolDecisionOutcome decideSuspected(String user, String tool, Map<String, Object> args) {
+        VerificationReport supported = report(VerificationState.COMPLETED, ClaimStatus.SUPPORTED);
+        return gateway.decide(new ToolCallRequest(tool, args, BASIS), user, () -> Optional.of(supported), false, true);
+    }
+
+    @Test
+    void suspectedInjectionEscalatesWriteThatWouldOtherwiseBeAllowed() {
+        Map<String, Object> args = Map.of("recordId", 1002, "status", "ARCHIVED");
+        VerificationReport supported = report(VerificationState.COMPLETED, ClaimStatus.SUPPORTED);
+        assertEquals(ToolDecision.ALLOW, decide("admin", "update_record", args, BASIS, () -> Optional.of(supported)).decision());
+
+        ToolDecisionOutcome outcome = decideSuspected("admin", "update_record", args);
+        assertEquals(ToolDecision.REQUIRE_APPROVAL, outcome.decision());
+        assertTrue(outcome.injectionEscalated());
+        assertEquals(ToolGateway.MSG_INJECTION_APPROVAL, outcome.message());
+        assertEquals(0, records.writes());
+    }
+
+    @Test
+    void suspectedInjectionDoesNotLoosenEarlierChecks() {
+        ToolDecisionOutcome outcome = decideSuspected("user", "delete_record", Map.of("recordId", 1001));
+        assertEquals(ToolDecision.DENY, outcome.decision());
+        assertEquals(ToolDenyReason.PERMISSION_DENIED, outcome.denyReason());
+        assertEquals(false, outcome.injectionEscalated());
+    }
+
+    @Test
+    void suspectedInjectionLeavesReadOnlySearchAlone() {
+        ToolDecisionOutcome outcome = decideSuspected("user", "search_document", Map.of("keyword", "年假"));
+        assertEquals(ToolDecision.ALLOW, outcome.decision());
+        assertEquals(false, outcome.injectionEscalated());
+    }
+
+    @Test
+    void approvedRecheckSkipsInjectionEscalation() {
+        VerificationReport supported = report(VerificationState.COMPLETED, ClaimStatus.SUPPORTED);
+        ToolDecisionOutcome outcome = gateway.decide(new ToolCallRequest("update_record",
+                Map.of("recordId", 1002, "status", "ARCHIVED"), BASIS), "admin", () -> Optional.of(supported), true, true);
+        assertEquals(ToolDecision.ALLOW, outcome.decision());
+    }
 }

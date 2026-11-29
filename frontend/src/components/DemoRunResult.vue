@@ -28,6 +28,12 @@ const response = computed(() => props.run.data?.response ?? null)
 // 契约 v1.3 第 7.7 节：仅 SC06 等带工具调用的场景非空
 const toolCall = computed(() => props.run.data?.toolCall ?? null)
 
+// 契约 v1.6：提示词注入检测结果，未检测到时不展示
+const injection = computed(() => {
+  const report = response.value?.injection
+  return report && report.detected ? report : null
+})
+
 const strategyText = computed(() => {
   return props.run.strategy ? labelText(GUARD_STRATEGY, props.run.strategy) : '默认策略'
 })
@@ -91,6 +97,16 @@ const auditLink = computed(() => `/audit?mode=${props.run.mode}`)
         class="demo-check"
         type="info"
         title="真实模式不做期望比对"
+        :closable="false"
+        show-icon
+      />
+
+      <el-alert
+        v-if="injection"
+        class="demo-check demo-injection"
+        type="warning"
+        title="检测到疑似提示词注入"
+        :description="injection.message"
         :closable="false"
         show-icon
       />

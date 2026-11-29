@@ -52,3 +52,12 @@ aiguardian:
     approval-required: [delete_record]
     approvers: [manager]
     approval-ttl-minutes: 1440
+  # P1 模块 H：提示词注入检测（契约 v1.6 第 3.13 节）
+  injection:
+    enabled: true
+    threshold: 0.6
+    quarantine-evidence: true
+    # 叠加大模型语义分类：规则没写到的说法也能识别，真实模式每次提问多一次模型调用（约 1~3 秒）
+    llm-classifier: true
+    llm-min-confidence: 0.7
+    llm-timeout-ms: 15000

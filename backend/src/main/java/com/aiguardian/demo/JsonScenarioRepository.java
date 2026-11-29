@@ -26,6 +26,9 @@ import org.springframework.stereotype.Component;
 @Component
 @Profile("!stub")
 public class JsonScenarioRepository implements ScenarioRepository {
+    /** 演示用户（契约 7.10；admin 为 v1.4 新增，v1.6 起场景也可使用）。 */
+    private static final java.util.List<String> DEMO_USERS = java.util.List.of("user", "manager", "admin");
+
 
     private final AiGuardianProperties properties;
     private final ObjectMapper json;
@@ -106,8 +109,8 @@ public class JsonScenarioRepository implements ScenarioRepository {
             }
             if (toolCall.getToolName() == null || toolCall.getToolName().isBlank()
                     || toolCall.getArguments() == null
-                    || !("user".equals(toolCall.getUser()) || "manager".equals(toolCall.getUser()))) {
-                throw new IllegalStateException("场景 toolCall 需要 toolName、arguments，user 为 user 或 manager：" + fileName);
+                    || !DEMO_USERS.contains(toolCall.getUser())) {
+                throw new IllegalStateException("场景 toolCall 需要 toolName、arguments，user 为 user、manager 或 admin：" + fileName);
             }
         }
     }

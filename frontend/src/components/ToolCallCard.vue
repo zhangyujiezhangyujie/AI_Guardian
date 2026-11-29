@@ -62,6 +62,14 @@ const record = computed(() => props.toolCall.record)
         >
           网关判定：{{ labelText(TOOL_DECISION, toolCall.decision) }}
         </el-tag>
+        <el-tag
+          v-if="toolCall.injectionEscalated"
+          type="danger"
+          effect="plain"
+          disable-transitions
+        >
+          疑似提示词注入，已升级审批
+        </el-tag>
       </div>
     </template>
 

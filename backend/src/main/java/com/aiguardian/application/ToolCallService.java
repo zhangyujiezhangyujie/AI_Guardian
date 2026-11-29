@@ -60,12 +60,19 @@ public class ToolCallService {
 
     /** POST /api/tools/execute：依据报告从审计记录中查询。 */
     public ToolCallResult execute(ToolCallRequest request, String user) {
-        return run(request, user, () -> basisLookup.find(request.getBasedOnRequestId()));
+        return run(request, user, () -> basisLookup.find(request.getBasedOnRequestId()),
+                basisLookup.injectionSuspected(request.getBasedOnRequestId()));
     }
 
     /** 演示 SC06：依据报告直接使用本次问答的核验报告（契约 7.7）。 */
     public ToolCallResult executeWithBasis(ToolCallRequest request, String user, VerificationReport basis) {
-        return run(request, user, () -> Optional.ofNullable(basis));
+        return executeWithBasis(request, user, basis, false);
+    }
+
+    /** 演示 SC10（v1.6）：injectionSuspected 取自本次问答的注入检测结果。 */
+    public ToolCallResult executeWithBasis(ToolCallRequest request, String user, VerificationReport basis,
+                                           boolean injectionSuspected) {
+        return run(request, user, () -> Optional.ofNullable(basis), injectionSuspected);
     }
 
     /** 审计事件的 requestId：依据的问答 requestId，为空时用 toolCallId（契约 7.10）。 */
@@ -74,7 +81,7 @@ public class ToolCallService {
     }
 
     private ToolCallResult run(ToolCallRequest request, String user,
-                               Supplier<Optional<VerificationReport>> basis) {
+                               Supplier<Optional<VerificationReport>> basis, boolean injectionSuspected) {
         String toolCallId = IdGenerator.toolCallId();
         String auditId = auditId(request.getBasedOnRequestId(), toolCallId);
         OffsetDateTime createdAt = ShanghaiTime.now();
@@ -86,11 +93,12 @@ public class ToolCallService {
                 "basedOnRequestId", request.getBasedOnRequestId()));
 
         long decideStart = System.nanoTime();
-        ToolDecisionOutcome outcome = gateway.decide(request, user, basis);
+        ToolDecisionOutcome outcome = gateway.decide(request, user, basis, false, injectionSuspected);
         record(audit, auditId, AuditEventType.TOOL_CALL_DECIDED, true, elapsedMs(decideStart), null, detail(
                 "toolCallId", toolCallId,
                 "decision", outcome.decision().name(),
-                "denyReason", outcome.denyReason() == null ? null : outcome.denyReason().name()));
+                "denyReason", outcome.denyReason() == null ? null : outcome.denyReason().name(),
+                "injectionEscalated", outcome.injectionEscalated()));
 
         Map<String, Object> result = null;
         boolean executed = false;
@@ -131,6 +139,7 @@ public class ToolCallService {
                 .result(result)
                 .record(executor.currentRecord(request.getToolName(), request.getArguments()))
                 .approvalId(approvalId)
+                .injectionEscalated(outcome.injectionEscalated())
                 .createdAt(createdAt.toString())
                 .build();
     }
