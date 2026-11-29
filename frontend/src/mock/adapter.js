@@ -65,13 +65,14 @@ export async function mockAdapter(config) {
   await delay(MOCK_DELAY_MS)
 
   const found = findRoute(method, path)
-  const result = found
+  // 处理函数可以是异步的（如上传需要读取文件内容）
+  const result = await (found
     ? found.route.handler({
       params: config.params || {},
       body: parseBody(config.data),
       match: found.match
     })
-    : notConfigured(method, path)
+    : notConfigured(method, path))
 
   const response = {
     // 深拷贝，避免页面修改共享的 Mock 对象

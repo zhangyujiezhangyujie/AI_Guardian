@@ -1,4 +1,4 @@
-# AI Guardian 接口契约附录 v1.4
+# AI Guardian 接口契约附录 v1.5
 
 > 适用项目：AI Guardian（AI 幻觉防火墙）V1.2
 > 契约负责人：成员 1
@@ -912,12 +912,13 @@ availableStrategies 由 OutputGuardRegistry 动态生成。
     "title": "员工手册",
     "fileName": "doc001_员工手册.md",
     "chunkCount": 9,
-    "charCount": 2310
+    "charCount": 2310,
+    "uploaded": false
   }
 ]
 ```
 
-按 documentId 升序。
+按 documentId 升序（预置 `doc*` 在前，上传 `up*` 在后）。`uploaded`（v1.5）：是否为 7.12 上传的文档。
 
 ### 7.4 GET /api/knowledge/documents/{documentId}（成员 2）
 
@@ -1194,6 +1195,25 @@ events 按 createdAt 升序。不存在返回 404 AUDIT_NOT_FOUND。
 过期：不设后台定时任务；列表、查询、批准、驳回时把已超过 expiresAt 的 PENDING 审批单置为 EXPIRED。
 
 审计：审批单的事件写在原工具调用的审计 requestId 下（basedOnRequestId，为空时为 toolCallId）：生成时 APPROVAL_REQUESTED；批准或驳回时 APPROVAL_DECIDED；批准后的重新检查写 TOOL_CALL_DECIDED，执行时写 TOOL_CALL_EXECUTED。
+
+### 7.12 知识库上传与删除（v1.5 新增）
+
+`POST /api/knowledge/documents`：`multipart/form-data`，字段名 `file`。成功返回 201 与新文档摘要（字段同 7.3，`uploaded=true`）。
+
+| 规则 | 说明 |
+| --- | --- |
+| 格式 | 只接受 `.md` / `.txt`，UTF-8 编码（可带 BOM），文件不超过 1MB，正文不超过 `upload-max-chars` 字 |
+| 标题 | 第一行为 `# 标题` 时取该标题，否则取文件名（去掉扩展名）；最多 30 字；与已有文档同名时拒绝 |
+| 编号 | `up` + 三位序号（`up001` 起，取上传目录中最大序号加 1），片段编号仍为 `{documentId}_chunk{两位序号}` |
+| 存放 | 保存为 `{upload-dir}/upNNN_{标题}.md`，与 `knowledge-base/` 预置文档分开；不提交到仓库 |
+| 切分 | 与预置文档相同（6.x 的 Chunker 规则） |
+| 生效 | 保存后整体重建内存索引，立即参与检索；重建失败时删除刚保存的文件并返回错误，原索引不变 |
+
+`DELETE /api/knowledge/documents/{documentId}`：只能删除上传文档，成功返回 204 并重建索引。预置文档返回 403 DOCUMENT_READ_ONLY，不存在返回 404 DOCUMENT_NOT_FOUND。
+
+错误：格式、编码、内容为空、只有标题、过长、同名返回 400 INVALID_REQUEST（message 写明原因）；`upload-dir` 未配置时返回 403 UPLOAD_DISABLED。
+
+说明：上传文档会改变 BM25 的全局词频统计，因此已有的检索与核验实验数据**只对预置 8 份文档有效**。复现实验前删除全部上传文档（或清空 `upload-dir`）即可回到基线。上传接口没有身份认证，只用于演示。
 
 ---
 
@@ -1585,6 +1605,8 @@ aiguardian:
     verify-max-attempts: 2
   retrieval:
     knowledge-base-dir: ../knowledge-base
+    upload-dir: ${KB_UPLOAD_DIR:../knowledge-uploads}   # v1.5：上传文档目录，为空时关闭上传
+    upload-max-chars: 20000                             # v1.5：单个上传文档正文上限
     top-k: 3
     min-score: 0.0
     chunk-min-chars: 200
@@ -1626,6 +1648,8 @@ aiguardian:
 | INVALID_REQUEST | 400 | 参数缺失、格式错误、策略名不存在 | 请求参数不正确：{具体原因} |
 | SCENARIO_NOT_FOUND | 404 | 场景编号不存在 | 测试场景不存在。 |
 | DOCUMENT_NOT_FOUND | 404 | 文档不存在 | 文档不存在。 |
+| DOCUMENT_READ_ONLY | 403 | 删除预置文档（v1.5） | 预置文档不能删除，只能删除上传的文档。 |
+| UPLOAD_DISABLED | 403 | 未配置 `upload-dir` 时上传（v1.5） | 未配置上传目录，知识库上传已关闭。 |
 | EVIDENCE_NOT_FOUND | 404 | 片段不存在 | 证据片段不存在。 |
 | AUDIT_NOT_FOUND | 404 | 审计记录不存在 | 审计记录不存在。 |
 | LLM_GENERATION_FAILED | 502 | 生成回答的模型调用失败 | 大模型生成回答失败，请稍后重试。 |
@@ -1681,4 +1705,5 @@ section 为 null 时省略 `· 章节` 部分。片段之间空一行。
 | v1.1 | 2026-11-16 | 成员 1 | 配置检索停用词，明确证据片段保留正文原有换行和空行，规定在 dev 上运行集成回归 |
 | v1.2 | 2026-11-17 | 成员 1 | 保留 SC02 原问题，将模拟回答中的年假改为本次检索可支持的餐费补贴，更新相关示例 |
 | v1.3 | 2026-11-22 | 成员 5（经组内决定代为实现 P1） | 新增 P1 工具调用安全网关：ToolDecision、ToolDenyReason、三个审计事件、3.11 数据结构、7.10 `POST /api/tools/execute`、7.7 `toolCall` 字段、`mock_business_record` 表、10.7 场景扩展与 SC06、`tool-gateway` 配置。P0 主链路（ChatOrchestrator、ChatResponse、ChatCommand）不变 |
+| v1.5 | 2026-11-29 | 成员 5（经仓库负责人决定） | 新增知识库上传与删除：7.12 `POST /api/knowledge/documents`、`DELETE /api/knowledge/documents/{documentId}`，7.3 列表增加 `uploaded` 字段，配置 `upload-dir` 与 `upload-max-chars`，错误码 DOCUMENT_READ_ONLY、UPLOAD_DISABLED。上传文档与预置文档分开存放、可删除；P0 主链路与预置知识库不变 |
 | v1.4 | 2026-11-23 | 成员 5（经组内决定） | 新增 P1 简化审批：ApprovalStatus、3.12 ApprovalRequest、ToolCallResult.approvalId、7.11 审批接口（批准后重新检查再执行、禁止自批、过期）、审计事件 APPROVAL_REQUESTED / APPROVAL_DECIDED、`approval_request` 表、演示用户 `admin`、`approvers` 与 `approval-ttl-minutes` 配置、三个错误码。P0 主链路不变 |

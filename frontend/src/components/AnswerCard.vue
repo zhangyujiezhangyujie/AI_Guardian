@@ -25,6 +25,16 @@ const props = defineProps({
   showRequestId: {
     type: Boolean,
     default: true
+  },
+  // 无边框样式：问答页对话流中使用，回答直接铺在页面上
+  flat: {
+    type: Boolean,
+    default: false
+  },
+  // 逐条核验表默认是否展开；不传时始终展开（审计、演示页保持原样）
+  claimsOpen: {
+    type: Boolean,
+    default: true
   }
 })
 
@@ -50,7 +60,7 @@ const failureText = computed(() => {
   return labelText(VERIFICATION_FAILURE_REASON, v.failureReason)
 })
 
-const expanded = ref(['claims'])
+const expanded = ref(props.claimsOpen ? ['claims'] : [])
 
 const drawerVisible = ref(false)
 const drawerEvidenceId = ref(null)
@@ -66,6 +76,7 @@ function openEvidence(claim) {
 <template>
   <el-card
     class="answer-card"
+    :class="{ 'answer-card--flat': flat }"
     shadow="never"
   >
     <div
@@ -172,6 +183,34 @@ function openEvidence(claim) {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.answer-card--flat {
+  border: none;
+  background-color: transparent;
+}
+
+.answer-card--flat :deep(.el-card__body) {
+  padding: 0;
+  gap: 14px;
+}
+
+.answer-card--flat .answer-card__claims {
+  border: 1px solid var(--el-border-color-light);
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: var(--el-bg-color);
+}
+
+.answer-card--flat .answer-card__claims :deep(.el-collapse-item__header),
+.answer-card--flat .answer-card__claims :deep(.el-collapse-item__wrap) {
+  padding: 0 14px;
+  background-color: transparent;
+}
+
+.answer-card--flat .answer-card__claims :deep(.el-collapse-item__header) {
+  font-weight: 500;
+  color: var(--el-text-color-regular);
 }
 
 .answer-card__meta {

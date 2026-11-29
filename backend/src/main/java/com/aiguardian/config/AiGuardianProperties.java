@@ -37,6 +37,10 @@ public class AiGuardianProperties {
         private int chunkMaxChars = 400;
         private int chunkOverlapChars = 40;
         private List<String> stopwords = List.of("公司");
+        /** 上传文档的存放目录（契约 7.12）；为空时关闭上传，只加载预置文档。 */
+        private String uploadDir = "";
+        /** 单个上传文档的最大字符数。 */
+        private int uploadMaxChars = 20000;
     }
 
     @Getter

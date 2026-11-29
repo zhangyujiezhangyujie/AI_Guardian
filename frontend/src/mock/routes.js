@@ -10,7 +10,7 @@
 import { CASES, GENERATION_FAILED_CASE } from './fixtures/cases'
 import { buildExchange, buildGenerationFailure } from './fixtures/builder'
 import { buildToolCall } from './fixtures/tools'
-import { documentDetail, documentList, evidenceById } from './fixtures/knowledge'
+import { deleteDocument, documentDetail, documentList, evidenceById, uploadDocument } from './fixtures/knowledge'
 import { findScenario, scenarioList } from './fixtures/scenarios'
 import { addRecord, findRecord, listRecords } from './fixtures/audit'
 import { shanghaiIso } from './fixtures/ids'
@@ -210,6 +210,24 @@ export const mockRoutes = [
     handler: () => ok(documentList())
   },
   {
+    method: 'post',
+    pattern: /^\/knowledge\/documents$/,
+    handler: handleUpload
+  },
+  {
+    method: 'delete',
+    pattern: /^\/knowledge\/documents\/([^/]+)$/,
+    handler: ({ match }) => {
+      const result = deleteDocument(decodeURIComponent(match[1]))
+      if (result === 'deleted') {
+        return { status: 204, data: '' }
+      }
+      return result === 'read_only'
+        ? fail(403, 'DOCUMENT_READ_ONLY', '预置文档不能删除，只能删除上传的文档。')
+        : fail(404, 'DOCUMENT_NOT_FOUND', '文档不存在。')
+    }
+  },
+  {
     method: 'get',
     pattern: /^\/knowledge\/documents\/([^/]+)$/,
     handler: ({ match }) => {
@@ -259,3 +277,28 @@ export const mockRoutes = [
     }
   }
 ]
+
+/** POST /knowledge/documents（契约 7.12），请求体为 FormData，字段 file。 */
+async function handleUpload({ body }) {
+  const file = body && typeof body.get === 'function' ? body.get('file') : null
+  if (!file || typeof file.name !== 'string') {
+    return fail(400, 'INVALID_REQUEST', '请求参数不正确：请选择要上传的文件。')
+  }
+  const result = uploadDocument(file.name, await readText(file))
+  return result.error
+    ? fail(400, 'INVALID_REQUEST', `请求参数不正确：${result.error}`)
+    : { status: 201, data: result.summary }
+}
+
+function readText(file) {
+  if (typeof file.text === 'function') {
+    return file.text()
+  }
+  // 部分环境（如 jsdom）的 File 没有 text()，退回 FileReader
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(reader.error)
+    reader.readAsText(file, 'utf-8')
+  })
+}

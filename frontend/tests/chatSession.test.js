@@ -6,7 +6,7 @@ vi.mock('../src/api/chat.js', () => ({
   sendQuestion: (...args) => sendQuestion(...args)
 }))
 
-const { ask, chatSession, resetChatSession, QUESTION_MAX_LENGTH } = await import('../src/stores/chatSession')
+const { ask, chatSession, chatStore, resetChatSession, clearConversations, selectConversation, deleteConversation, QUESTION_MAX_LENGTH } = await import('../src/stores/chatSession')
 
 function deferred() {
   let resolve
@@ -26,7 +26,7 @@ function fakeResponse(sessionId = 'ses_aaaaaaaaaaaa') {
 }
 
 beforeEach(() => {
-  resetChatSession()
+  clearConversations()
   sendQuestion.mockReset()
 })
 
@@ -85,16 +85,43 @@ describe('chatSession.ask', () => {
     expect(chatSession.pending).toBe(false)
   })
 
-  it('新会话清空消息与 sessionId；旧会话未返回的结果被丢弃', async () => {
+  it('新会话切到空白草稿；旧会话未返回的结果写回旧会话，不进入新会话', async () => {
     const d = deferred()
     sendQuestion.mockReturnValueOnce(d.promise)
     const running = ask('旧会话的问题')
+    const oldKey = chatSession.key
     resetChatSession()
+    expect(chatSession.key).toBeNull()
     expect(chatSession.messages).toEqual([])
     expect(chatSession.pending).toBe(false)
     d.resolve(fakeResponse('ses_333333333333'))
     await running
     expect(chatSession.messages).toEqual([])
     expect(chatSession.sessionId).toBeNull()
+
+    selectConversation(oldKey)
+    expect(chatSession.sessionId).toBe('ses_333333333333')
+    expect(chatSession.messages.map((m) => m.type)).toEqual(['question', 'answer'])
+  })
+
+  it('首个问题作为会话标题，新会话排在列表最前', async () => {
+    sendQuestion.mockResolvedValue(fakeResponse())
+    await ask('公司员工有哪些福利？')
+    resetChatSession()
+    await ask('  年假\n有几天  ')
+    expect(chatStore.conversations.map((c) => c.title)).toEqual(['年假 有几天', '公司员工有哪些福利？'])
+    expect(chatStore.activeKey).toBe(chatStore.conversations[0].key)
+  })
+
+  it('删除当前会话后回到空白草稿；删除进行中的会话，返回结果被丢弃', async () => {
+    const d = deferred()
+    sendQuestion.mockReturnValueOnce(d.promise)
+    const running = ask('会被删除的问题')
+    deleteConversation(chatSession.key)
+    expect(chatStore.conversations).toHaveLength(0)
+    expect(chatSession.key).toBeNull()
+    d.resolve(fakeResponse())
+    await running
+    expect(chatStore.conversations).toHaveLength(0)
   })
 })
