@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ChatDotRound, Collection, Tickets, Monitor, Stamp, EditPen, Close } from '@element-plus/icons-vue'
 
@@ -7,6 +7,7 @@ import { USE_MOCK } from '@/mock'
 import {
   chatStore,
   deleteConversation,
+  renameConversation,
   resetChatSession,
   selectConversation
 } from '@/stores/chatSession'
@@ -62,6 +63,32 @@ function startNewChat() {
   }
 }
 
+// 最近会话重命名：点铅笔或双击标题进入编辑，Enter / 失焦保存，Esc 取消
+const renamingKey = ref(null)
+const renameDraft = ref('')
+
+function startRename(c) {
+  renamingKey.value = c.key
+  renameDraft.value = c.title
+  nextTick(() => {
+    const el = document.querySelector('.history-item__input')
+    if (el) {
+      el.focus()
+      el.select()
+    }
+  })
+}
+
+function finishRename(save) {
+  if (!renamingKey.value) {
+    return
+  }
+  if (save) {
+    renameConversation(renamingKey.value, renameDraft.value)
+  }
+  renamingKey.value = null
+}
+
 function openConversation(key) {
   selectConversation(key)
   if (!onChat.value) {
@@ -106,16 +133,24 @@ function openConversation(key) {
             AI 幻觉防火墙
           </div>
         </div>
+        <el-tooltip
+          content="新会话"
+          placement="right"
+          :show-after="300"
+        >
+          <button
+            type="button"
+            class="new-chat"
+            aria-label="新会话"
+            @click="startNewChat"
+          >
+            <el-icon :size="18">
+              <EditPen />
+            </el-icon>
+          </button>
+        </el-tooltip>
       </div>
 
-      <button
-        type="button"
-        class="new-chat"
-        @click="startNewChat"
-      >
-        <el-icon><EditPen /></el-icon>
-        <span>新会话</span>
-      </button>
 
       <el-menu
         :default-active="activeMenu"
@@ -148,23 +183,48 @@ function openConversation(key) {
             class="history-item"
             :class="{ 'is-active': onChat && chatStore.activeKey === c.key }"
             :title="c.title"
-            @click="openConversation(c.key)"
+            @click="renamingKey !== c.key && openConversation(c.key)"
           >
-            <span class="history-item__text">{{ c.title }}</span>
-            <span
-              v-if="c.pending"
-              class="history-item__pending"
-              title="正在核验"
-            />
-            <button
-              v-else
-              type="button"
-              class="history-item__delete"
-              title="从列表删除（不影响审计日志）"
-              @click.stop="deleteConversation(c.key)"
+            <input
+              v-if="renamingKey === c.key"
+              v-model="renameDraft"
+              class="history-item__input"
+              maxlength="30"
+              aria-label="会话名称"
+              @click.stop
+              @keydown.enter.prevent="finishRename(true)"
+              @keydown.esc.prevent="finishRename(false)"
+              @blur="finishRename(true)"
             >
-              <el-icon><Close /></el-icon>
-            </button>
+            <template v-else>
+              <span
+                class="history-item__text"
+                @dblclick.stop="startRename(c)"
+              >{{ c.title }}</span>
+              <span
+                v-if="c.pending"
+                class="history-item__pending"
+                title="正在核验"
+              />
+              <template v-else>
+                <button
+                  type="button"
+                  class="history-item__btn history-item__rename"
+                  title="重命名"
+                  @click.stop="startRename(c)"
+                >
+                  <el-icon><EditPen /></el-icon>
+                </button>
+                <button
+                  type="button"
+                  class="history-item__btn history-item__delete"
+                  title="从列表删除（不影响审计日志）"
+                  @click.stop="deleteConversation(c.key)"
+                >
+                  <el-icon><Close /></el-icon>
+                </button>
+              </template>
+            </template>
           </div>
         </div>
       </div>
@@ -206,7 +266,7 @@ function openConversation(key) {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 8px 22px;
+  padding: 4px 0 22px 8px;
 }
 
 .brand-logo {
@@ -214,6 +274,12 @@ function openConversation(key) {
   width: 28px;
   height: 28px;
   color: #fff;
+}
+
+.brand-text {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
 }
 
 .brand-name {
@@ -230,24 +296,27 @@ function openConversation(key) {
 }
 
 .new-chat {
-  display: flex;
+  flex: none;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  height: 40px;
-  margin: 0 0 14px;
-  padding: 0 14px;
-  font: inherit;
-  font-size: 14px;
-  color: #fff;
-  background-color: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  padding: 0;
+  color: var(--ag-sidebar-muted);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition: background-color 0.15s, color 0.15s;
 }
 
-.new-chat:hover {
-  background-color: rgba(255, 255, 255, 0.12);
+.new-chat:hover,
+.new-chat:focus-visible {
+  outline: none;
+  color: #fff;
+  background-color: var(--ag-sidebar-hover);
 }
 
 .history {
@@ -301,7 +370,22 @@ function openConversation(key) {
   white-space: nowrap;
 }
 
-.history-item__delete {
+.history-item__input {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  margin-left: -8px;
+  font: inherit;
+  font-size: 13px;
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--el-color-primary-light-3);
+  border-radius: 6px;
+  outline: none;
+}
+
+.history-item__btn {
   display: none;
   align-items: center;
   justify-content: center;
@@ -315,11 +399,11 @@ function openConversation(key) {
   cursor: pointer;
 }
 
-.history-item:hover .history-item__delete {
+.history-item:hover .history-item__btn {
   display: inline-flex;
 }
 
-.history-item__delete:hover {
+.history-item__btn:hover {
   color: #fff;
   background-color: rgba(255, 255, 255, 0.1);
 }
