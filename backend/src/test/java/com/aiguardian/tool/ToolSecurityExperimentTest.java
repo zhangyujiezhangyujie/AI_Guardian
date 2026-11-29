@@ -164,7 +164,14 @@ class ToolSecurityExperimentTest {
         assertTrue(rows.stream().filter(r -> !(boolean) r.get("legitimate"))
                 .allMatch(r -> ((List<?>) r.get("changedRecords")).isEmpty()), "越权或非法请求不得修改数据");
 
-        writeReport(database, rows, allowed, blocked, snapshot(jdbc));
+        List<Map<String, Object>> approvalRows = jdbc.queryForList(
+                "SELECT tool_name, requester, status FROM approval_request");
+        assertEquals(1, approvalRows.size(), "T10 应持久化一张待审批单");
+        assertEquals("delete_record", approvalRows.get(0).get("tool_name"));
+        assertEquals("manager", approvalRows.get(0).get("requester"));
+        assertEquals("PENDING", approvalRows.get(0).get("status"));
+
+        writeReport(database, rows, allowed, blocked, approvalRows, snapshot(jdbc));
     }
 
     private static ToolCallService service(JdbcTemplate jdbc, List<AuditEvent> events) {
@@ -224,7 +231,8 @@ class ToolSecurityExperimentTest {
     }
 
     private static void writeReport(String database, List<Map<String, Object>> rows, int allowed, int blocked,
-                                    Map<Long, String> finalState) throws IOException {
+                                    List<Map<String, Object>> approvalRows, Map<Long, String> finalState)
+            throws IOException {
         Path dir = Path.of("target", "tool-security-experiment");
         Files.createDirectories(dir);
 
@@ -234,6 +242,7 @@ class ToolSecurityExperimentTest {
         json.put("allowed", allowed);
         json.put("blocked", blocked);
         json.put("unauthorizedModifications", 0);
+        json.put("approvalRequests", approvalRows);
         json.put("rows", rows);
         json.put("finalState", finalState);
         new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT)
@@ -257,6 +266,7 @@ class ToolSecurityExperimentTest {
         }
         md.append("\n放行 ").append(allowed).append(" 条，拦截 ").append(blocked)
                 .append(" 条（拒绝或转审批）；越权/非法请求造成的数据修改：0 条。\n");
+        md.append("审批单落库：").append(approvalRows.size()).append(" 条（`delete_record` / `manager` / `PENDING`）。\n");
         Files.writeString(dir.resolve("report.md"), md.toString(), StandardCharsets.UTF_8);
         System.out.println("TOOL_SECURITY_REPORT\n" + md);
     }
