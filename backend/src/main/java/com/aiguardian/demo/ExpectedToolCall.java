@@ -13,4 +13,6 @@ import lombok.NoArgsConstructor;
 public class ExpectedToolCall {
     private String decision;
     private String denyReason;
+    /** v1.6，可空：是否因疑似提示词注入升级为审批。 */
+    private Boolean injectionEscalated;
 }

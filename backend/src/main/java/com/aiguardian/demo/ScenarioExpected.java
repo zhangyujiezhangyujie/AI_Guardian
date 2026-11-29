@@ -22,4 +22,6 @@ public class ScenarioExpected {
     private Map<String, String> guardByStrategy;
     /** v1.3，可空：对工具网关决策的期望（契约 10.7）。 */
     private ExpectedToolCall toolCall;
+    /** v1.6，可空：对提示词注入检测的期望（契约 10.8）。 */
+    private ExpectedInjection injection;
 }

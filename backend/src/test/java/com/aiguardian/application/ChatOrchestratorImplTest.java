@@ -1,5 +1,7 @@
 package com.aiguardian.application;
 
+import com.aiguardian.domain.injection.PromptInjectionGuard;
+import com.aiguardian.domain.injection.RuleBasedInjectionDetector;
 import com.aiguardian.audit.AuditService;
 import com.aiguardian.common.BusinessException;
 import com.aiguardian.common.ErrorCode;
@@ -60,7 +62,8 @@ class ChatOrchestratorImplTest {
         var annotate = new AnnotateOutputGuard();
         orchestrator = new ChatOrchestratorImpl(new AiGuardianProperties(), retriever, llm, List.of(verifier),
                 citationValidator, new OutputGuardRegistry(List.of(annotate, new BlockOutputGuard(annotate))),
-                audit, new ObjectMapper());
+                audit, new ObjectMapper(), new PromptInjectionGuard(new RuleBasedInjectionDetector(),
+                        new AiGuardianProperties()));
     }
 
     @Test

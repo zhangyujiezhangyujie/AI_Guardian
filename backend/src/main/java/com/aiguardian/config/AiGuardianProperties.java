@@ -15,6 +15,7 @@ public class AiGuardianProperties {
     private final OutputGuard outputGuard = new OutputGuard();
     private final Demo demo = new Demo();
     private final ToolGateway toolGateway = new ToolGateway();
+    private final Injection injection = new Injection();
 
     @Getter
     @Setter
@@ -79,5 +80,16 @@ public class AiGuardianProperties {
         private List<String> approvers = List.of("manager");
         /** v1.4：审批单有效期（分钟）。 */
         private long approvalTtlMinutes = 1440;
+    }
+
+    /** P1 模块 H：提示词注入检测（契约 v1.6）。 */
+    @Getter
+    @Setter
+    public static class Injection {
+        private boolean enabled = true;
+        /** 单个来源命中权重之和达到该值即判定为注入。 */
+        private double threshold = 0.6;
+        /** true 时隔离可疑片段；false 时只记录。 */
+        private boolean quarantineEvidence = true;
     }
 }

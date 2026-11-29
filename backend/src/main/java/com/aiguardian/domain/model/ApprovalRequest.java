@@ -27,4 +27,6 @@ public class ApprovalRequest {
     private String createdAt;
     private String expiresAt;
     private String decidedAt;
+    /** v1.6：依据的问答疑似提示词注入（读取时按审计记录计算，不落库）。 */
+    private boolean injectionSuspected;
 }

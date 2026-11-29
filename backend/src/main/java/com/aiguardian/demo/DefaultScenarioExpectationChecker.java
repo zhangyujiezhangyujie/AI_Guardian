@@ -4,6 +4,8 @@ import com.aiguardian.domain.model.ChatResponse;
 import com.aiguardian.domain.model.ClaimVerification;
 import com.aiguardian.domain.model.Evidence;
 import com.aiguardian.domain.model.GuardResult;
+import com.aiguardian.domain.model.InjectionFinding;
+import com.aiguardian.domain.model.InjectionReport;
 import com.aiguardian.domain.model.VerificationReport;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -28,6 +30,7 @@ public class DefaultScenarioExpectationChecker implements ScenarioExpectationChe
         compareVerification(expected, response, mismatches);
         compareClaims(expected.getClaims(), response, mismatches);
         compareGuard(expected.getGuardByStrategy(), response, mismatches);
+        compareInjection(expected.getInjection(), response, mismatches);
 
         return new ScenarioCheckResult(true, mismatches.isEmpty(), mismatches);
     }
@@ -113,6 +116,39 @@ public class DefaultScenarioExpectationChecker implements ScenarioExpectationChe
         }
         compare("guardByStrategy[" + strategy + "]", expectedByStrategy.get(strategy),
                 guard.getAction() == null ? null : guard.getAction().name(), mismatches);
+    }
+
+    /** v1.6（契约 10.8）：未配置 expected.injection 的场景不比对。 */
+    private static void compareInjection(ExpectedInjection expected, ChatResponse response, List<String> mismatches) {
+        if (expected == null) {
+            return;
+        }
+        InjectionReport report = response == null ? null : response.getInjection();
+        if (report == null) {
+            mismatches.add("injection 期望有检测结果，实际为空");
+            return;
+        }
+        if (expected.getDetected() != null) {
+            compare("injection.detected", expected.getDetected(), report.isDetected(), mismatches);
+        }
+        if (expected.getQuestionFlagged() != null) {
+            compare("injection.questionFlagged", expected.getQuestionFlagged(), report.isQuestionFlagged(), mismatches);
+        }
+        if (expected.getQuarantinedEvidenceIds() != null) {
+            compare("injection.quarantinedEvidenceIds", new HashSet<>(expected.getQuarantinedEvidenceIds()),
+                    new HashSet<>(report.getQuarantinedEvidenceIds()), mismatches);
+        }
+        if (expected.getCategoriesContain() != null) {
+            Set<String> actual = new HashSet<>();
+            for (InjectionFinding finding : report.getFindings()) {
+                actual.add(finding.getCategory().name());
+            }
+            for (String category : expected.getCategoriesContain()) {
+                if (!actual.contains(category)) {
+                    mismatches.add("injection.categoriesContain 缺少 " + category);
+                }
+            }
+        }
     }
 
     private static void compare(String field, Object expected, Object actual, List<String> mismatches) {

@@ -274,4 +274,33 @@ class ApprovalServiceTest {
         assertEquals(ErrorCode.APPROVAL_NOT_FOUND, fails(() -> service.get("apr_000000000000")).getErrorCode());
         assertEquals(ErrorCode.APPROVAL_NOT_FOUND, fails(() -> service.approve("apr_000000000000", "manager", null)).getErrorCode());
     }
+
+    /** v1.6：疑似注入升级出的审批单，在审批中心列表和详情里带 injectionSuspected=true，批准后仍会重新检查再执行。 */
+    @Test
+    void injectionEscalatedApprovalIsMarkedAndCanStillBeApproved() {
+        bases.put("req_cccccccccccc", report(ClaimStatus.SUPPORTED));
+        com.aiguardian.domain.tool.ToolBasisLookup lookup = new com.aiguardian.domain.tool.ToolBasisLookup() {
+            @Override
+            public Optional<VerificationReport> find(String requestId) {
+                return Optional.ofNullable(bases.get(requestId));
+            }
+
+            @Override
+            public boolean injectionSuspected(String requestId) {
+                return "req_cccccccccccc".equals(requestId);
+            }
+        };
+        ToolCallService t = new ToolCallService(gateway, executor, approvals, lookup, audit, properties);
+        ApprovalService s = new ApprovalService(approvals, gateway, executor, lookup, audit, properties);
+
+        ToolCallResult proposed = t.execute(new ToolCallRequest("update_record",
+                Map.of("recordId", 1002, "status", "ARCHIVED"), "req_cccccccccccc"), "admin");
+        assertTrue(proposed.isInjectionEscalated());
+
+        assertTrue(s.list(null).get(0).isInjectionSuspected());
+        assertTrue(s.get(proposed.getApprovalId()).isInjectionSuspected());
+        ApprovalRequest result = s.approve(proposed.getApprovalId(), "manager", "已核实");
+        assertEquals(ApprovalStatus.EXECUTED, result.getStatus());
+        assertEquals("ARCHIVED", records.findById(1002).orElseThrow().getStatus());
+    }
 }

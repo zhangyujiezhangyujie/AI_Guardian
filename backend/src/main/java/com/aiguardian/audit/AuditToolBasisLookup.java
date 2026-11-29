@@ -2,6 +2,7 @@ package com.aiguardian.audit;
 
 import com.aiguardian.common.BusinessException;
 import com.aiguardian.common.ErrorCode;
+import com.aiguardian.domain.model.AuditEventType;
 import com.aiguardian.domain.model.VerificationReport;
 import com.aiguardian.domain.tool.ToolBasisLookup;
 import java.util.Optional;
@@ -26,6 +27,25 @@ public class AuditToolBasisLookup implements ToolBasisLookup {
         } catch (BusinessException e) {
             if (e.getErrorCode() == ErrorCode.AUDIT_NOT_FOUND) {
                 return Optional.empty();
+            }
+            throw e;
+        }
+    }
+
+    /** v1.6：读取该请求的 INJECTION_CHECKED 事件，detected=true 即为疑似注入。 */
+    @Override
+    public boolean injectionSuspected(String requestId) {
+        if (requestId == null) {
+            return false;
+        }
+        try {
+            return audit.findByRequestId(requestId).events().stream()
+                    .filter(event -> event.getEventType() == AuditEventType.INJECTION_CHECKED)
+                    .anyMatch(event -> event.getDetail() != null
+                            && Boolean.TRUE.equals(event.getDetail().get("detected")));
+        } catch (BusinessException e) {
+            if (e.getErrorCode() == ErrorCode.AUDIT_NOT_FOUND) {
+                return false;
             }
             throw e;
         }

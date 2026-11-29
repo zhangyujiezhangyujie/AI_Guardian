@@ -21,6 +21,8 @@ public class ChatResponse {
     private List<Evidence> evidence = new ArrayList<>();
     private VerificationReport verification;
     private GuardResult guard;
+    /** P1 模块 H（契约 v1.6）：提示词注入检测结果；检测关闭时为 null。 */
+    private InjectionReport injection;
     private Timing timing;
     private String createdAt;
 }

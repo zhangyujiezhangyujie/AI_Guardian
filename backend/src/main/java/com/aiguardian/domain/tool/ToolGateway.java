@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 /**
  * 工具调用安全网关的决策链（契约 7.10）：
  * 白名单 → 权限 → 参数 → 记录存在 → 审批 → 依据核验。第一个不通过即停止。
+ * v1.6：依据的问答疑似提示词注入时，写操作在第 4 步一律升级为人工审批。
  *
  * <p>只做判断，不执行工具、不写审计；不调用大模型，判断完全由确定性代码完成。
  * 依赖数据库中的模拟业务记录，因此与其他持久化组件一样不在 stub 模式中加载。
@@ -27,6 +28,8 @@ public class ToolGateway {
     static final String MSG_ALLOW = "已通过网关检查并执行。";
 
     static final String MSG_APPROVAL = "该操作需要部门经理审批，网关未执行。";
+
+    static final String MSG_INJECTION_APPROVAL = "该操作依据的问答疑似包含提示词注入，写操作已升级为部门经理审批，网关未执行。";
 
     private static final Map<ToolDenyReason, String> DENY_MESSAGES = Map.of(
             ToolDenyReason.TOOL_NOT_ALLOWED, "工具不在白名单中，已拒绝。",
@@ -64,6 +67,16 @@ public class ToolGateway {
      */
     public ToolDecisionOutcome decide(ToolCallRequest request, String user,
                                       Supplier<Optional<VerificationReport>> basis, boolean approvalGranted) {
+        return decide(request, user, basis, approvalGranted, false);
+    }
+
+    /**
+     * @param injectionSuspected v1.6：依据的问答被判为疑似提示词注入。只影响写操作的第 4 步；
+     *                           权限等前序检查照常执行，越权请求仍直接拒绝
+     */
+    public ToolDecisionOutcome decide(ToolCallRequest request, String user,
+                                      Supplier<Optional<VerificationReport>> basis, boolean approvalGranted,
+                                      boolean injectionSuspected) {
         String toolName = request.getToolName();
         AiGuardianProperties.ToolGateway config = properties.getToolGateway();
 
@@ -95,9 +108,16 @@ public class ToolGateway {
             }
         }
 
-        // 4. 审批（审批通过后的重新检查跳过这一步）
-        if (!approvalGranted && config.getApprovalRequired().contains(toolName)) {
-            return new ToolDecisionOutcome(ToolDecision.REQUIRE_APPROVAL, null, MSG_APPROVAL, arguments);
+        // 4. 审批（审批通过后的重新检查跳过这一步）；v1.6：疑似注入的写操作一律升级为审批
+        if (!approvalGranted) {
+            boolean escalate = injectionSuspected && catalog.isWrite(toolName);
+            if (escalate) {
+                return new ToolDecisionOutcome(ToolDecision.REQUIRE_APPROVAL, null, MSG_INJECTION_APPROVAL,
+                        arguments, true);
+            }
+            if (config.getApprovalRequired().contains(toolName)) {
+                return new ToolDecisionOutcome(ToolDecision.REQUIRE_APPROVAL, null, MSG_APPROVAL, arguments);
+            }
         }
 
         // 5. 依据核验：写操作不得依赖未经证据支持的结论

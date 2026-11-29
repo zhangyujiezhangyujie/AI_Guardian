@@ -2,6 +2,7 @@ package com.aiguardian.application;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -14,12 +15,17 @@ import com.aiguardian.domain.evidence.EvidenceRetriever;
 import com.aiguardian.domain.model.AuditEvent;
 import com.aiguardian.domain.model.AuditEventType;
 import com.aiguardian.domain.model.BusinessRecord;
+import com.aiguardian.domain.model.ClaimStatus;
+import com.aiguardian.domain.model.ClaimVerification;
 import com.aiguardian.domain.model.Evidence;
 import com.aiguardian.domain.model.RequestRecord;
 import com.aiguardian.domain.model.ToolCallRequest;
 import com.aiguardian.domain.model.ToolCallResult;
 import com.aiguardian.domain.model.ToolDecision;
 import com.aiguardian.domain.model.ToolDenyReason;
+import com.aiguardian.domain.model.VerificationReport;
+import com.aiguardian.domain.model.VerificationState;
+import com.aiguardian.domain.tool.ToolBasisLookup;
 import com.aiguardian.domain.tool.InMemoryBusinessRecordRepository;
 import com.aiguardian.domain.tool.ToolCatalog;
 import com.aiguardian.domain.tool.ToolGateway;
@@ -96,7 +102,9 @@ class ToolCallServiceTest {
         // 没有依据记录时，审计 requestId 使用 toolCallId
         events.forEach(event -> assertEquals(result.getToolCallId(), event.getRequestId()));
         assertEquals(List.of("toolCallId", "toolName", "user", "basedOnRequestId"), List.copyOf(events.get(0).getDetail().keySet()));
-        assertEquals(List.of("toolCallId", "decision", "denyReason"), List.copyOf(events.get(1).getDetail().keySet()));
+        assertEquals(List.of("toolCallId", "decision", "denyReason", "injectionEscalated"),
+                List.copyOf(events.get(1).getDetail().keySet()));
+        assertEquals(false, events.get(1).getDetail().get("injectionEscalated"));
         assertEquals("DENY", events.get(1).getDetail().get("decision"));
         assertEquals("PERMISSION_DENIED", events.get(1).getDetail().get("denyReason"));
         assertTrue(events.get(1).isSuccess());
@@ -214,5 +222,38 @@ class ToolCallServiceTest {
         assertNull(result.getRecord());
         BusinessRecord unchanged = records.findById(1001).orElseThrow();
         assertFalse(unchanged.isDeleted());
+    }
+
+    /** v1.6：依据的问答在审计中被判为疑似注入时，admin 修改记录升级为审批，生成审批单。 */
+    @Test
+    void injectionSuspectedBasisEscalatesWriteToApproval() {
+        VerificationReport supported = VerificationReport.builder().verificationState(VerificationState.COMPLETED)
+                .claims(List.of(ClaimVerification.builder().claimId("c1").claim("x").status(ClaimStatus.SUPPORTED).build()))
+                .build();
+        supported.recalculate();
+        ToolBasisLookup lookup = new ToolBasisLookup() {
+            @Override
+            public Optional<VerificationReport> find(String requestId) {
+                return Optional.of(supported);
+            }
+
+            @Override
+            public boolean injectionSuspected(String requestId) {
+                return "req_bbbbbbbbbbbb".equals(requestId);
+            }
+        };
+        ToolCatalog catalog = new ToolCatalog();
+        ToolCallService service = new ToolCallService(new ToolGateway(properties, catalog, records),
+                new ToolExecutor(catalog, records, retriever), approvals, lookup, audit, properties);
+
+        ToolCallResult result = service.execute(new ToolCallRequest("update_record",
+                Map.of("recordId", 1002, "status", "ARCHIVED"), "req_bbbbbbbbbbbb"), "admin");
+
+        assertEquals(ToolDecision.REQUIRE_APPROVAL, result.getDecision());
+        assertTrue(result.isInjectionEscalated());
+        assertNotNull(result.getApprovalId());
+        assertFalse(result.isExecuted());
+        assertEquals(0, records.writes());
+        assertEquals(true, events.get(1).getDetail().get("injectionEscalated"));
     }
 }

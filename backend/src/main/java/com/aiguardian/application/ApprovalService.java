@@ -63,7 +63,7 @@ public class ApprovalService {
 
     public List<ApprovalRequest> list(ApprovalStatus status) {
         approvals.expirePending(ShanghaiTime.now());
-        return approvals.findAll(status, LIST_LIMIT);
+        return approvals.findAll(status, LIST_LIMIT).stream().map(this::withInjectionFlag).toList();
     }
 
     public ApprovalRequest get(String approvalId) {
@@ -155,8 +155,17 @@ public class ApprovalService {
     }
 
     private ApprovalRequest load(String approvalId) {
-        return approvals.findById(approvalId)
+        return approvals.findById(approvalId).map(this::withInjectionFlag)
                 .orElseThrow(() -> new BusinessException(ErrorCode.APPROVAL_NOT_FOUND));
+    }
+
+    /** v1.6：按依据问答的审计记录补上 injectionSuspected，供审批中心提示审批人。 */
+    private ApprovalRequest withInjectionFlag(ApprovalRequest approval) {
+        if (approval.getBasedOnRequestId() == null) {
+            return approval;
+        }
+        approval.setInjectionSuspected(basisLookup.injectionSuspected(approval.getBasedOnRequestId()));
+        return approval;
     }
 
     private ApprovalRequest withSnapshot(ApprovalRequest approval, Map<String, Object> result) {

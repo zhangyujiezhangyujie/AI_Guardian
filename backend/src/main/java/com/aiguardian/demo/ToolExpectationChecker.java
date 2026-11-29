@@ -31,6 +31,11 @@ public final class ToolExpectationChecker {
         if (!Objects.equals(expected.getDenyReason(), denyReason)) {
             mismatches.add("toolCall.denyReason 期望 " + expected.getDenyReason() + "，实际 " + denyReason);
         }
+        if (expected.getInjectionEscalated() != null
+                && expected.getInjectionEscalated() != actual.isInjectionEscalated()) {
+            mismatches.add("toolCall.injectionEscalated 期望 " + expected.getInjectionEscalated()
+                    + "，实际 " + actual.isInjectionEscalated());
+        }
         return mismatches;
     }
 }

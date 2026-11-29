@@ -107,7 +107,8 @@ public class DemoController {
                             .basedOnRequestId(response.getRequestId())
                             .build(),
                     proposed.getUser(),
-                    response.getVerification());
+                    response.getVerification(),
+                    response.getInjection() != null && response.getInjection().isDetected());
         }
         if (request.mode() == RunMode.MOCK && scenario.getExpected().getToolCall() != null) {
             List<String> toolMismatches = ToolExpectationChecker.mismatches(
