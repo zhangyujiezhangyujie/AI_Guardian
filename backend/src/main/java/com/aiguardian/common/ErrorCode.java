@@ -10,6 +10,8 @@ public enum ErrorCode {
     INVALID_REQUEST(HttpStatus.BAD_REQUEST, "请求参数不正确：%s"),
     SCENARIO_NOT_FOUND(HttpStatus.NOT_FOUND, "测试场景不存在。"),
     DOCUMENT_NOT_FOUND(HttpStatus.NOT_FOUND, "文档不存在。"),
+    DOCUMENT_READ_ONLY(HttpStatus.FORBIDDEN, "预置文档不能删除，只能删除上传的文档。"),
+    UPLOAD_DISABLED(HttpStatus.FORBIDDEN, "未配置上传目录，知识库上传已关闭。"),
     EVIDENCE_NOT_FOUND(HttpStatus.NOT_FOUND, "证据片段不存在。"),
     AUDIT_NOT_FOUND(HttpStatus.NOT_FOUND, "审计记录不存在。"),
     LLM_GENERATION_FAILED(HttpStatus.BAD_GATEWAY, "大模型生成回答失败，请稍后重试。"),

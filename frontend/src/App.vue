@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ChatDotRound, Tickets, Monitor, Stamp, EditPen, Close } from '@element-plus/icons-vue'
+import { ChatDotRound, Collection, Tickets, Monitor, Stamp, EditPen, Close } from '@element-plus/icons-vue'
 
 import { USE_MOCK } from '@/mock'
 import {
@@ -24,6 +24,11 @@ const navItems = [
     path: '/chat',
     label: '问答核验',
     icon: ChatDotRound
+  },
+  {
+    path: '/knowledge',
+    label: '知识库',
+    icon: Collection
   },
   {
     path: '/audit',

@@ -214,6 +214,12 @@ onBeforeUnmount(() => {
           <p class="chat-welcome__text">
             系统会先检索制度知识库、生成回答，再逐条核验每个结论是否有原文证据，核验完成后一次性展示结果。
           </p>
+          <router-link
+            class="chat-welcome__kb"
+            to="/knowledge"
+          >
+            查看或上传知识库资料 →
+          </router-link>
         </div>
 
         <template
@@ -474,6 +480,17 @@ onBeforeUnmount(() => {
   font-size: 14px;
   line-height: 1.8;
   color: var(--el-text-color-secondary);
+}
+
+.chat-welcome__kb {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--el-color-primary);
+  text-decoration: none;
+}
+
+.chat-welcome__kb:hover {
+  text-decoration: underline;
 }
 
 .chat-welcome__examples {

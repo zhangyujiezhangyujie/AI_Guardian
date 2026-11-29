@@ -2,6 +2,10 @@ server:
   port: 8080
 
 spring:
+  servlet:
+    multipart:
+      max-file-size: 1MB
+      max-request-size: 1MB
   datasource:
     url: jdbc:mysql://localhost:3306/ai_guardian?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
     username: ${DB_USERNAME:root}
@@ -26,6 +30,9 @@ aiguardian:
     chunk-max-chars: 400
     chunk-overlap-chars: 40
     stopwords: ["公司"]
+    # 知识库页上传的文档存放在这里（契约 7.12），与预置文档分开；删掉该目录即回到实验基线
+    upload-dir: ${KB_UPLOAD_DIR:../knowledge-uploads}
+    upload-max-chars: 20000
   verification:
     verifier: batch
     max-claims: 8

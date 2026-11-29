@@ -5,6 +5,7 @@ import AuditListView from '@/views/AuditListView.vue'
 import AuditDetailView from '@/views/AuditDetailView.vue'
 import DemoView from '@/views/DemoView.vue'
 import ApprovalCenterView from '@/views/ApprovalCenterView.vue'
+import KnowledgeView from '@/views/KnowledgeView.vue'
 import { USE_MOCK } from '@/mock'
 
 const routes = [
@@ -18,6 +19,14 @@ const routes = [
     component: ChatView,
     meta: {
       title: '问答核验'
+    }
+  },
+  {
+    path: '/knowledge',
+    name: 'knowledge',
+    component: KnowledgeView,
+    meta: {
+      title: '知识库'
     }
   },
   {

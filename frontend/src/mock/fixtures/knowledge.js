@@ -61,6 +61,15 @@ const DOCUMENTS = [
   }
 ]
 
+// 上传的文档（契约 7.12），只保存在当前页面内存中，刷新后清空
+const UPLOADED = []
+
+const UPLOAD_MAX_CHARS = 20000
+
+function allDocuments() {
+  return [...DOCUMENTS, ...UPLOADED]
+}
+
 function chunkId(documentId, index) {
   return `${documentId}_chunk${String(index + 1).padStart(2, '0')}`
 }
@@ -84,18 +93,110 @@ function contentOf(doc) {
 
 /** GET /api/knowledge/documents 的响应（契约 7.3），按 documentId 升序。 */
 export function documentList() {
-  return DOCUMENTS.map((doc) => ({
+  return allDocuments().map(summaryOf)
+}
+
+function summaryOf(doc) {
+  return {
     documentId: doc.documentId,
     title: doc.title,
     fileName: `${doc.documentId}_${doc.title}.md`,
     chunkCount: doc.chunks.length,
-    charCount: contentOf(doc).length
-  }))
+    charCount: contentOf(doc).length,
+    uploaded: Boolean(doc.uploaded)
+  }
+}
+
+/**
+ * 模拟上传（契约 7.12）：按 “## 小标题” 切成片段，没有小标题时整篇作为一个片段。
+ * 返回 { error } 或 { summary }，错误文案与后端一致。
+ */
+export function uploadDocument(fileName, text) {
+  const lower = (fileName || '').toLowerCase()
+  if (!lower.endsWith('.md') && !lower.endsWith('.txt')) {
+    return { error: '只支持 .md 或 .txt 文件。' }
+  }
+  const normalized = (text || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+  if (!normalized.trim()) {
+    return { error: '文件内容为空。' }
+  }
+  const lines = normalized.split('\n')
+  let title
+  let body
+  if (lines[0].startsWith('# ')) {
+    title = lines[0].slice(2).trim()
+    body = lines.slice(1).join('\n')
+  } else {
+    title = fileName.replace(/\.[^.]+$/, '').trim()
+    body = normalized
+  }
+  title = title.replace(/\s+/g, ' ').slice(0, 30)
+  if (!title) {
+    return { error: '无法确定文档标题，请在第一行写“# 标题”。' }
+  }
+  if (!body.trim()) {
+    return { error: '文件只有标题，没有正文。' }
+  }
+  if (body.length > UPLOAD_MAX_CHARS) {
+    return { error: `文件过长，正文最多 ${UPLOAD_MAX_CHARS} 字。` }
+  }
+  if (allDocuments().some((d) => d.title === title)) {
+    return { error: `已存在同名文档《${title}》。` }
+  }
+
+  const chunks = []
+  let section = '正文'
+  let buffer = []
+  const flush = () => {
+    const content = buffer.join('\n').trim()
+    if (content) {
+      chunks.push([section, content])
+    }
+    buffer = []
+  }
+  for (const line of body.split('\n')) {
+    const heading = line.match(/^#{2,3}\s+(.+)$/)
+    if (heading) {
+      flush()
+      section = heading[1].trim()
+    } else {
+      buffer.push(line)
+    }
+  }
+  flush()
+  if (chunks.length === 0) {
+    return { error: '文档没有可检索的正文。' }
+  }
+
+  const max = UPLOADED.reduce((m, d) => Math.max(m, Number(d.documentId.slice(2))), 0)
+  const doc = {
+    documentId: `up${String(max + 1).padStart(3, '0')}`,
+    title,
+    chunks,
+    uploaded: true
+  }
+  UPLOADED.push(doc)
+  return { summary: summaryOf(doc) }
+}
+
+/** 模拟删除：返回 'deleted' | 'not_found' | 'read_only'。 */
+export function deleteDocument(documentId) {
+  const index = UPLOADED.findIndex((d) => d.documentId === documentId)
+  if (index >= 0) {
+    UPLOADED.splice(index, 1)
+    return 'deleted'
+  }
+  return DOCUMENTS.some((d) => d.documentId === documentId) ? 'read_only' : 'not_found'
+}
+
+/** 测试用：清空上传的文档。 */
+export function resetUploads() {
+  UPLOADED.splice(0)
 }
 
 /** GET /api/knowledge/documents/{documentId} 的响应（契约 7.4）；不存在返回 null。 */
 export function documentDetail(documentId) {
-  const doc = DOCUMENTS.find((d) => d.documentId === documentId)
+  const doc = allDocuments().find((d) => d.documentId === documentId)
   if (!doc) {
     return null
   }
@@ -112,7 +213,7 @@ export function documentDetail(documentId) {
  * 单独查询（契约 7.5）时 score、rank 为 0。
  */
 export function evidenceById(evidenceId, score = 0, rank = 0) {
-  for (const doc of DOCUMENTS) {
+  for (const doc of allDocuments()) {
     const chunk = chunksOf(doc).find((c) => c.evidenceId === evidenceId)
     if (chunk) {
       return {

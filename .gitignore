@@ -9,3 +9,6 @@ index/
 
 # Local proof references backend/target reports; regenerate on each machine.
 docs/experiments/performance/regression-gate.json
+
+# 知识库页上传的文档（契约 7.12），只在本机保存
+knowledge-uploads/
