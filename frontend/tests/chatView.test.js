@@ -10,7 +10,7 @@ vi.mock('../src/api/chat.js', () => ({
 
 const { mount } = await import('./helpers/mount')
 const { default: ChatView } = await import('../src/views/ChatView.vue')
-const { resetChatSession } = await import('../src/stores/chatSession')
+const { resetChatSession, clearConversations, chatStore } = await import('../src/stores/chatSession')
 const { CASES } = await import('../src/mock/fixtures/cases')
 const { buildExchange } = await import('../src/mock/fixtures/builder')
 
@@ -38,7 +38,11 @@ function textarea() {
 }
 
 function sendButton() {
-  return mounted.el.querySelector('.chat-input__actions .el-button--primary')
+  return mounted.el.querySelector('.chat-input .chat-send')
+}
+
+function newSessionButton() {
+  return mounted.el.querySelector('.chat-topbar__new')
 }
 
 async function type(value) {
@@ -54,7 +58,7 @@ async function keydown(init) {
 }
 
 beforeEach(async () => {
-  resetChatSession()
+  clearConversations()
   sendQuestion.mockReset()
   mounted = await mount(ChatView)
 })
@@ -66,18 +70,21 @@ afterEach(() => {
 describe('ChatView', () => {
   it('初始显示欢迎语，点击示例问题填入输入框（不直接发送）', async () => {
     expect(mounted.el.querySelector('.chat-welcome')).not.toBeNull()
-    mounted.el.querySelector('.chat-welcome__examples .el-button').click()
+    mounted.el.querySelector('.chat-welcome__examples .chat-chip').click()
     await flush()
     expect(textarea().value).toBe('公司正式员工一年有多少天年假？')
     expect(sendQuestion).not.toHaveBeenCalled()
   })
 
-  it('空白时发送按钮禁用；输入框限制 500 字并显示字数', async () => {
+  it('空白时发送按钮禁用；输入框限制 500 字，接近上限时才显示字数', async () => {
     expect(sendButton().disabled).toBe(true)
     await type('   ')
     expect(sendButton().disabled).toBe(true)
     expect(textarea().getAttribute('maxlength')).toBe('500')
-    expect(mounted.el.querySelector('.el-input__count').textContent).toContain('/ 500')
+    expect(mounted.el.querySelector('.chat-input__count')).toBeNull()
+    await type('字'.repeat(420))
+    expect(mounted.el.querySelector('.chat-input__count').textContent).toContain('420 / 500')
+    expect(sendButton().disabled).toBe(false)
   })
 
   it('Enter 发送；Shift+Enter 不发送；输入法组字中按 Enter 不发送', async () => {
@@ -97,7 +104,7 @@ describe('ChatView', () => {
     expect(sendQuestion).toHaveBeenCalledWith(null, '年假有几天')
   })
 
-  it('发送后：问题右侧气泡、输入框清空并禁用、显示加载卡片；返回后显示 AnswerCard', async () => {
+  it('发送后：问题右侧气泡、输入框清空、发送按钮禁用、显示等待状态；返回后显示回答', async () => {
     const d = deferred()
     sendQuestion.mockReturnValueOnce(d.promise)
     await type('公司员工有哪些福利？')
@@ -106,7 +113,9 @@ describe('ChatView', () => {
 
     expect(mounted.el.querySelector('.chat-row--user .chat-bubble').textContent).toBe('公司员工有哪些福利？')
     expect(textarea().value).toBe('')
-    expect(textarea().disabled).toBe(true)
+    // 等待期间可以先输入下一个问题，但不能发送
+    await type('下一个问题')
+    expect(sendButton().disabled).toBe(true)
     expect(mounted.el.querySelector('.chat-loading').textContent).toContain('正在检索资料、生成回答并核验，通常需要 10–40 秒')
     expect(mounted.el.querySelector('.chat-loading').textContent).toContain('已等待')
 
@@ -115,8 +124,10 @@ describe('ChatView', () => {
 
     expect(mounted.el.querySelector('.chat-loading')).toBeNull()
     expect(mounted.el.querySelector('.chat-row--assistant .answer-card')).not.toBeNull()
-    expect(textarea().disabled).toBe(false)
+    expect(sendButton().disabled).toBe(false)
     expect(mounted.el.querySelector('.chat-session').textContent).toContain('第 1 轮')
+    expect(mounted.el.querySelector('.chat-topbar__title').textContent).toContain('公司员工有哪些福利？')
+    expect(mounted.el.querySelector('.chat-actions a').getAttribute('href')).toMatch(/^\/audit\/req_/)
   })
 
   it('请求失败：插入错误卡片，显示 message 与 requestId', async () => {
@@ -153,18 +164,31 @@ describe('ChatView', () => {
     await flush()
     expect(mounted.el.querySelectorAll('.chat-row')).toHaveLength(2)
 
-    const newSessionButton = [...mounted.el.querySelectorAll('.chat-input__actions .el-button')].find((b) => b.textContent.includes('新会话'))
-    newSessionButton.click()
+    expect(newSessionButton()).not.toBeNull()
+    newSessionButton().click()
     await flush()
     expect(mounted.el.querySelectorAll('.chat-row')).toHaveLength(0)
+    expect(mounted.el.querySelector('.chat-welcome')).not.toBeNull()
     expect(mounted.el.querySelector('.chat-session').textContent).toContain('新会话')
+    // 旧会话保留在列表中
+    expect(chatStore.conversations).toHaveLength(1)
   })
 
-  it('请求进行中“新会话”按钮禁用', async () => {
-    sendQuestion.mockReturnValueOnce(new Promise(() => {}))
+  it('请求进行中可以开新会话，旧会话的回答返回后写回旧会话', async () => {
+    const d = deferred()
+    sendQuestion.mockReturnValueOnce(d.promise)
     await type('问题')
     await keydown({ key: 'Enter' })
-    const newSessionButton = [...mounted.el.querySelectorAll('.chat-input__actions .el-button')].find((b) => b.textContent.includes('新会话'))
-    expect(newSessionButton.disabled).toBe(true)
+    newSessionButton().click()
+    await flush()
+    expect(mounted.el.querySelector('.chat-loading')).toBeNull()
+    expect(sendButton().disabled).toBe(true)
+    await type('新会话里的问题')
+    expect(sendButton().disabled).toBe(false)
+
+    d.resolve(buildExchange(CASES.allSupported).response)
+    await flush()
+    expect(mounted.el.querySelectorAll('.chat-row')).toHaveLength(0)
+    expect(chatStore.conversations[0].messages.map((m) => m.type)).toEqual(['question', 'answer'])
   })
 })

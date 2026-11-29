@@ -59,7 +59,7 @@ function evidenceLabel(evidenceId) {
 
     <el-table-column
       label="结论"
-      min-width="220"
+      min-width="200"
     >
       <template #default="{ row }">
         {{ row.claim }}
@@ -83,7 +83,7 @@ function evidenceLabel(evidenceId) {
 
     <el-table-column
       label="原因"
-      min-width="200"
+      min-width="140"
     >
       <template #default="{ row }">
         {{ labelText(INSUFFICIENT_REASON, row.insufficientReason) }}

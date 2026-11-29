@@ -1,8 +1,10 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { Loading } from '@element-plus/icons-vue'
+import { ElMessage } from 'element-plus'
+import { CopyDocument, Document, EditPen } from '@element-plus/icons-vue'
 
 import AnswerCard from '@/components/AnswerCard.vue'
+import ChatComposer from '@/components/ChatComposer.vue'
 import ErrorCard from '@/components/ErrorCard.vue'
 import {
   QUESTION_MAX_LENGTH,
@@ -10,10 +12,12 @@ import {
   chatSession,
   resetChatSession
 } from '@/stores/chatSession'
+import { resolveAnswerView } from '@/utils/answerView'
 
 /**
  * 页面一：AI 问答与幻觉核验（任务卡 6.6）。
- * 回答在后端核验完成后一次性返回，等待期间只显示加载卡片，不展示任何未核验内容。
+ * 布局参考常见对话产品：空白时欢迎语与输入框居中；有消息后输入框固定在底部，对话居中成列。
+ * 回答在后端核验完成后一次性返回，等待期间只显示加载状态，不展示任何未核验内容。
  */
 
 const EXAMPLE_QUESTIONS = [
@@ -23,18 +27,13 @@ const EXAMPLE_QUESTIONS = [
 ]
 
 const input = ref('')
-const inputRef = ref(null)
+const composerRef = ref(null)
 const listRef = ref(null)
 const now = ref(Date.now())
 
 let timer = null
 
-const canSend = computed(() => {
-  const text = input.value.trim()
-  return !chatSession.pending
-    && text.length > 0
-    && text.length <= QUESTION_MAX_LENGTH
-})
+const isEmpty = computed(() => chatSession.messages.length === 0 && !chatSession.pending)
 
 const elapsedSeconds = computed(() => {
   if (!chatSession.pendingSince) {
@@ -48,24 +47,12 @@ const roundCount = computed(() => {
 })
 
 function submit() {
-  if (!canSend.value) {
+  const question = input.value
+  if (!question.trim() || chatSession.pending) {
     return
   }
-  const question = input.value
   input.value = ''
   ask(question)
-}
-
-function onKeydown(event) {
-  if (event.key !== 'Enter' || event.shiftKey) {
-    return
-  }
-  // 中文输入法组字时按 Enter 是确认拼音，不发送
-  if (event.isComposing || event.keyCode === 229) {
-    return
-  }
-  event.preventDefault()
-  submit()
 }
 
 function newSession() {
@@ -80,11 +67,31 @@ function useExample(question) {
 }
 
 function focusInput() {
-  nextTick(() => {
-    if (inputRef.value) {
-      inputRef.value.focus()
-    }
-  })
+  if (composerRef.value) {
+    composerRef.value.focus()
+  }
+}
+
+/** 有证据不足、被拦截或核验失败时默认展开结论表，全部有证据时收起，让回答更好读。 */
+function claimsOpen(response) {
+  const v = response.verification || {}
+  return (v.insufficientClaims || 0) > 0
+    || v.verificationState !== 'COMPLETED'
+    || response.guard.action === 'BLOCKED'
+    || response.guard.action === 'NOT_VERIFIED'
+}
+
+function canCopy(response) {
+  return resolveAnswerView(response).body !== 'hidden' && !!response.guard.displayAnswer
+}
+
+async function copyAnswer(response) {
+  try {
+    await navigator.clipboard.writeText(response.guard.displayAnswer)
+    ElMessage.success('已复制回答')
+  } catch {
+    ElMessage.error('复制失败，请手动选择文本')
+  }
 }
 
 function scrollToBottom() {
@@ -106,20 +113,23 @@ function scrollToLatestQuestion() {
     const questions = list.querySelectorAll('.chat-row--user')
     const latest = questions[questions.length - 1]
     if (latest) {
-      list.scrollTop = Math.max(0, latest.offsetTop - 8)
+      list.scrollTop = Math.max(0, latest.offsetTop - 16)
     }
   })
 }
 
 watch(
-  () => [chatSession.messages.length, chatSession.pending],
-  ([, pending], previous) => {
-    const finished = previous && previous[1] && !pending
+  () => [chatSession.key, chatSession.messages.length, chatSession.pending],
+  ([key, , pending], previous) => {
+    const switched = previous && previous[0] !== key
+    const finished = previous && !switched && previous[2] && !pending
     if (finished) {
       scrollToLatestQuestion()
-      focusInput()
     } else {
       scrollToBottom()
+    }
+    if (switched || finished) {
+      focusInput()
     }
   }
 )
@@ -138,11 +148,17 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="chat-view page-container">
-    <div class="chat-header">
-      <h2 class="page-title">
-        问答核验
-      </h2>
+  <div
+    class="chat-view"
+    :class="{ 'is-empty': isEmpty }"
+  >
+    <div class="chat-topbar">
+      <div
+        v-if="!isEmpty"
+        class="chat-topbar__title"
+      >
+        {{ chatSession.title || '新会话' }}
+      </div>
       <span class="chat-session">
         <template v-if="chatSession.sessionId">
           会话 {{ chatSession.sessionId }} · 第 {{ roundCount }} 轮
@@ -151,153 +167,313 @@ onBeforeUnmount(() => {
           新会话
         </template>
       </span>
+      <el-button
+        v-if="!isEmpty"
+        class="chat-topbar__new"
+        text
+        :icon="EditPen"
+        @click="newSession"
+      >
+        新会话
+      </el-button>
     </div>
 
     <div
       ref="listRef"
-      class="chat-messages"
+      class="chat-scroll"
     >
-      <div
-        v-if="chatSession.messages.length === 0 && !chatSession.pending"
-        class="chat-welcome"
-      >
-        <p class="chat-welcome__text">
-          向公司制度知识库提问。系统会先检索资料、生成回答，再逐条核验结论是否有知识库证据支持，核验完成后一次性展示结果。
-        </p>
-        <div class="chat-welcome__examples">
-          <el-button
-            v-for="q in EXAMPLE_QUESTIONS"
-            :key="q"
-            round
-            @click="useExample(q)"
+      <div class="chat-column">
+        <div
+          v-if="isEmpty"
+          class="chat-welcome"
+        >
+          <svg
+            class="chat-welcome__logo"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
           >
-            {{ q }}
-          </el-button>
+            <path
+              d="M12 2.5 4.5 5.4v6.1c0 4.6 3.1 8.6 7.5 9.9 4.4-1.3 7.5-5.3 7.5-9.9V5.4L12 2.5Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+            />
+            <path
+              d="m8.6 12.1 2.4 2.4 4.4-4.6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <h1 class="chat-welcome__title">
+            想了解公司哪项制度？
+          </h1>
+          <p class="chat-welcome__text">
+            系统会先检索制度知识库、生成回答，再逐条核验每个结论是否有原文证据，核验完成后一次性展示结果。
+          </p>
         </div>
-      </div>
 
-      <template
-        v-for="message in chatSession.messages"
-        :key="message.id"
-      >
-        <div
-          v-if="message.type === 'question'"
-          class="chat-row chat-row--user"
+        <template
+          v-for="message in chatSession.messages"
+          :key="message.id"
         >
-          <div class="chat-bubble">{{ message.text }}</div>
-        </div>
+          <div
+            v-if="message.type === 'question'"
+            class="chat-row chat-row--user"
+          >
+            <div class="chat-bubble">{{ message.text }}</div>
+          </div>
+
+          <div
+            v-else-if="message.type === 'answer'"
+            class="chat-row chat-row--assistant"
+          >
+            <div class="chat-avatar">
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 2.5 4.5 5.4v6.1c0 4.6 3.1 8.6 7.5 9.9 4.4-1.3 7.5-5.3 7.5-9.9V5.4L12 2.5Z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div class="chat-assistant">
+              <AnswerCard
+                :response="message.response"
+                :show-request-id="false"
+                :claims-open="claimsOpen(message.response)"
+                flat
+              />
+              <div class="chat-actions">
+                <el-button
+                  v-if="canCopy(message.response)"
+                  text
+                  size="small"
+                  :icon="CopyDocument"
+                  @click="copyAnswer(message.response)"
+                >
+                  复制
+                </el-button>
+                <router-link
+                  class="chat-actions__link"
+                  :to="`/audit/${message.response.requestId}`"
+                  title="查看审计详情"
+                >
+                  <el-icon><Document /></el-icon>
+                  <span>审计详情</span>
+                  <code>{{ message.response.requestId }}</code>
+                </router-link>
+              </div>
+            </div>
+          </div>
+
+          <div
+            v-else-if="message.type === 'error'"
+            class="chat-row chat-row--assistant"
+          >
+            <div class="chat-avatar chat-avatar--error">
+              !
+            </div>
+            <div class="chat-assistant">
+              <ErrorCard
+                :message="message.error.message"
+                :error-code="message.error.errorCode"
+                :request-id="message.error.requestId"
+                :http-status="message.error.httpStatus"
+              />
+            </div>
+          </div>
+        </template>
 
         <div
-          v-else-if="message.type === 'answer'"
+          v-if="chatSession.pending"
           class="chat-row chat-row--assistant"
         >
-          <AnswerCard :response="message.response" />
+          <div class="chat-avatar chat-avatar--pending">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 2.5 4.5 5.4v6.1c0 4.6 3.1 8.6 7.5 9.9 4.4-1.3 7.5-5.3 7.5-9.9V5.4L12 2.5Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <div class="chat-loading">
+            <div class="chat-loading__main">
+              <span class="chat-loading__text">正在检索资料、生成回答并核验，通常需要 10–40 秒</span>
+              <span class="chat-loading__dots"><i /><i /><i /></span>
+            </div>
+            <div class="chat-loading__sub">
+              已等待 {{ elapsedSeconds }} 秒 · 核验完成前不会展示任何未经核验的内容
+            </div>
+          </div>
         </div>
-
-        <div
-          v-else-if="message.type === 'error'"
-          class="chat-row chat-row--assistant"
-        >
-          <ErrorCard
-            :message="message.error.message"
-            :error-code="message.error.errorCode"
-            :request-id="message.error.requestId"
-            :http-status="message.error.httpStatus"
-          />
-        </div>
-      </template>
-
-      <div
-        v-if="chatSession.pending"
-        class="chat-row chat-row--assistant"
-      >
-        <el-card
-          class="chat-loading"
-          shadow="never"
-        >
-          <el-icon class="is-loading">
-            <Loading />
-          </el-icon>
-          <span>正在检索资料、生成回答并核验，通常需要 10–40 秒</span>
-          <span class="chat-loading__elapsed">已等待 {{ elapsedSeconds }} 秒</span>
-        </el-card>
       </div>
     </div>
 
-    <div class="chat-input">
-      <el-input
-        ref="inputRef"
-        v-model="input"
-        type="textarea"
-        :autosize="{ minRows: 2, maxRows: 6 }"
-        :maxlength="QUESTION_MAX_LENGTH"
-        show-word-limit
-        resize="none"
-        :disabled="chatSession.pending"
-        placeholder="请输入问题，Enter 发送，Shift+Enter 换行"
-        @keydown="onKeydown"
-      />
-      <div class="chat-input__actions">
-        <el-button
-          type="primary"
-          :disabled="!canSend"
-          @click="submit"
+    <div class="chat-dock">
+      <div class="chat-column">
+        <ChatComposer
+          ref="composerRef"
+          v-model="input"
+          :maxlength="QUESTION_MAX_LENGTH"
+          :pending="chatSession.pending"
+          :placeholder="isEmpty ? '输入你的问题，例如：试用期员工有年假吗？' : '继续提问…'"
+          @submit="submit"
+        />
+        <div
+          v-if="isEmpty"
+          class="chat-welcome__examples"
         >
-          发送
-        </el-button>
-        <el-button
-          :disabled="chatSession.pending"
-          @click="newSession"
+          <button
+            v-for="q in EXAMPLE_QUESTIONS"
+            :key="q"
+            type="button"
+            class="chat-chip"
+            @click="useExample(q)"
+          >
+            {{ q }}
+          </button>
+        </div>
+        <p
+          v-else
+          class="chat-footnote"
         >
-          新会话
-        </el-button>
+          绿色下划线为有证据的结论，黄色标注为证据不足，点击可查看原文。
+        </p>
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* 占满内容区可见高度（上下内边距 28px × 2，Mock 提示条高度见 App.vue），消息列表内部滚动 */
+/* 占满内容区可见高度（抵消 App.vue 内容区的上下内边距与 Mock 提示条），消息列表内部滚动 */
 .chat-view {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 56px - var(--ag-banner-height, 0px));
   min-height: 420px;
+  margin: -28px -32px;
+  height: calc(100vh - var(--ag-banner-height, 0px));
 }
 
-.chat-header {
+.chat-column {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ---------- 顶栏 ---------- */
+.chat-topbar {
+  flex: none;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 20px 0 28px;
+  border-bottom: 1px solid transparent;
+}
+
+.chat-view:not(.is-empty) .chat-topbar {
+  border-bottom-color: var(--el-border-color-lighter);
+  background-color: rgba(246, 247, 251, 0.85);
+  backdrop-filter: blur(6px);
+}
+
+.chat-topbar__title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chat-session {
+  flex: none;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12px;
-  color: var(--el-text-color-secondary);
+  color: var(--el-text-color-placeholder);
 }
 
-.chat-messages {
-  position: relative;
+.is-empty .chat-session {
+  display: none;
+}
+
+.chat-topbar__new {
+  flex: none;
+  margin-left: auto;
+}
+
+/* ---------- 消息区 ---------- */
+.chat-scroll {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+.chat-scroll > .chat-column {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 4px 4px 16px;
-  overflow-y: auto;
+  gap: 28px;
+  padding-top: 28px;
+  padding-bottom: 24px;
+}
+
+/* 空白状态：欢迎语和输入框整体垂直居中 */
+.is-empty .chat-scroll {
+  flex: 0 0 auto;
+  margin-top: auto;
+  overflow: visible;
+}
+
+.is-empty .chat-dock {
+  margin-bottom: auto;
+  padding-bottom: 12vh;
 }
 
 .chat-welcome {
-  margin: auto;
-  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
 }
 
+.chat-welcome__logo {
+  width: 44px;
+  height: 44px;
+  color: var(--el-color-primary);
+}
+
+.chat-welcome__title {
+  margin: 14px 0 8px;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--el-text-color-primary);
+}
+
 .chat-welcome__text {
-  font-size: 15px;
+  max-width: 560px;
+  margin: 0;
+  font-size: 14px;
   line-height: 1.8;
-  color: var(--el-text-color-regular);
+  color: var(--el-text-color-secondary);
 }
 
 .chat-welcome__examples {
@@ -305,75 +481,214 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
+  margin-top: 16px;
 }
 
-.chat-welcome__examples .el-button + .el-button {
-  margin-left: 0;
+.chat-chip {
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--el-text-color-regular);
+  background-color: #fff;
+  border: 1px solid var(--el-border-color);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.chat-chip:hover {
+  color: var(--el-color-primary);
+  border-color: var(--el-color-primary-light-5);
+  background-color: var(--el-color-primary-light-9);
 }
 
 .chat-row {
   display: flex;
+  gap: 14px;
 }
 
 .chat-row--user {
   justify-content: flex-end;
 }
 
-.chat-row--assistant {
-  justify-content: flex-start;
-}
-
-.chat-row--assistant > * {
-  width: 100%;
-}
-
 .chat-bubble {
-  max-width: 75%;
-  padding: 10px 14px;
+  max-width: 80%;
+  padding: 10px 16px;
   font-size: 15px;
-  line-height: 1.8;
+  line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: #fff;
-  background-color: var(--el-color-primary);
-  border-radius: 12px 12px 2px 12px;
+  color: var(--el-text-color-primary);
+  background-color: #e9edf5;
+  border-radius: 18px;
 }
 
-.chat-loading :deep(.el-card__body) {
+.chat-avatar {
+  flex: none;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-size: 15px;
-  color: var(--el-text-color-regular);
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-top: 2px;
+  color: #fff;
+  background-color: var(--ag-sidebar-bg);
+  border-radius: 9px;
 }
 
-.chat-loading__elapsed {
-  margin-left: auto;
-  font-size: 13px;
+.chat-avatar svg {
+  width: 18px;
+  height: 18px;
+}
+
+.chat-avatar--error {
+  font-weight: 700;
+  background-color: var(--el-color-danger);
+}
+
+.chat-avatar--pending {
+  animation: chat-pulse 1.4s ease-in-out infinite;
+}
+
+.chat-assistant {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  margin-left: -8px;
+  opacity: 0.7;
+  transition: opacity 0.15s;
+}
+
+.chat-row--assistant:hover .chat-actions {
+  opacity: 1;
+}
+
+.chat-actions .el-button {
   color: var(--el-text-color-secondary);
 }
 
-.chat-input {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--el-border-color-light);
+.chat-actions__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  text-decoration: none;
+  border-radius: 6px;
 }
 
-.chat-input :deep(.el-textarea__inner) {
+.chat-actions__link:hover {
+  color: var(--el-color-primary);
+  background-color: var(--el-fill-color-light);
+}
+
+.chat-actions__link code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--el-text-color-placeholder);
+}
+
+/* ---------- 等待状态 ---------- */
+.chat-loading {
+  flex: 1;
+  padding-top: 4px;
+}
+
+.chat-loading__main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-size: 15px;
-  line-height: 1.6;
 }
 
-.chat-input__actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.chat-loading__text {
+  background: linear-gradient(90deg, var(--el-text-color-secondary) 0%, var(--el-text-color-primary) 50%, var(--el-text-color-secondary) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: chat-shimmer 2.4s linear infinite;
 }
 
-.chat-input__actions .el-button + .el-button {
-  margin-left: 0;
+.chat-loading__dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.chat-loading__dots i {
+  width: 5px;
+  height: 5px;
+  background-color: var(--el-color-primary);
+  border-radius: 50%;
+  animation: chat-bounce 1.2s ease-in-out infinite;
+}
+
+.chat-loading__dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.chat-loading__dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.chat-loading__sub {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--el-text-color-placeholder);
+}
+
+/* ---------- 底部输入区 ---------- */
+.chat-dock {
+  flex: none;
+  padding: 8px 0 16px;
+}
+
+.chat-footnote {
+  margin: 8px 0 0;
+  font-size: 12px;
+  text-align: center;
+  color: var(--el-text-color-placeholder);
+}
+
+@keyframes chat-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes chat-bounce {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes chat-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+  }
 }
 </style>

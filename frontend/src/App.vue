@@ -1,9 +1,15 @@
 <script setup>
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
-import { ChatDotRound, Tickets, Monitor, Stamp } from '@element-plus/icons-vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ChatDotRound, Tickets, Monitor, Stamp, EditPen, Close } from '@element-plus/icons-vue'
 
 import { USE_MOCK } from '@/mock'
+import {
+  chatStore,
+  deleteConversation,
+  resetChatSession,
+  selectConversation
+} from '@/stores/chatSession'
 
 /**
  * 整体布局（任务卡 6.1）：左侧深色导航（品牌 + 三项导航）+ 右侧浅色内容区。
@@ -11,6 +17,7 @@ import { USE_MOCK } from '@/mock'
  */
 
 const route = useRoute()
+const router = useRouter()
 
 const navItems = [
   {
@@ -40,6 +47,22 @@ const activeMenu = computed(() => {
   const matched = navItems.find((item) => route.path.startsWith(item.path))
   return matched ? matched.path : route.path
 })
+
+const onChat = computed(() => route.path.startsWith('/chat'))
+
+function startNewChat() {
+  resetChatSession()
+  if (!onChat.value) {
+    router.push('/chat')
+  }
+}
+
+function openConversation(key) {
+  selectConversation(key)
+  if (!onChat.value) {
+    router.push('/chat')
+  }
+}
 </script>
 
 <template>
@@ -80,6 +103,15 @@ const activeMenu = computed(() => {
         </div>
       </div>
 
+      <button
+        type="button"
+        class="new-chat"
+        @click="startNewChat"
+      >
+        <el-icon><EditPen /></el-icon>
+        <span>新会话</span>
+      </button>
+
       <el-menu
         :default-active="activeMenu"
         router
@@ -96,6 +128,41 @@ const activeMenu = computed(() => {
           <span>{{ item.label }}</span>
         </el-menu-item>
       </el-menu>
+
+      <div
+        v-if="chatStore.conversations.length > 0"
+        class="history"
+      >
+        <div class="history-title">
+          最近会话
+        </div>
+        <div class="history-list">
+          <div
+            v-for="c in chatStore.conversations"
+            :key="c.key"
+            class="history-item"
+            :class="{ 'is-active': onChat && chatStore.activeKey === c.key }"
+            :title="c.title"
+            @click="openConversation(c.key)"
+          >
+            <span class="history-item__text">{{ c.title }}</span>
+            <span
+              v-if="c.pending"
+              class="history-item__pending"
+              title="正在核验"
+            />
+            <button
+              v-else
+              type="button"
+              class="history-item__delete"
+              title="从列表删除（不影响审计日志）"
+              @click.stop="deleteConversation(c.key)"
+            >
+              <el-icon><Close /></el-icon>
+            </button>
+          </div>
+        </div>
+      </div>
     </aside>
 
     <main class="layout-main">
@@ -120,6 +187,8 @@ const activeMenu = computed(() => {
 
 .layout-aside {
   flex: none;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   width: 220px;
@@ -153,6 +222,117 @@ const activeMenu = computed(() => {
   margin-top: 2px;
   font-size: 12px;
   color: var(--ag-sidebar-muted);
+}
+
+.new-chat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  margin: 0 0 14px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 14px;
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.new-chat:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.history {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.history-title {
+  padding: 0 14px 8px;
+  font-size: 12px;
+  color: var(--ag-sidebar-muted);
+}
+
+.history-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 6px 0 14px;
+  font-size: 13px;
+  color: var(--ag-sidebar-text);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.history-item:hover {
+  background-color: var(--ag-sidebar-hover);
+}
+
+.history-item.is-active {
+  color: #fff;
+  background-color: var(--ag-sidebar-active);
+}
+
+.history-item__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-item__delete {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  color: var(--ag-sidebar-muted);
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.history-item:hover .history-item__delete {
+  display: inline-flex;
+}
+
+.history-item__delete:hover {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.history-item__pending {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+  background-color: var(--el-color-primary-light-3);
+  border-radius: 50%;
+  animation: history-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes history-pulse {
+  50% {
+    opacity: 0.3;
+  }
 }
 
 .layout-menu {
