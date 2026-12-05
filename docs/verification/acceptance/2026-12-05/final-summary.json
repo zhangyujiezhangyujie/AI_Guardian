@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-05",
+  "baseline": "ab30698",
+  "consent": "用户明确允许注释1：现有10问题/回答/证据发送至api.deepseek.com，30条复测和三臂各一次真实冒烟；API错误或余额不足即停止。",
+  "evaluation": {
+    "path": "docs/verification/phase4/runs/202612051625176672438000800/evaluation.json",
+    "model": "deepseek-flash",
+    "calls": 10,
+    "summary": {
+      "positive": "INSUFFICIENT",
+      "confusionMatrix": {
+        "FN": 0,
+        "TN": 13,
+        "FP": 1,
+        "TP": 15
+      },
+      "totalExpected": 30,
+      "aligned": 29,
+      "unresolvedPositive": 0,
+      "unresolvedNegative": 1,
+      "outcomes": {
+        "MATCHED": 29,
+        "MISSING_EXTRACTION": 1
+      },
+      "alignedAccuracy": 0.9655172413793104,
+      "falsePositiveRate": 0.07142857142857142,
+      "falseNegativeRate": 0.0,
+      "alignmentCoverage": 0.9666666666666667,
+      "strictCorrectOverAllExpected": 0.9333333333333333,
+      "extraOutputs": 2,
+      "unalignableOutputs": 0,
+      "duplicateOutputs": 0,
+      "failedCases": 0,
+      "partialCases": 0,
+      "citationPassed": 15,
+      "citationFailed": 0,
+      "citationNotChecked": 16,
+      "citationFailureReasons": {}
+    },
+    "independentMatrix": {
+      "TP": 15,
+      "TN": 13,
+      "FP": 1,
+      "FN": 0
+    },
+    "unresolved": [
+      {
+        "expectedId": "R22",
+        "expectedStatus": "SUPPORTED",
+        "outcome": "MISSING_EXTRACTION",
+        "outputIndex": null,
+        "predictedStatus": null,
+        "start": 0,
+        "end": 30
+      }
+    ],
+    "productionSourceHashesMatch": true
+  },
+  "smoke": {
+    "path": "docs/experiments/performance/smoke-1796459269865/performance.json",
+    "arms": [
+      {
+        "arm": "none",
+        "passed": true,
+        "requestId": "req_d3fafb2f2a12",
+        "elapsedMs": 2256.4951,
+        "llmCalls": 2,
+        "purposes": {
+          "CLASSIFY_INJECTION": 1,
+          "GENERATE_ANSWER": 1
+        },
+        "verificationState": "NO_CLAIMS",
+        "auditRequestId": "req_d3fafb2f2a12"
+      },
+      {
+        "arm": "per-claim",
+        "passed": true,
+        "requestId": "req_fcf8e05d98a4",
+        "elapsedMs": 6497.5802,
+        "llmCalls": 6,
+        "purposes": {
+          "CLASSIFY_INJECTION": 1,
+          "GENERATE_ANSWER": 1,
+          "VERIFY_CLAIMS": 4
+        },
+        "verificationState": "COMPLETED",
+        "auditRequestId": "req_fcf8e05d98a4"
+      },
+      {
+        "arm": "batch",
+        "passed": true,
+        "requestId": "req_b8ba5786f7ef",
+        "elapsedMs": 3764.4625,
+        "llmCalls": 3,
+        "purposes": {
+          "CLASSIFY_INJECTION": 1,
+          "GENERATE_ANSWER": 1,
+          "VERIFY_CLAIMS": 1
+        },
+        "verificationState": "COMPLETED",
+        "auditRequestId": "req_b8ba5786f7ef"
+      }
+    ]
+  },
+  "totalRealCalls": 21,
+  "balanceWarningObserved": false,
+  "apiErrorObserved": false,
+  "verdict": {
+    "batch": "PASS_WITH_RECORDED_MODEL_LIMITATIONS",
+    "perClaim": "PASS",
+    "citation": "PASS",
+    "boundaries": "PASS",
+    "integrationAndUI": "PASS_AFTER_FIX",
+    "experimentsAndReport": "PASS"
+  },
+  "limitations": [
+    "Fixed small dataset, prior joint human approval rather than independent blind annotation.",
+    "One false positive and one unmatched supported label remain; no model-quality threshold was preregistered, so execution success does not mean perfect semantic accuracy.",
+    "Three real probes validate connectivity and behavior only, not current-version performance distribution. Historical A/B/C predates injection classification.",
+    "Archived smoke timing included per-call diagnostic persistence. Review changed the test helper to persist intermediate calls only on interruption; archived smoke is connectivity evidence, not a performance estimate."
+  ],
+  "validation": {
+    "backend": {
+      "tests": 257,
+      "passed": 251,
+      "skipped": 6,
+      "failures": 0,
+      "errors": 0,
+      "manifest": "backend-test-manifest.json"
+    },
+    "frontend": {
+      "testFiles": 19,
+      "passed": 289,
+      "failed": 0,
+      "build": "PASS",
+      "warning": "Bundle size warning"
+    },
+    "mockReplays": {
+      "passed": 18,
+      "total": 18
+    },
+    "uiIssue": "UI-01 FIXED_AND_VERIFIED"
+  }
+}

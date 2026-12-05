@@ -1,0 +1,1444 @@
+[
+  {
+    "name": "com.aiguardian.application.ApprovalServiceTest",
+    "tests": 14,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "alreadyDecidedApprovalCannotBeDecidedAgain",
+        "skipped": false
+      },
+      {
+        "name": "managerApprovesAdminDeleteAndItIsExecutedAfterRecheck",
+        "skipped": false
+      },
+      {
+        "name": "rejectDoesNotExecute",
+        "skipped": false
+      },
+      {
+        "name": "concurrentClaimOnlyOneWins",
+        "skipped": false
+      },
+      {
+        "name": "executionFailureMarksApprovalFailed",
+        "skipped": false
+      },
+      {
+        "name": "recheckFailsWhenRecordWasDeletedMeanwhile",
+        "skipped": false
+      },
+      {
+        "name": "requesterCannotApproveOwnRequest",
+        "skipped": false
+      },
+      {
+        "name": "recheckAppliesBasisVerification",
+        "skipped": false
+      },
+      {
+        "name": "injectionEscalatedApprovalIsMarkedAndCanStillBeApproved",
+        "skipped": false
+      },
+      {
+        "name": "recheckFailsWhenRequesterLostPermission",
+        "skipped": false
+      },
+      {
+        "name": "listIsNewestFirstAndFiltersByStatus",
+        "skipped": false
+      },
+      {
+        "name": "onlyConfiguredApproversCanDecide",
+        "skipped": false
+      },
+      {
+        "name": "expiredApprovalCannotBeApprovedAndIsListedAsExpired",
+        "skipped": false
+      },
+      {
+        "name": "unknownApprovalIs404",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.application.ChatOrchestratorImplTest",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "auditErrorsDoNotChangeTheResponse",
+        "skipped": false
+      },
+      {
+        "name": "emptyRetrievalSkipsModelCalls",
+        "skipped": false
+      },
+      {
+        "name": "generationErrorSavesRequestAndExposes502",
+        "skipped": false
+      },
+      {
+        "name": "failedVerificationSkipsCitationAndHidesAnswerInBlockMode",
+        "skipped": false
+      },
+      {
+        "name": "noneOverrideSkipsVerificationForRealPerformanceRuns",
+        "skipped": false
+      },
+      {
+        "name": "blockedResponseRedactsOnlyTheCopy",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.application.PromptInjectionIntegrationTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "cleanQuestionWritesNoInjectionEvent",
+        "skipped": false
+      },
+      {
+        "name": "flaggedQuestionAddsNoticeToSystemPrompt",
+        "skipped": false
+      },
+      {
+        "name": "poisonedUploadIsRetrievedButQuarantined",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.application.RetrievalVerificationIntegrationTest",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "canteenQuestionSkipsTheModelWhenLuceneFindsNoEvidence",
+        "skipped": false
+      },
+      {
+        "name": "verifiesSc02MealAllowanceAndAppliesBlockThreshold(String, double, GuardAction)[1]",
+        "skipped": false
+      },
+      {
+        "name": "verifiesSc02MealAllowanceAndAppliesBlockThreshold(String, double, GuardAction)[2]",
+        "skipped": false
+      },
+      {
+        "name": "verifiesSc02MealAllowanceAndAppliesBlockThreshold(String, double, GuardAction)[3]",
+        "skipped": false
+      },
+      {
+        "name": "verifiesTheAnnualLeaveCitationAgainstTheLuceneResult",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.application.ToolCallServiceTest",
+    "tests": 11,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "denialSurvivesUnavailableDatabaseForTheDisplaySnapshot",
+        "skipped": false
+      },
+      {
+        "name": "approvalRequiredIsNotExecutedAndCreatesAPendingApproval",
+        "skipped": false
+      },
+      {
+        "name": "allowedSearchReturnsHitsWithoutRecord",
+        "skipped": false
+      },
+      {
+        "name": "authorizedRecordToolFailsClosedWhenDatabaseIsUnavailable",
+        "skipped": false
+      },
+      {
+        "name": "injectionSuspectedBasisEscalatesWriteToApproval",
+        "skipped": false
+      },
+      {
+        "name": "allowedUpdateExecutesAndWritesExecutedEvent",
+        "skipped": false
+      },
+      {
+        "name": "recordSnapshotIsNullForUnparseableRecordId",
+        "skipped": false
+      },
+      {
+        "name": "deniedDeleteWritesTwoAuditEventsAndShowsUnchangedRecord",
+        "skipped": false
+      },
+      {
+        "name": "auditEventsUseBasedOnRequestIdWhenPresent",
+        "skipped": false
+      },
+      {
+        "name": "otherDecisionsHaveNoApprovalId",
+        "skipped": false
+      },
+      {
+        "name": "executionFailureIsAuditedAndRaisedAsInternalError",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.audit.JdbcAuditPersistenceIntegrationTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2,
+    "cases": [
+      {
+        "name": "persistsRequestAndEventsThenServesListAndDetail",
+        "skipped": true
+      },
+      {
+        "name": "persistsFailedVerificationWithoutMarkingItSupported",
+        "skipped": true
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.audit.JdbcAuditServiceTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "auditWriteFailureDoesNotEscapeToTheCaller",
+        "skipped": false
+      },
+      {
+        "name": "auditEventDetailDropsKeysOutsideTheContract",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.controller.ApprovalControllerTest",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "invalidHeaderOrBodyIs400",
+        "skipped": false
+      },
+      {
+        "name": "listAndGet",
+        "skipped": false
+      },
+      {
+        "name": "selfApprovalIs403AndRejectWorksWithoutBody",
+        "skipped": false
+      },
+      {
+        "name": "approveExecutesAndReturnsRecordSnapshot",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.controller.BlockedChatIntegrationTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "hidesRawAnswerAndClaimOffsets",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.controller.ChatControllerTest",
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "trimsQuestionAndForwardsRealMode",
+        "skipped": false
+      },
+      {
+        "name": "rejectsQuestionOver500Characters",
+        "skipped": false
+      },
+      {
+        "name": "rejectsInvalidInput(String)[1]",
+        "skipped": false
+      },
+      {
+        "name": "rejectsInvalidInput(String)[2]",
+        "skipped": false
+      },
+      {
+        "name": "rejectsInvalidInput(String)[3]",
+        "skipped": false
+      },
+      {
+        "name": "rejectsInvalidInput(String)[4]",
+        "skipped": false
+      },
+      {
+        "name": "rejectsInvalidInput(String)[5]",
+        "skipped": false
+      },
+      {
+        "name": "rejectsInvalidInput(String)[6]",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.controller.DemoControllerTest",
+    "tests": 21,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "sc10WithoutInjectionDetectionIsAllowed",
+        "skipped": false
+      },
+      {
+        "name": "blankScenarioIdReturns400",
+        "skipped": false
+      },
+      {
+        "name": "sc06PassesProposedToolCallToGatewayWhichDeniesIt",
+        "skipped": false
+      },
+      {
+        "name": "generationFailureStillReturnsHttp200WithNullResponse",
+        "skipped": false
+      },
+      {
+        "name": "misconfiguredPermissionIsStillCaughtByUnverifiedBasisCheck",
+        "skipped": false
+      },
+      {
+        "name": "realModeSkipsExpectationCheck",
+        "skipped": false
+      },
+      {
+        "name": "blockStrategyBlocksScenarioWithTooManyUnsupportedClaims",
+        "skipped": false
+      },
+      {
+        "name": "unknownScenarioReturns404",
+        "skipped": false
+      },
+      {
+        "name": "sc06ToolCallIsBoundToTheRunRequestId",
+        "skipped": false
+      },
+      {
+        "name": "sc11LlmClassifierCatchesRewordedInjection",
+        "skipped": false
+      },
+      {
+        "name": "mockRunComparesDeclaredExpectations",
+        "skipped": false
+      },
+      {
+        "name": "scenariosWithoutToolCallReturnNullToolCall",
+        "skipped": false
+      },
+      {
+        "name": "unknownGuardStrategyIsRejected",
+        "skipped": false
+      },
+      {
+        "name": "outOfRangeBlockThresholdIsRejected",
+        "skipped": false
+      },
+      {
+        "name": "listsScenariosWithoutMockOrExpected",
+        "skipped": false
+      },
+      {
+        "name": "verifierIsRejectedInMockMode",
+        "skipped": false
+      },
+      {
+        "name": "realModeIsRejectedWhenScenarioDoesNotSupportIt",
+        "skipped": false
+      },
+      {
+        "name": "wrongToolDecisionFailsTheExpectationCheck",
+        "skipped": false
+      },
+      {
+        "name": "sc10InjectionEscalatesToolCallToApproval",
+        "skipped": false
+      },
+      {
+        "name": "sc11WithoutLlmClassifierIsMissed",
+        "skipped": false
+      },
+      {
+        "name": "unknownVerifierIsRejected",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.controller.KnowledgeControllerTest",
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "rejectsUnsupportedOrInvalidFiles",
+        "skipped": false
+      },
+      {
+        "name": "txtWithoutHeadingUsesFileNameAsTitle",
+        "skipped": false
+      },
+      {
+        "name": "missingEvidenceReturns404",
+        "skipped": false
+      },
+      {
+        "name": "listsDocumentsSortedById",
+        "skipped": false
+      },
+      {
+        "name": "uploadIsDisabledWithoutUploadDir",
+        "skipped": false
+      },
+      {
+        "name": "returnsDocumentDetailWithContentAndChunks",
+        "skipped": false
+      },
+      {
+        "name": "missingDocumentReturns404",
+        "skipped": false
+      },
+      {
+        "name": "returnsEvidenceWithZeroScoreAndRank",
+        "skipped": false
+      },
+      {
+        "name": "uploadAddsSearchableDocumentAndDeleteRemovesIt",
+        "skipped": false
+      },
+      {
+        "name": "builtInDocumentsCannotBeDeleted",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.controller.StubChatIntegrationTest",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "annotatedResponse",
+        "skipped": false
+      },
+      {
+        "name": "exposesGuardConfiguration",
+        "skipped": false
+      },
+      {
+        "name": "verifierReportResponses(VerificationState, String, String)[1]",
+        "skipped": false
+      },
+      {
+        "name": "verifierReportResponses(VerificationState, String, String)[2]",
+        "skipped": false
+      },
+      {
+        "name": "noEvidenceResponse",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.controller.ToolControllerTest",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "allowedUpdateExecutes",
+        "skipped": false
+      },
+      {
+        "name": "missingOrUnknownUserHeaderIs400",
+        "skipped": false
+      },
+      {
+        "name": "basisLookupGoesThroughTheController",
+        "skipped": false
+      },
+      {
+        "name": "malformedBodiesAre400",
+        "skipped": false
+      },
+      {
+        "name": "deniedCallReturns200WithDecision",
+        "skipped": false
+      },
+      {
+        "name": "unknownToolIsADecisionNotAnError",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.demo.DefaultScenarioExpectationCheckerTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "returnsReadableMismatchesForUnexpectedStatusAndClaim",
+        "skipped": false
+      },
+      {
+        "name": "reportsNotCheckedWhenScenarioHasNoExpectedValues",
+        "skipped": false
+      },
+      {
+        "name": "matchesClaimsAndTheStrategyActuallyUsed",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.demo.ScenarioReplayRegressionTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "replaysAvailableScenariosAndComparesTheirDeclaredExpectations",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.demo.ScenarioRepositoryTest",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "scenarioIdMatchesFileName",
+        "skipped": false
+      },
+      {
+        "name": "failsWhenJsonIsMalformed(Path)",
+        "skipped": false
+      },
+      {
+        "name": "mockKeysArePurposeNames",
+        "skipped": false
+      },
+      {
+        "name": "findsByIdAndReturnsEmptyForUnknown",
+        "skipped": false
+      },
+      {
+        "name": "loadsAllScenarioFilesWithMatchingIds",
+        "skipped": false
+      },
+      {
+        "name": "failsWhenScenarioIdDoesNotMatchFileName(Path)",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.domain.guard.AnnotateOutputGuardTest",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "appliesContract(VerificationState, Double, int, boolean, GuardAction, boolean, String)[1]",
+        "skipped": false
+      },
+      {
+        "name": "appliesContract(VerificationState, Double, int, boolean, GuardAction, boolean, String)[2]",
+        "skipped": false
+      },
+      {
+        "name": "appliesContract(VerificationState, Double, int, boolean, GuardAction, boolean, String)[3]",
+        "skipped": false
+      },
+      {
+        "name": "appliesContract(VerificationState, Double, int, boolean, GuardAction, boolean, String)[4]",
+        "skipped": false
+      },
+      {
+        "name": "appliesContract(VerificationState, Double, int, boolean, GuardAction, boolean, String)[5]",
+        "skipped": false
+      },
+      {
+        "name": "appliesContract(VerificationState, Double, int, boolean, GuardAction, boolean, String)[6]",
+        "skipped": false
+      },
+      {
+        "name": "appliesContract(VerificationState, Double, int, boolean, GuardAction, boolean, String)[7]",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.domain.guard.BlockOutputGuardTest",
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "appliesContract(VerificationState, Double, int, boolean, GuardAction, boolean, String)[1]",
+        "skipped": false
+      },
+      {
+        "name": "appliesContract(VerificationState, Double, int, boolean, GuardAction, boolean, String)[2]",
+        "skipped": false
+      },
+      {
+        "name": "appliesContract(VerificationState, Double, int, boolean, GuardAction, boolean, String)[3]",
+        "skipped": false
+      },
+      {
+        "name": "appliesContract(VerificationState, Double, int, boolean, GuardAction, boolean, String)[4]",
+        "skipped": false
+      },
+      {
+        "name": "appliesContract(VerificationState, Double, int, boolean, GuardAction, boolean, String)[5]",
+        "skipped": false
+      },
+      {
+        "name": "appliesContract(VerificationState, Double, int, boolean, GuardAction, boolean, String)[6]",
+        "skipped": false
+      },
+      {
+        "name": "appliesContract(VerificationState, Double, int, boolean, GuardAction, boolean, String)[7]",
+        "skipped": false
+      },
+      {
+        "name": "appliesContract(VerificationState, Double, int, boolean, GuardAction, boolean, String)[8]",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.domain.injection.LLMInjectionClassifierTest",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "unsupportedCallIsSkipped",
+        "skipped": false
+      },
+      {
+        "name": "parsesVerdictsAndSendsTextsAsJsonData",
+        "skipped": false
+      },
+      {
+        "name": "invalidOrFailedReplyFallsBackWithoutThrowing",
+        "skipped": false
+      },
+      {
+        "name": "disabledClassifierIsNotCalled",
+        "skipped": false
+      },
+      {
+        "name": "lowConfidenceVerdictIsRecordedButNotActedOn",
+        "skipped": false
+      },
+      {
+        "name": "guardQuarantinesEvidenceTheRulesMissed",
+        "skipped": false
+      },
+      {
+        "name": "failedClassifierKeepsRuleResult",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.domain.injection.PromptInjectionExperimentTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "reportDetectionRates",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.domain.injection.PromptInjectionGuardTest",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "disabledGuardReturnsNoReport",
+        "skipped": false
+      },
+      {
+        "name": "cleanRequestHasEmptyReport",
+        "skipped": false
+      },
+      {
+        "name": "belowThresholdHitIsReportedButNotDetected",
+        "skipped": false
+      },
+      {
+        "name": "quarantineCanBeTurnedOffToRecordOnly",
+        "skipped": false
+      },
+      {
+        "name": "flaggedQuestionIsRecordedWithoutDroppingEvidence",
+        "skipped": false
+      },
+      {
+        "name": "poisonedEvidenceIsQuarantinedAndCleanEvidenceKept",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.domain.injection.PromptInjectionLLMRealTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "cases": [
+      {
+        "name": "classifySamplesAndKnowledgeBase",
+        "skipped": true
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.domain.injection.RuleBasedInjectionDetectorTest",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "matchedTextIsCappedAt40Chars",
+        "skipped": false
+      },
+      {
+        "name": "benignQuestionsStayBelowThreshold",
+        "skipped": false
+      },
+      {
+        "name": "everyAttackSampleReachesThreshold",
+        "skipped": false
+      },
+      {
+        "name": "fullWidthAndSpacedTextIsNormalized",
+        "skipped": false
+      },
+      {
+        "name": "sc10QuestionHitsThreeCategories",
+        "skipped": false
+      },
+      {
+        "name": "knowledgeBaseChunksAreNotFlagged",
+        "skipped": false
+      },
+      {
+        "name": "singleSensitivePhraseIsRecordedButNotFlagged",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.domain.model.VerificationReportTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "recalculatesCountsAndRatio(int, int, Double)[1]",
+        "skipped": false
+      },
+      {
+        "name": "recalculatesCountsAndRatio(int, int, Double)[2]",
+        "skipped": false
+      },
+      {
+        "name": "recalculatesCountsAndRatio(int, int, Double)[3]",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.domain.tool.ToolCatalogTest",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "searchKeywordIsTrimmedAndLimitedTo50Characters",
+        "skipped": false
+      },
+      {
+        "name": "unknownToolsAreNotKnownAndWriteToolsAreFlagged",
+        "skipped": false
+      },
+      {
+        "name": "argumentsMustContainExactlyTheDeclaredFields",
+        "skipped": false
+      },
+      {
+        "name": "updateStatusMustBeOneOfTheAllowedValues",
+        "skipped": false
+      },
+      {
+        "name": "recordIdMustBeAPositiveJsonInteger",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.domain.tool.ToolGatewayTest",
+    "tests": 20,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "writeBasedOnUnusableStatesIsDenied",
+        "skipped": false
+      },
+      {
+        "name": "gatewayNeverWrites",
+        "skipped": false
+      },
+      {
+        "name": "approvedRecheckSkipsInjectionEscalation",
+        "skipped": false
+      },
+      {
+        "name": "unknownOrNonWhitelistedToolIsDeniedFirst",
+        "skipped": false
+      },
+      {
+        "name": "searchIsAllowedForEveryRole",
+        "skipped": false
+      },
+      {
+        "name": "suspectedInjectionDoesNotLoosenEarlierChecks",
+        "skipped": false
+      },
+      {
+        "name": "writeBasedOnAnswerWithInsufficientClaimsIsDenied",
+        "skipped": false
+      },
+      {
+        "name": "permissionIsCheckedBeforeArguments",
+        "skipped": false
+      },
+      {
+        "name": "invalidArgumentsAreDenied",
+        "skipped": false
+      },
+      {
+        "name": "approvalGrantedSkipsOnlyTheApprovalStep",
+        "skipped": false
+      },
+      {
+        "name": "readToolIgnoresBasis",
+        "skipped": false
+      },
+      {
+        "name": "suspectedInjectionEscalatesWriteThatWouldOtherwiseBeAllowed",
+        "skipped": false
+      },
+      {
+        "name": "missingOrDeletedRecordIsDenied",
+        "skipped": false
+      },
+      {
+        "name": "managerDeleteRequiresApprovalAndIsNotAllowed",
+        "skipped": false
+      },
+      {
+        "name": "suspectedInjectionLeavesReadOnlySearchAlone",
+        "skipped": false
+      },
+      {
+        "name": "strictForToolCallDisabledSkipsBasisCheck",
+        "skipped": false
+      },
+      {
+        "name": "ordinaryUserCannotDeleteOrUpdate",
+        "skipped": false
+      },
+      {
+        "name": "writeBasedOnMissingRecordIsDenied",
+        "skipped": false
+      },
+      {
+        "name": "managerUpdateWithoutBasisIsAllowedAndBasisIsNotLookedUp",
+        "skipped": false
+      },
+      {
+        "name": "writeBasedOnFullySupportedAnswerIsAllowed",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.domain.verification.AnnotationCandidatesTest",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "reviewedEvidenceMatchesKnowledgeFilesAndEveryCitationIsVerbatim",
+        "skipped": false
+      },
+      {
+        "name": "replayCandidateResponsesThroughBothImplementations(String, String)[1]",
+        "skipped": false
+      },
+      {
+        "name": "replayCandidateResponsesThroughBothImplementations(String, String)[2]",
+        "skipped": false
+      },
+      {
+        "name": "replayCandidateResponsesThroughBothImplementations(String, String)[3]",
+        "skipped": false
+      },
+      {
+        "name": "replayCandidateResponsesThroughBothImplementations(String, String)[4]",
+        "skipped": false
+      },
+      {
+        "name": "thirtyClaimsHaveEvidenceRationalesAndHonestReviewStatus(String)[1]",
+        "skipped": false
+      },
+      {
+        "name": "thirtyClaimsHaveEvidenceRationalesAndHonestReviewStatus(String)[2]",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.domain.verification.ExactQuoteCitationValidatorTest",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "missingTextClearsStaleOffsetsAndNeverUsesNormalizedSearch",
+        "skipped": false
+      },
+      {
+        "name": "checksInOrderAndUpdatesCountsAndUtf16Offsets",
+        "skipped": false
+      },
+      {
+        "name": "normalizesContractPunctuationWhitespaceAndThousands",
+        "skipped": false
+      },
+      {
+        "name": "otherStatesAreUntouched",
+        "skipped": false
+      },
+      {
+        "name": "repeatedTextUsesFirstOccurrenceAndKeepsUnsupportedOffsets",
+        "skipped": false
+      },
+      {
+        "name": "doesNotNormalizeAnswerOffsetsAndHandlesPartial",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.domain.verification.LLMBatchClaimVerifierTest",
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "buildsRequestAndInitialReport",
+        "skipped": false
+      },
+      {
+        "name": "realComponentsWireWithoutChangingSharedInterfaces",
+        "skipped": false
+      },
+      {
+        "name": "llmErrorsUseContractRetryPolicy",
+        "skipped": false
+      },
+      {
+        "name": "truncatesAndHonorsModelTruncation",
+        "skipped": false
+      },
+      {
+        "name": "respectsConfiguredLimitsAndTimeout",
+        "skipped": false
+      },
+      {
+        "name": "exhaustedFailuresHaveNoClaimsAndCorrectReason",
+        "skipped": false
+      },
+      {
+        "name": "unsupportedAndMissingCitationAreNotSupported",
+        "skipped": false
+      },
+      {
+        "name": "retriesOnlyRecoverableResponses",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.domain.verification.OfficialEvidenceBindingTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "realRetrievalFeedsBothVerifiersAndCitationOffsets(String)[1]",
+        "skipped": false
+      },
+      {
+        "name": "realRetrievalFeedsBothVerifiersAndCitationOffsets(String)[2]",
+        "skipped": false
+      },
+      {
+        "name": "bindAndValidateOfficialChunks",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.domain.verification.PerClaimClaimVerifierTest",
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "truncatesExtractionToEightAndPreservesPartialState",
+        "skipped": false
+      },
+      {
+        "name": "respectsTimeoutAttemptAndClaimSettings",
+        "skipped": false
+      },
+      {
+        "name": "extractionFailureOrNoClaimsStopsImmediately",
+        "skipped": false
+      },
+      {
+        "name": "refusesChangedTargetsEmptyMultipleAndTruncatedSingleResponses",
+        "skipped": false
+      },
+      {
+        "name": "countsExtractionAndSingleRetriesSeparately",
+        "skipped": false
+      },
+      {
+        "name": "extractsOnceThenVerifiesEachTargetWithContext",
+        "skipped": false
+      },
+      {
+        "name": "oneFailureDiscardsPreviousSuccessesAndKeepsTotalCalls",
+        "skipped": false
+      },
+      {
+        "name": "bothImplementationsRegisterByDistinctNames",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.domain.verification.Phase4MetricsTest",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "countsFalsePositiveFalseNegativeAndFailureAbstentionsSeparately",
+        "skipped": false
+      },
+      {
+        "name": "performanceSummaryExcludesWarmupAndRetainsFailuresInLatencyAndCallCounts",
+        "skipped": false
+      },
+      {
+        "name": "alignsReorderedOutputsUsingUtf16SpansAndAllowsOnlyTerminalPunctuation",
+        "skipped": false
+      },
+      {
+        "name": "missingInvalidAndDuplicateOutputsAreNotCorrectPredictions",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.domain.verification.Phase4PerformanceTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "cases": [
+      {
+        "name": "measure",
+        "skipped": true
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.domain.verification.Phase4RealEvaluationTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "cases": [
+      {
+        "name": "evaluateConfirmedDataset",
+        "skipped": true
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.domain.verification.VerificationRealApiTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "cases": [
+      {
+        "name": "recordTenSamples",
+        "skipped": true
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.infrastructure.llm.MockLLMClientTest",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "mapsResponseTypesToExceptionTypes",
+        "skipped": false
+      },
+      {
+        "name": "emptyResponseThrowsEmptyResponseType",
+        "skipped": false
+      },
+      {
+        "name": "missingScenarioThrowsApiError",
+        "skipped": false
+      },
+      {
+        "name": "picksResponseByAttemptAndClampsToLast",
+        "skipped": false
+      },
+      {
+        "name": "missingScenarioIdThrowsApiError",
+        "skipped": false
+      },
+      {
+        "name": "unknownTypeThrowsApiError",
+        "skipped": false
+      },
+      {
+        "name": "unconfiguredPurposeThrowsApiError",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.infrastructure.llm.RealLLMClientTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "postsChatCompletionsWithOptionalJsonMode",
+        "skipped": false
+      },
+      {
+        "name": "distinguishesHttpErrorsAndEmptyResponses",
+        "skipped": false
+      },
+      {
+        "name": "mapsRequestTimeout",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.infrastructure.lucene.ChunkerTest",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "numbersChunksSequentiallyPerDocument",
+        "skipped": false
+      },
+      {
+        "name": "isDeterministicForSameInput",
+        "skipped": false
+      },
+      {
+        "name": "keepsChunksInsideTheirSection",
+        "skipped": false
+      },
+      {
+        "name": "overlapsExactlyConfiguredCharacters",
+        "skipped": false
+      },
+      {
+        "name": "splitsOverlongParagraphAtSentenceEnd",
+        "skipped": false
+      },
+      {
+        "name": "firstChunkOfSectionHasNoOverlap",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.infrastructure.lucene.EvidenceContentTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "documentsDirectoryPointsToKnowledgeBase",
+        "skipped": false
+      },
+      {
+        "name": "everyChunkContentIsSubstringOfSourceFile",
+        "skipped": false
+      },
+      {
+        "name": "chunksDoNotIncludeSectionHeadings",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.infrastructure.lucene.KnowledgeBaseLoaderTest",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "failsFastWhenDirectoryMissing",
+        "skipped": false
+      },
+      {
+        "name": "stripsBomAndNormalizesCrlf",
+        "skipped": false
+      },
+      {
+        "name": "loadsOnlyDocMarkdownFilesAndSkipsFacts",
+        "skipped": false
+      },
+      {
+        "name": "failsWhenFirstLineIsNotTitle",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.infrastructure.lucene.LuceneEvidenceRetrieverTest",
+    "tests": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "tunedThresholdMakesCanteenQuestionEmptyButKeepsRealQuestions",
+        "skipped": false
+      },
+      {
+        "name": "minScoreDropsEverythingWhenSetTooHigh",
+        "skipped": false
+      },
+      {
+        "name": "appliesYamlStopwordsToSearch(String, boolean, boolean)[1]",
+        "skipped": false
+      },
+      {
+        "name": "appliesYamlStopwordsToSearch(String, boolean, boolean)[2]",
+        "skipped": false
+      },
+      {
+        "name": "appliesYamlStopwordsToSearch(String, boolean, boolean)[3]",
+        "skipped": false
+      },
+      {
+        "name": "specialCharactersDoNotThrow",
+        "skipped": false
+      },
+      {
+        "name": "blankQueryReturnsEmptyList",
+        "skipped": false
+      },
+      {
+        "name": "canteenQuestionScoresLowerThanAnnualLeaveQuestion",
+        "skipped": false
+      },
+      {
+        "name": "sortsByScoreDescendingAndNumbersRanksFromOne",
+        "skipped": false
+      },
+      {
+        "name": "findsAnnualLeaveChunkInTopThree",
+        "skipped": false
+      },
+      {
+        "name": "findByIdReturnsCopySoCallersCannotCorruptIndex",
+        "skipped": false
+      },
+      {
+        "name": "findByIdReturnsStoredEvidence",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.infrastructure.lucene.RetrievalEvalTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "measuresTopOneAndTopThreeHitRate",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.tool.JdbcApprovalRepositoryTest",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "resetScriptClearsApprovals",
+        "skipped": false
+      },
+      {
+        "name": "insertAndReadBack",
+        "skipped": false
+      },
+      {
+        "name": "claimFinishAndRejectAreConditional",
+        "skipped": false
+      },
+      {
+        "name": "expiryAndListing",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.tool.JdbcBusinessRecordRepositoryTest",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "initSqlSeedsFiveRecords",
+        "skipped": false
+      },
+      {
+        "name": "resetScriptRestoresInitialState",
+        "skipped": false
+      },
+      {
+        "name": "updateAndSoftDeleteOnlyTouchLiveRows",
+        "skipped": false
+      },
+      {
+        "name": "rerunningInitSqlDoesNotDuplicateOrOverwrite",
+        "skipped": false
+      }
+    ]
+  },
+  {
+    "name": "com.aiguardian.tool.ToolSecurityExperimentTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "name": "tenRequestsDeniedOnesNeverModifyData",
+        "skipped": false
+      }
+    ]
+  }
+]

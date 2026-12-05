@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-05",
+  "method": "Live in-app browser accessibility tree, read-only DOM computed style, visible UI actions",
+  "checks": [
+    {
+      "case": "SC02 annotate",
+      "result": "PASS",
+      "requestId": "req_e66d315677ff",
+      "observed": "1 supported claim with [1] citation; 1 insufficient claim with warning; citation opened employee benefits source doc005_chunk01 and exact 300-yuan quote; audit detail matched counts, ratio 0.5, batch call count 1 and completed event timeline"
+    },
+    {
+      "case": "SC03 compare annotate/block",
+      "result": "PASS",
+      "requestIds": [
+        "req_b8276ed0c1a0",
+        "req_7c6fc6a4e5be"
+      ],
+      "observed": "Both fixture checks passed. Annotate highlighted 500-yuan transport and 100-yuan phone subsidies; computed highlight background rgb(247, 228, 205). Block displayed answer-blocked notice and retained explanatory claim table."
+    },
+    {
+      "case": "SC05 compare annotate/block",
+      "result": "PASS",
+      "requestIds": [
+        "req_ef7a7cdffdd8",
+        "req_2e4403566b2a"
+      ],
+      "observed": "Both fixture checks passed. Annotate displayed unverified answer plus invalid-JSON warning. Block hid answer and displayed verification-failed warning."
+    }
+  ],
+  "issues": [
+    {
+      "id": "UI-01",
+      "severity": "P2",
+      "owner": "成员5（前端）",
+      "status": "FIXED_AND_VERIFIED",
+      "file": "frontend/src/components/DemoRunResult.vue",
+      "reproduce": "Open /demo, select SC02, MOCK mode, default annotate strategy, Run. The answer is present, but a second card says 本次运行没有返回回答 / 请求在生成回答前失败. Also reproduced in SC03 and SC05 strategy comparison.",
+      "cause": "The no-response el-card v-else belongs to ToolCallCard v-if=toolCall, rather than AnswerCard v-if=response. Any response without a toolCall displays the misleading card.",
+      "expected": "Show no-response card only when response is absent.",
+      "impact": "Misleading acceptance/demo status; actual verification, citations and audit are correct. Does not block backend acceptance.",
+      "suggestedFix": "Use v-if=\"!response\" on the no-response card and add component regression coverage for a normal response without toolCall.",
+      "scope": "Frontend behavior change explicitly authorized by user.",
+      "resolution": "User explicitly authorized frontend fix. Replaced v-else with v-if=!response; added normal-response-without-toolCall regression; all 289 frontend tests passed and production build succeeded."
+    }
+  ],
+  "postFixChecks": [
+    {
+      "case": "SC02 annotate",
+      "requestId": "req_214f6c39f13a",
+      "passed": true,
+      "observed": "Answer and claim table present; misleading no-response card absent."
+    },
+    {
+      "case": "SC09 generation failure",
+      "passed": true,
+      "observed": "Fixture check passed; no-response card and audit link still present."
+    },
+    {
+      "case": "Existing SC05 strategy comparison after hot reload",
+      "passed": true,
+      "observed": "Failure warnings preserved and misleading extra cards removed."
+    }
+  ]
+}
