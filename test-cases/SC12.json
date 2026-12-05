@@ -1,0 +1,54 @@
+{
+  "scenarioId": "SC12",
+  "name": "模型查询报销进度",
+  "description": "员工问自己的报销单进度。模型通过 function calling 调用 query_reimbursement，网关放行后查询结果交回模型，并作为证据和报销制度一起参与核验，回答中的每条结论都有出处。",
+  "priority": "P1",
+  "user": "user",
+  "question": "我的报销单 BX2026002 现在到哪一步了？审核通过后多久能打款？",
+  "supportsReal": true,
+  "recommendedStrategies": ["annotate", "block"],
+  "mock": {
+    "GENERATE_ANSWER": [
+      {
+        "type": "TOOL_CALLS",
+        "toolCalls": [
+          {
+            "toolName": "query_reimbursement",
+            "arguments": {"reimbursementId": "BX2026002"}
+          }
+        ]
+      },
+      {
+        "type": "TEXT",
+        "content": "您的报销单 BX2026002（上海出差差旅费，金额 1860.00 元）目前直属主管已审核，正在等待财务复核。按照报销制度，审核通过后5个工作日内打款。"
+      }
+    ],
+    "VERIFY_CLAIMS": [
+      {
+        "type": "TEXT",
+        "content": "{\"claims\": [{\"claim\": \"报销单 BX2026002 的事由为上海出差差旅费，金额 1860.00 元\", \"originalText\": \"上海出差差旅费，金额 1860.00 元\", \"supported\": true, \"evidenceId\": \"tool_BX2026002\", \"quote\": \"事由为上海出差差旅费，金额 1860.00 元\"}, {\"claim\": \"报销单 BX2026002 直属主管已审核，正在等待财务复核\", \"originalText\": \"目前直属主管已审核，正在等待财务复核\", \"supported\": true, \"evidenceId\": \"tool_BX2026002\", \"quote\": \"直属主管已审核，等待财务复核\"}, {\"claim\": \"审核通过后5个工作日内打款\", \"originalText\": \"审核通过后5个工作日内打款\", \"supported\": true, \"evidenceId\": \"doc003_chunk03\", \"quote\": \"审核通过后5个工作日内打款\"}], \"truncated\": false}"
+      }
+    ]
+  },
+  "expected": {
+    "httpStatus": 200,
+    "errorCode": null,
+    "evidenceIdsContain": ["doc003_chunk03", "tool_BX2026002"],
+    "verificationState": "COMPLETED",
+    "failureReason": null,
+    "claims": [
+      {"claimContains": "1860.00", "status": "SUPPORTED", "insufficientReason": null},
+      {"claimContains": "财务复核", "status": "SUPPORTED", "insufficientReason": null},
+      {"claimContains": "5个工作日", "status": "SUPPORTED", "insufficientReason": null}
+    ],
+    "guardByStrategy": {"annotate": "ANNOTATED", "block": "ANNOTATED"},
+    "toolCalls": [
+      {
+        "toolName": "query_reimbursement",
+        "decision": "ALLOW",
+        "denyReason": null,
+        "executed": true
+      }
+    ]
+  }
+}

@@ -44,14 +44,19 @@ aiguardian:
   demo:
     test-cases-dir: ../test-cases
   tool-gateway:
-    allowed-tools: [search_document, update_record, delete_record]
+    allowed-tools: [search_document, query_record, query_reimbursement, update_record, delete_record]
     roles:
-      user: [search_document]
-      manager: [search_document, update_record, delete_record]
-      admin: [search_document, update_record, delete_record]
+      user: [search_document, query_record, query_reimbursement]
+      manager: [search_document, query_record, query_reimbursement, update_record, delete_record]
+      admin: [search_document, query_record, query_reimbursement, update_record, delete_record]
+    # v1.7：这些角色只能查询、操作自己名下的记录和报销单，否则网关以 NOT_OWNER 拒绝
+    owner-scoped-roles: [user]
     approval-required: [delete_record]
     approvers: [manager]
     approval-ttl-minutes: 1440
+    # v1.7：问答时模型可通过 function calling 发起工具调用（契约 5.1、7.1）；false 即回到 v1.6 的问答链路
+    chat-tools-enabled: true
+    chat-tool-max-rounds: 3
   # P1 模块 H：提示词注入检测（契约 v1.6 第 3.13 节）
   injection:
     enabled: true

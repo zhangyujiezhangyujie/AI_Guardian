@@ -88,8 +88,11 @@ public class ApprovalService {
         ToolCallRequest request = new ToolCallRequest(approval.getToolName(), approval.getArguments(),
                 approval.getBasedOnRequestId());
         long decideStart = System.nanoTime();
+        // v1.7：问答中由模型发起的调用，重新检查沿用问答的依据规则
+        boolean chatOrigin = basisLookup.chatOrigin(approval.getBasedOnRequestId(), approval.getToolCallId());
         ToolDecisionOutcome outcome = gateway.decide(request, approval.getRequester(),
-                () -> basisLookup.find(approval.getBasedOnRequestId()), true);
+                () -> basisLookup.find(approval.getBasedOnRequestId()),
+                new ToolGateway.Context(true, false, chatOrigin));
         record(audit, auditId, AuditEventType.TOOL_CALL_DECIDED, true, elapsedMs(decideStart), null, detail(
                 "toolCallId", approval.getToolCallId(),
                 "decision", outcome.decision().name(),

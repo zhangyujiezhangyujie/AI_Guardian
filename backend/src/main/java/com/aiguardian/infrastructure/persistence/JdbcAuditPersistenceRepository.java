@@ -29,25 +29,33 @@ import org.springframework.transaction.annotation.Transactional;
 public class JdbcAuditPersistenceRepository {
     private static final ZoneId SHANGHAI = ZoneId.of("Asia/Shanghai");
 
-    // 契约 8.2：只持久化约定的 detail 键（v1.3 增加三个工具调用事件，超过 Map.of 的 10 项上限，改用 ofEntries）
+    // 契约 8.2：只持久化约定的 detail 键（v1.3 增加三个工具调用事件，超过 Map.of 的 10 项上限，改用 ofEntries；
+    // v1.7 增加问答工具调用的键）
     private static final Map<AuditEventType, Set<String>> EVENT_DETAIL_KEYS = Map.ofEntries(
-            Map.entry(AuditEventType.REQUEST_RECEIVED, Set.of("mode", "scenarioId", "questionLength")),
+            Map.entry(AuditEventType.REQUEST_RECEIVED,
+                    Set.of("mode", "scenarioId", "questionLength", "user", "toolsEnabled")),
             Map.entry(AuditEventType.RETRIEVAL_DONE, Set.of("topK", "hitCount", "evidenceIds", "topScore")),
-            Map.entry(AuditEventType.GENERATION_DONE, Set.of("answerLength")),
+            Map.entry(AuditEventType.GENERATION_DONE,
+                    Set.of("answerLength", "rounds", "toolCallCount", "toolEvidenceIds")),
             Map.entry(AuditEventType.GENERATION_FAILED, Set.of("llmErrorType")),
             Map.entry(AuditEventType.VERIFICATION_DONE,
                     Set.of("verifierName", "state", "failureReason", "totalClaims", "llmCalls")),
             Map.entry(AuditEventType.CITATION_CHECKED, Set.of("checkedCount", "passedCount", "failedReasons")),
             Map.entry(AuditEventType.GUARD_APPLIED,
                     Set.of("strategy", "blockThreshold", "action", "unsupportedRatio", "overridden")),
-            Map.entry(AuditEventType.REQUEST_COMPLETED, Set.of("totalMs", "action")),
+            Map.entry(AuditEventType.REQUEST_COMPLETED, Set.of("totalMs", "action", "toolCallCount")),
             Map.entry(AuditEventType.REQUEST_FAILED, Set.of("errorCode", "stage")),
             Map.entry(AuditEventType.TOOL_CALL_REQUESTED,
-                    Set.of("toolCallId", "toolName", "user", "basedOnRequestId")),
-            Map.entry(AuditEventType.TOOL_CALL_DECIDED, Set.of("toolCallId", "decision", "denyReason")),
+                    Set.of("toolCallId", "toolName", "user", "basedOnRequestId", "source", "round", "arguments")),
+            Map.entry(AuditEventType.TOOL_CALL_DECIDED,
+                    Set.of("toolCallId", "decision", "denyReason", "injectionEscalated")),
             Map.entry(AuditEventType.TOOL_CALL_EXECUTED, Set.of("toolCallId", "toolName", "recordId")),
             Map.entry(AuditEventType.APPROVAL_REQUESTED, Set.of("approvalId", "toolCallId", "requester", "expiresAt")),
-            Map.entry(AuditEventType.APPROVAL_DECIDED, Set.of("approvalId", "status", "approver")));
+            Map.entry(AuditEventType.APPROVAL_DECIDED, Set.of("approvalId", "status", "approver")),
+            // v1.6 契约 8.2 已约定、此前漏写入白名单：不写入时审批中心与网关读不到“疑似注入”
+            Map.entry(AuditEventType.INJECTION_CHECKED, Set.of("detectorName", "llmStatus", "threshold", "detected",
+                    "questionScore", "questionFlagged", "scannedEvidence", "quarantinedEvidenceIds", "categories",
+                    "matches")));
 
     private final JdbcTemplate jdbc;
     private final ObjectMapper objectMapper;

@@ -80,6 +80,7 @@ public class DemoController {
                 .guardStrategyOverride(request.guardStrategy())
                 .blockThresholdOverride(request.blockThreshold())
                 .verifierOverride(request.verifier())
+                .user(scenario.getUser())
                 .build();
 
         ChatResponse response;
@@ -97,8 +98,12 @@ public class DemoController {
                 ? checker.check(scenario, response, httpStatus, errorCode)
                 : new ScenarioCheckResult(false, null, List.of());
 
-        // v1.3（契约 7.7、10.7）：场景中模型提出的工具调用交给工具网关，依据为本次核验报告
+        // v1.7：问答中模型通过 function calling 发起的调用已经在主链路中经过网关，toolCall 取最后一次（兼容 v1.3 展示）
         ToolCallResult toolCall = null;
+        if (response != null && !response.getToolCalls().isEmpty()) {
+            toolCall = response.getToolCalls().get(response.getToolCalls().size() - 1);
+        }
+        // v1.3（契约 7.7、10.7）：旧格式场景中写死的工具调用交给工具网关，依据为本次核验报告
         if (scenario.getToolCall() != null && request.mode() == RunMode.MOCK && response != null) {
             ScenarioToolCall proposed = scenario.getToolCall();
             toolCall = tools.executeWithBasis(ToolCallRequest.builder()
@@ -110,9 +115,14 @@ public class DemoController {
                     response.getVerification(),
                     response.getInjection() != null && response.getInjection().isDetected());
         }
-        if (request.mode() == RunMode.MOCK && scenario.getExpected().getToolCall() != null) {
-            List<String> toolMismatches = ToolExpectationChecker.mismatches(
-                    scenario.getExpected().getToolCall(), toolCall);
+        if (request.mode() == RunMode.MOCK && (scenario.getExpected().getToolCall() != null
+                || scenario.getExpected().getToolCalls() != null)) {
+            List<String> toolMismatches = new ArrayList<>(ToolExpectationChecker.mismatches(
+                    scenario.getExpected().getToolCall(), toolCall));
+            if (response != null) {
+                toolMismatches.addAll(ToolExpectationChecker.chatMismatches(
+                        scenario.getExpected().getToolCalls(), response.getToolCalls()));
+            }
             if (!toolMismatches.isEmpty()) {
                 List<String> merged = new ArrayList<>(check.mismatches());
                 merged.addAll(toolMismatches);

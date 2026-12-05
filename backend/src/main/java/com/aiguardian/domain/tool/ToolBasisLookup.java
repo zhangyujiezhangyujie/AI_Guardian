@@ -11,4 +11,12 @@ public interface ToolBasisLookup {
     default boolean injectionSuspected(String requestId) {
         return false;
     }
+
+    /**
+     * v1.7：该工具调用是否由问答中的模型发起（TOOL_CALL_REQUESTED 的 detail.source=CHAT）。
+     * 审批通过后的重新检查据此沿用问答发起时的依据规则。
+     */
+    default boolean chatOrigin(String requestId, String toolCallId) {
+        return false;
+    }
 }

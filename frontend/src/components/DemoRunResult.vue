@@ -3,6 +3,7 @@ import { computed } from 'vue'
 
 import AnswerCard from './AnswerCard.vue'
 import ErrorCard from './ErrorCard.vue'
+import ChatToolCalls from './ChatToolCalls.vue'
 import ToolCallCard from './ToolCallCard.vue'
 import { GUARD_STRATEGY, RUN_MODE, labelText } from '@/constants/labels'
 
@@ -25,8 +26,11 @@ const check = computed(() => props.run.data?.check ?? null)
 
 const response = computed(() => props.run.data?.response ?? null)
 
-// 契约 v1.3 第 7.7 节：仅 SC06 等带工具调用的场景非空
+// 契约 v1.3 第 7.7 节：带工具调用的场景非空（v1.7 起为 response.toolCalls 的最后一条）
 const toolCall = computed(() => props.run.data?.toolCall ?? null)
+
+// 契约 v1.7：问答中模型发起的工具调用
+const chatToolCalls = computed(() => response.value?.toolCalls ?? [])
 
 // 契约 v1.6：提示词注入检测结果，未检测到时不展示
 const injection = computed(() => {
@@ -111,16 +115,20 @@ const auditLink = computed(() => `/audit?mode=${props.run.mode}`)
         show-icon
       />
 
-      <AnswerCard
-        v-if="response"
-        :response="response"
-      />
+      <template v-if="response">
+        <AnswerCard :response="response" />
 
-      <ToolCallCard
-        v-if="toolCall"
-        :tool-call="toolCall"
-        :compact="showStrategy"
-      />
+        <!-- v1.7：模型在问答中通过 function calling 发起、经网关决策的全部调用 -->
+        <ChatToolCalls
+          v-if="chatToolCalls.length"
+          :tool-calls="chatToolCalls"
+        />
+        <ToolCallCard
+          v-else-if="toolCall"
+          :tool-call="toolCall"
+          :compact="showStrategy"
+        />
+      </template>
 
       <el-card
         v-if="!response"

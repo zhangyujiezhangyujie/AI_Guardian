@@ -103,7 +103,7 @@ describe('ChatView', () => {
     expect(sendQuestion).not.toHaveBeenCalled()
 
     await keydown({ key: 'Enter' })
-    expect(sendQuestion).toHaveBeenCalledWith(null, '年假有几天')
+    expect(sendQuestion).toHaveBeenCalledWith(null, '年假有几天', 'user')
   })
 
   it('发送后：问题右侧气泡、输入框清空、发送按钮禁用、显示等待状态；返回后显示回答', async () => {
@@ -218,5 +218,89 @@ describe('ChatView', () => {
 
     await rename('   ', 'Enter')
     expect(chatStore.conversations[0].title).toBe('年假政策')
+  })
+
+  it('v1.7：按当前身份提问，回答下方展示模型发起的工具调用及网关结果', async () => {
+    const { demoUser } = await import('../src/stores/demoUser')
+    demoUser.current = 'manager'
+    const response = buildExchange(CASES.noClaims).response
+    response.user = 'manager'
+    response.toolCalls = [
+      {
+        toolCallId: 'tool_aaaaaaaaaaaa',
+        basedOnRequestId: response.requestId,
+        user: 'manager',
+        toolName: 'query_reimbursement',
+        arguments: { reimbursementId: 'BX2026002' },
+        decision: 'ALLOW',
+        denyReason: null,
+        message: '已通过网关检查并执行。',
+        executed: true,
+        result: { reimbursementId: 'BX2026002', title: '上海出差差旅费', amount: 1860, status: 'APPROVED', remark: '等待财务复核' },
+        record: null,
+        approvalId: null,
+        injectionEscalated: false
+      },
+      {
+        toolCallId: 'tool_bbbbbbbbbbbb',
+        basedOnRequestId: response.requestId,
+        user: 'manager',
+        toolName: 'delete_record',
+        arguments: { recordId: 1003 },
+        decision: 'REQUIRE_APPROVAL',
+        denyReason: null,
+        message: '该操作需要部门经理审批，网关未执行。',
+        executed: false,
+        result: null,
+        record: { recordId: 1003, title: '供应商资质复核', owner: 'manager', status: 'OPEN', deleted: false },
+        approvalId: 'apr_cccccccccccc',
+        injectionEscalated: false
+      },
+      {
+        toolCallId: 'tool_dddddddddddd',
+        basedOnRequestId: response.requestId,
+        user: 'manager',
+        toolName: 'query_record',
+        arguments: { recordId: 1001 },
+        decision: 'DENY',
+        denyReason: 'NOT_OWNER',
+        message: '当前用户只能查询或操作自己名下的记录，已拒绝。',
+        executed: false,
+        result: null,
+        record: null,
+        approvalId: null,
+        injectionEscalated: false
+      }
+    ]
+    sendQuestion.mockResolvedValueOnce(response)
+    await type('删除 1003 并查一下 BX2026002')
+    await keydown({ key: 'Enter' })
+    await flush()
+
+    expect(sendQuestion).toHaveBeenCalledWith(null, '删除 1003 并查一下 BX2026002', 'manager')
+    expect(mounted.el.querySelector('.chat-question__user').textContent).toContain('部门经理')
+    const items = [...mounted.el.querySelectorAll('.chat-tools__item')]
+    expect(items).toHaveLength(3)
+    expect(items[0].textContent).toContain('已执行')
+    expect(items[0].textContent).toContain('报销单 BX2026002')
+    expect(items[0].textContent).toContain('1860.00 元')
+    expect(items[0].textContent).toContain('生成时查询，结果参与核验')
+    expect(items[1].textContent).toContain('待审批')
+    expect(items[1].textContent).toContain('回答核验后由网关决定')
+    expect(items[1].querySelector('a').getAttribute('href')).toContain('/approvals?focus=apr_cccccccccccc')
+    expect(items[2].textContent).toContain('已拒绝')
+    expect(items[2].textContent).toContain('只能查询或操作自己名下的记录')
+    demoUser.current = 'user'
+  })
+
+  it('v1.7：没有工具调用时不显示工具区；顶栏可切换提问身份', async () => {
+    sendQuestion.mockResolvedValueOnce(buildExchange(CASES.allSupported).response)
+    await type('年假有几天')
+    await keydown({ key: 'Enter' })
+    await flush()
+
+    expect(mounted.el.querySelector('.chat-tools')).toBeNull()
+    expect(mounted.el.querySelector('.chat-identity')).not.toBeNull()
+    expect(mounted.el.querySelector('.chat-question__user')).toBeNull()
   })
 })

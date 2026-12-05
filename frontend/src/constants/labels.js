@@ -273,6 +273,10 @@ export const TOOL_DENY_REASON = {
     text: '目标业务记录不存在',
     type: 'danger'
   },
+  NOT_OWNER: {
+    text: '只能访问自己名下的记录',
+    type: 'danger'
+  },
   BASIS_NOT_FOUND: {
     text: '依据的问答记录不存在',
     type: 'danger'
@@ -296,6 +300,14 @@ export const APPROVAL_FAILURE_REASON = {
 export const TOOL_NAME = {
   search_document: {
     text: '检索知识库',
+    type: 'info'
+  },
+  query_record: {
+    text: '查询业务记录',
+    type: 'info'
+  },
+  query_reimbursement: {
+    text: '查询报销单',
     type: 'info'
   },
   update_record: {
@@ -337,6 +349,45 @@ export const RECORD_STATUS = {
   ARCHIVED: {
     text: '已归档',
     type: 'info'
+  }
+}
+
+/** v1.7：只读工具（生成阶段当场执行）；其余为写工具（核验后由网关决定）。 */
+export const READ_TOOLS = ['search_document', 'query_record', 'query_reimbursement']
+
+/** v1.7：问答中工具调用的结果，按 decision + executed 归为三种（契约 3.7 toolCalls）。 */
+export const TOOL_OUTCOME = {
+  EXECUTED: {
+    text: '已执行',
+    type: 'success'
+  },
+  PENDING_APPROVAL: {
+    text: '待审批',
+    type: 'warning'
+  },
+  DENIED: {
+    text: '已拒绝',
+    type: 'danger'
+  }
+}
+
+/** v1.7：模拟报销单状态（契约 3.11 Reimbursement.status）。 */
+export const REIMBURSEMENT_STATUS = {
+  SUBMITTED: {
+    text: '待直属主管审核',
+    type: 'warning'
+  },
+  APPROVED: {
+    text: '待财务复核',
+    type: 'primary'
+  },
+  PAID: {
+    text: '已打款',
+    type: 'success'
+  },
+  REJECTED: {
+    text: '已退回',
+    type: 'danger'
   }
 }
 

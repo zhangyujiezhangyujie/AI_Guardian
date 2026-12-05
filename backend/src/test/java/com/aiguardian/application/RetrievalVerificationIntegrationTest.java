@@ -33,6 +33,7 @@ class RetrievalVerificationIntegrationTest {
     // P1 工具网关的模拟业务记录同样依赖数据库，本测试不涉及，按同样方式隔离。
     @MockBean BusinessRecordRepository businessRecordRepository;
     @MockBean ApprovalRepository approvalRepository;
+    @MockBean com.aiguardian.domain.tool.ReimbursementRepository reimbursementRepository;
 
     @Test
     void verifiesTheAnnualLeaveCitationAgainstTheLuceneResult() {

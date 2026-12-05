@@ -70,11 +70,20 @@ public class AiGuardianProperties {
     @Getter
     @Setter
     public static class ToolGateway {
-        private List<String> allowedTools = List.of("search_document", "update_record", "delete_record");
+        private List<String> allowedTools = List.of("search_document", "query_record", "query_reimbursement",
+                "update_record", "delete_record");
         private Map<String, List<String>> roles = Map.of(
-                "user", List.of("search_document"),
-                "manager", List.of("search_document", "update_record", "delete_record"),
-                "admin", List.of("search_document", "update_record", "delete_record"));
+                "user", List.of("search_document", "query_record", "query_reimbursement"),
+                "manager", List.of("search_document", "query_record", "query_reimbursement",
+                        "update_record", "delete_record"),
+                "admin", List.of("search_document", "query_record", "query_reimbursement",
+                        "update_record", "delete_record"));
+        /** v1.7：只能访问自己名下记录和报销单的角色（决策链第 3'' 步，NOT_OWNER）。 */
+        private List<String> ownerScopedRoles = List.of("user");
+        /** v1.7：问答时是否向模型提供工具（function calling）；false 时问答链路与 v1.6 相同。 */
+        private boolean chatToolsEnabled = true;
+        /** v1.7：一次问答最多几轮生成（含最后一轮不带工具的作答）。 */
+        private int chatToolMaxRounds = 3;
         private List<String> approvalRequired = List.of("delete_record");
         /** v1.4：可审批的演示用户（契约 7.11）。 */
         private List<String> approvers = List.of("manager");

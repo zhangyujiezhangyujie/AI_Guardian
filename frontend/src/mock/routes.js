@@ -82,12 +82,15 @@ function run(caseKey, options) {
 
   // 契约 v1.3 第 7.7 节：带工具调用的场景，在问答之后把工具网关结果与审计事件接在同一 requestId 下
   let toolCall = null
-  if (options.toolCall && options.mode === 'MOCK') {
+  if (options.toolCall) {
     const lastEvent = built.record.events[built.record.events.length - 1]
     const start = new Date(Date.parse(lastEvent.createdAt) + 1)
     const tool = buildToolCall(options.toolCall, built.response.requestId, start)
     toolCall = tool.result
     built.record.events.push(...tool.events)
+    // 契约 v1.7：模型在问答中发起的工具调用随 ChatResponse.toolCalls 一起返回
+    built.response.toolCalls = [toolCall]
+    built.response.user = options.toolCall.user
   }
 
   addRecord(built.record)
@@ -100,7 +103,27 @@ function run(caseKey, options) {
 
 // ---------- POST /chat（契约 7.1） ----------
 
-function handleChat({ body }) {
+/**
+ * v1.7：问答页“帮我删除编号 N 的记录”演示模型发起删除。Mock 不实现网关逻辑，
+ * 只按固定表给出结果：普通员工无权删除；经理、管理员需审批。
+ */
+const CHAT_DELETE = /删除.*?(\d{4})/
+
+function chatToolCall(question, user) {
+  const match = CHAT_DELETE.exec(question)
+  if (!match) {
+    return null
+  }
+  return {
+    user,
+    toolName: 'delete_record',
+    arguments: { recordId: Number(match[1]) },
+    decision: user === 'user' ? 'DENY' : 'REQUIRE_APPROVAL',
+    denyReason: user === 'user' ? 'PERMISSION_DENIED' : null
+  }
+}
+
+function handleChat({ body, headers }) {
   const question = body && typeof body.question === 'string' ? body.question.trim() : ''
   if (question.length < 1 || question.length > 500) {
     return invalid('question 去除首尾空白后的长度必须为 1 到 500。')
@@ -110,13 +133,16 @@ function handleChat({ body }) {
     return invalid('sessionId 格式无效。')
   }
 
-  const [caseKey, strategy] = pickChatCase(question)
+  const user = (headers && headers['X-Demo-User']) || 'user'
+  const toolCall = chatToolCall(question, user)
+  const [caseKey, strategy] = toolCall ? ['toolDenied', 'annotate'] : pickChatCase(question)
   const result = run(caseKey, {
     strategy,
     mode: 'REAL',
     scenarioId: null,
     sessionId,
-    question
+    question,
+    toolCall
   })
 
   if (result.failure) {

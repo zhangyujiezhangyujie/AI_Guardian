@@ -57,4 +57,25 @@ class ToolCatalogTest {
         assertTrue(catalog.isWrite("delete_record"));
         assertFalse(catalog.isWrite("search_document"));
     }
+
+    /** v1.7：新读工具的参数约束，以及提供给模型的定义与校验规则一致。 */
+    @Test
+    void readToolsAndDefinitions() {
+        ToolCatalog catalog = new ToolCatalog();
+        assertTrue(catalog.isRead("query_record") && catalog.isRead("query_reimbursement") && catalog.isRead("search_document"));
+        assertFalse(catalog.isRead("delete_record"));
+        assertTrue(catalog.isRecordTool("query_record"));
+        assertTrue(catalog.validate("query_reimbursement", java.util.Map.of("reimbursementId", "BX2026003")).isPresent());
+        assertFalse(catalog.validate("query_reimbursement", java.util.Map.of("reimbursementId", "bx2026003")).isPresent());
+        assertFalse(catalog.validate("query_record", java.util.Map.of("recordId", "1001")).isPresent());
+
+        var definitions = catalog.definitions(java.util.List.of("delete_record", "query_reimbursement", "drop_table"));
+        assertEquals(java.util.List.of("query_reimbursement", "delete_record"),
+                definitions.stream().map(com.aiguardian.domain.model.LLMToolDefinition::name).toList());
+        @SuppressWarnings("unchecked")
+        var properties = (java.util.Map<String, Object>) definitions.get(1).parameters().get("properties");
+        assertEquals(java.util.Set.of("recordId"), properties.keySet());
+        assertEquals(java.util.List.of("recordId"), definitions.get(1).parameters().get("required"));
+        assertEquals(false, definitions.get(1).parameters().get("additionalProperties"));
+    }
 }

@@ -3,6 +3,7 @@ package com.aiguardian.controller;
 import com.aiguardian.application.ChatCommand;
 import com.aiguardian.application.ChatOrchestrator;
 import com.aiguardian.common.BusinessException;
+import com.aiguardian.config.AiGuardianProperties;
 import com.aiguardian.domain.model.ChatResponse;
 import com.aiguardian.domain.model.RunMode;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -10,6 +11,7 @@ import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
@@ -19,9 +21,19 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 public class ChatController {
     private static final Pattern SESSION_ID = Pattern.compile("^ses_[0-9a-f]{12}$");
     private final ChatOrchestrator orchestrator;
+    private final AiGuardianProperties properties;
 
+    /**
+     * v1.7：可选请求头 X-Demo-User（user / manager / admin，默认 user）决定问答中工具调用的权限。
+     * 仅用于演示，不是真实身份认证。
+     */
     @PostMapping(path = "/api/chat", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-    public ChatResponse chat(@RequestBody JsonNode body) {
+    public ChatResponse chat(@RequestHeader(value = ToolController.USER_HEADER, required = false) String user,
+                             @RequestBody JsonNode body) {
+        if (user != null && !properties.getToolGateway().getRoles().containsKey(user)) {
+            throw BusinessException.invalidRequest("请求头 X-Demo-User 必须为 " + String.join("、",
+                    properties.getToolGateway().getRoles().keySet().stream().sorted().toList()) + " 之一。");
+        }
         if (!body.isObject()) {
             throw BusinessException.invalidRequest("请求体必须为 JSON 对象。");
         }
@@ -42,6 +54,6 @@ public class ChatController {
             sessionId = session.textValue();
         }
         return orchestrator.handle(ChatCommand.builder().question(question).sessionId(sessionId)
-                .mode(RunMode.REAL).build());
+                .mode(RunMode.REAL).user(user).build());
     }
 }

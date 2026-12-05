@@ -68,7 +68,7 @@ Invoke-RestMethod 'http://localhost:8080/api/guard/config'
 
 ## P1 工具调用安全网关
 
-模型除了回答问题，还可能提出“删除记录”等工具调用。网关在执行前用 Java 代码依次检查：白名单 → 角色权限 → 参数 → 是否需审批 → 所依据的回答是否全部有证据。工具只操作模拟表 `mock_business_record`，不连接真实系统。规格见[接口契约 v1.4](docs/interface-contract.md) 第 3.11、3.12、7.10、7.11 节，实验见[工具网关实验](docs/experiments/tool_security.md)。
+模型除了回答问题，还可能提出“删除记录”等工具调用。网关在执行前用 Java 代码依次检查：白名单 → 角色权限 → 参数 → 是否需审批 → 所依据的回答是否全部有证据。工具只操作模拟表 `mock_business_record`，不连接真实系统。规格见[接口契约](docs/interface-contract.md) 第 3.11、3.12、7.10、7.11 节，实验见[工具网关实验](docs/experiments/tool_security.md)。
 
 1. **建表**：已经执行过 `db/init.sql` 的数据库，重新执行一次即可补上新表（`mock_business_record`、`approval_request`）和 1001–1005 五条记录（脚本均为 `IF NOT EXISTS` / `INSERT IGNORE`，不影响已有数据）。
 2. **演示**：演示页运行 SC06。模拟模型替普通员工发起删除编号 1001 的请求，网关以“当前用户无权使用该工具”拒绝，卡片中可见记录未被删除；点击“依据的问答”进入审计详情，时间线末尾是工具调用事件。
@@ -82,6 +82,38 @@ Invoke-RestMethod 'http://localhost:8080/api/guard/config'
 4. **恢复演示数据**：执行 `mysql -u root -p < db/reset_mock_business_record.sql`，把 1001–1005 恢复为初始状态并清空审批单。
 5. **安全实验**：`cd backend` 后运行 `mvn test -Dtest=ToolSecurityExperimentTest`（默认用 H2）；在 MySQL 上复现的命令见实验文档第 4 节。
 6. **简化审批**（契约 v1.4）：删除操作得到“需人工审批”时会生成审批单，在前端“审批中心”处理。建议演示顺序：切换为“系统管理员”提交删除 1001 → 切换为“部门经理”批准 → 系统重新检查后执行。部门经理不能批准自己的申请；批准后若记录已被删除或依据失效则不执行；审批单默认 24 小时过期。已初始化过的数据库需重新执行一次 `db/init.sql` 以创建 `approval_request` 表。
+
+## 问答中的工具调用（契约 v1.7）
+
+工具不是独立于问答的另一套功能，而是嵌在主链路的“生成”和“输出”两步里：模型回答问题时可以通过 function calling 自己决定查记录、查报销单或发起修改，每一次调用都经过同一个工具网关，查询结果作为证据和知识库片段一起被核验，写操作要等回答核验完才由网关决定是否执行，全程写入审计。
+
+```mermaid
+flowchart TD
+    Q["用户提问<br/>（X-Demo-User：user / manager / admin）"] --> R["① 检索知识库"]
+    R --> I["② 提示词注入检测<br/>隔离可疑片段"]
+    I --> G["③ 生成回答（function calling，最多 3 轮）"]
+    G -- "读操作<br/>query_record / query_reimbursement / search_document" --> GW1["工具网关<br/>白名单 → 角色 → 参数 → 记录存在 → 只能查自己的"]
+    GW1 -- "查询结果或拒绝原因<br/>（tool_BX…、tool_rec…、tool_deny_n）" --> E["加入本次证据"]
+    E --> G
+    G -- "写操作<br/>update_record / delete_record" --> P["先登记，不执行"]
+    G --> V["④ 逐条核验结论<br/>（知识库证据 + 工具证据）"]
+    V --> O["⑤ 输出防护<br/>标注 / 拦截"]
+    O --> GW2["⑥ 工具网关决定写操作<br/>…→ 需审批 / 注入升级 → 依据回答无证据不足的结论"]
+    P --> GW2
+    GW2 -- "ALLOW" --> X["执行（只改模拟表）"]
+    GW2 -- "REQUIRE_APPROVAL" --> AP["审批中心"]
+    GW2 -- "DENY" --> D["拒绝"]
+    X & AP & D --> RESP["回答 + 工具卡片"]
+    R & I & G & V & O & GW1 & GW2 -.-> AU[("审计日志<br/>同一个 requestId")]
+```
+
+- **读操作**在生成时立即执行，结果回传给模型，同时作为证据参与核验，所以“您的报销单正在等待财务复核”这类说法同样要有出处，查不到或被拒绝时模型不能编。
+- **写操作**在核验和输出防护之后才交给网关，依据就是本次回答的核验报告：回答里有证据不足的结论、或核验失败，写操作一律拒绝；疑似注入的问答发起的写操作升级为审批；删除照常需要部门经理审批。
+- **只能查自己的**：普通员工（`user`）只能查询、操作自己名下的记录和报销单，查别人的会被网关以“只能访问自己名下的记录”拒绝。
+- 前端问答页右上角可切换提问身份，回答下方的卡片列出本次的工具调用、网关决定和结果，需审批的可一键跳到审批中心。演示页的 SC12（查报销进度）、SC13（经理改记录）、SC14（员工查别人的报销单）、SC15（删除转审批）以及改造后的 SC06、SC10、SC11 都走这条链路。
+- **建表**：已初始化过的数据库重新执行一次 `db/init.sql`（新增 `mock_reimbursement` 表和 6 张报销单），或执行 `db/reset_mock_business_record.sql`（同时恢复记录和报销单）。
+- **开关**：`aiguardian.tool-gateway.chat-tools-enabled: false` 回到 v1.6 的问答链路（模型不再看到工具）；`chat-tool-max-rounds` 控制工具循环轮数；`owner-scoped-roles` 控制哪些角色只能访问自己的数据。
+- 真实 DeepSeek 下的运行结果见 [问答工具调用实验](docs/experiments/chat_tool_calling.md)，规格见[接口契约 v1.7](docs/interface-contract.md) 第 5.1.1、7.10、10.9 节。
 
 ## P1 提示词注入检测
 

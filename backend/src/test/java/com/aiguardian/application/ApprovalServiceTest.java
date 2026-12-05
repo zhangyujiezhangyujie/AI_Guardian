@@ -14,6 +14,8 @@ import com.aiguardian.config.AiGuardianProperties;
 import com.aiguardian.domain.evidence.EvidenceRetriever;
 import com.aiguardian.domain.model.ApprovalRequest;
 import com.aiguardian.domain.model.ApprovalStatus;
+import com.aiguardian.domain.model.ToolDecision;
+import com.aiguardian.domain.tool.ToolBasisLookup;
 import com.aiguardian.domain.model.AuditEvent;
 import com.aiguardian.domain.model.AuditEventType;
 import com.aiguardian.domain.model.ClaimStatus;
@@ -104,6 +106,34 @@ class ApprovalServiceTest {
 
     private BusinessException fails(Runnable action) {
         return assertThrows(BusinessException.class, action::run);
+    }
+
+    /**
+     * v1.7：问答中由模型发起的删除，依据的回答没有可核验结论（NO_CLAIMS）。审批通过后的重新检查沿用问答规则，
+     * 因此可以执行；同样的依据走旧接口时会被第 5 步拒绝。
+     */
+    @Test
+    void chatOriginApprovalIsRecheckedWithTheChatBasisRule() {
+        VerificationReport noClaims = VerificationReport.builder().verificationState(VerificationState.NO_CLAIMS).build();
+        bases.put("req_cccccccccccc", noClaims);
+        ToolCallResult proposed = tools.executeFromChat(new ToolCallRequest("delete_record", Map.of("recordId", 1003),
+                "req_cccccccccccc"), "admin", noClaims, false, 1);
+        assertEquals(ToolDecision.REQUIRE_APPROVAL, proposed.getDecision());
+
+        ApprovalService chatAware = new ApprovalService(approvals, gateway, executor, new ToolBasisLookup() {
+            @Override
+            public Optional<VerificationReport> find(String requestId) {
+                return Optional.ofNullable(bases.get(requestId));
+            }
+
+            @Override
+            public boolean chatOrigin(String requestId, String toolCallId) {
+                return proposed.getToolCallId().equals(toolCallId);
+            }
+        }, audit, properties);
+        ApprovalRequest approved = chatAware.approve(proposed.getApprovalId(), "manager", null);
+        assertEquals(ApprovalStatus.EXECUTED, approved.getStatus());
+        assertTrue(records.findById(1003).orElseThrow().isDeleted());
     }
 
     @Test

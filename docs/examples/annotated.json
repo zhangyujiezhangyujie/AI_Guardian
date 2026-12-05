@@ -68,6 +68,8 @@
     "message" : "部分结论未在知识库中找到充分证据，已用黄色标出。",
     "unsupportedRatio" : 0.5
   },
+  "user" : "user",
+  "toolCalls" : [ ],
   "timing" : {
     "retrievalMs" : 0,
     "generationMs" : 2,

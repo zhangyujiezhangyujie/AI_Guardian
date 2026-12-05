@@ -70,6 +70,7 @@ export async function mockAdapter(config) {
     ? found.route.handler({
       params: config.params || {},
       body: parseBody(config.data),
+      headers: config.headers || {},
       match: found.match
     })
     : notConfigured(method, path))

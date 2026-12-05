@@ -68,6 +68,8 @@
     "message" : "当前回答中有较多结论缺乏充分证据，系统已限制输出，请核对原始资料。",
     "unsupportedRatio" : 0.5
   },
+  "user" : "user",
+  "toolCalls" : [ ],
   "timing" : {
     "retrievalMs" : 1,
     "generationMs" : 0,

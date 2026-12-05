@@ -26,6 +26,7 @@ import com.aiguardian.domain.model.LLMRequest;
 import com.aiguardian.domain.model.RequestRecord;
 import com.aiguardian.domain.model.RunMode;
 import com.aiguardian.domain.model.Timing;
+import com.aiguardian.domain.model.ToolCallResult;
 import com.aiguardian.domain.model.VerificationInput;
 import com.aiguardian.domain.model.VerificationReport;
 import com.aiguardian.domain.model.VerificationState;
@@ -41,6 +42,8 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import static com.aiguardian.domain.model.AuditEventType.*;
@@ -49,6 +52,9 @@ import static java.util.concurrent.TimeUnit.NANOSECONDS;
 @Slf4j
 @Service
 public class ChatOrchestratorImpl implements ChatOrchestrator {
+    /** v1.7：未指定演示身份时按普通员工处理。 */
+    static final String DEFAULT_USER = "user";
+
     private final AiGuardianProperties properties;
     private final EvidenceRetriever retriever;
     private final LLMClient llm;
@@ -58,11 +64,30 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
     private final AuditService audit;
     private final ObjectMapper json;
     private final PromptInjectionGuard injectionGuard;
+    /** v1.7：问答中的工具调用；stub 模式或单元测试中为 null，问答链路与 v1.6 相同。 */
+    private final ChatToolAgent toolAgent;
 
     public ChatOrchestratorImpl(AiGuardianProperties properties, EvidenceRetriever retriever,
                                 LLMClient llm, List<ClaimVerifier> verifiers, CitationValidator citationValidator,
                                 OutputGuardRegistry guards, AuditService audit, ObjectMapper json,
                                 PromptInjectionGuard injectionGuard) {
+        this(properties, retriever, llm, verifiers, citationValidator, guards, audit, json, injectionGuard,
+                (ChatToolAgent) null);
+    }
+
+    @Autowired
+    public ChatOrchestratorImpl(AiGuardianProperties properties, EvidenceRetriever retriever,
+                                LLMClient llm, List<ClaimVerifier> verifiers, CitationValidator citationValidator,
+                                OutputGuardRegistry guards, AuditService audit, ObjectMapper json,
+                                PromptInjectionGuard injectionGuard, ObjectProvider<ChatToolAgent> toolAgent) {
+        this(properties, retriever, llm, verifiers, citationValidator, guards, audit, json, injectionGuard,
+                toolAgent.getIfAvailable());
+    }
+
+    public ChatOrchestratorImpl(AiGuardianProperties properties, EvidenceRetriever retriever,
+                                LLMClient llm, List<ClaimVerifier> verifiers, CitationValidator citationValidator,
+                                OutputGuardRegistry guards, AuditService audit, ObjectMapper json,
+                                PromptInjectionGuard injectionGuard, ChatToolAgent toolAgent) {
         this.properties = properties;
         this.retriever = retriever;
         this.llm = llm;
@@ -73,6 +98,7 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
         this.audit = audit;
         this.json = json;
         this.injectionGuard = injectionGuard;
+        this.toolAgent = toolAgent;
     }
 
     @Override
@@ -83,7 +109,8 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
         Exchange exchange = new Exchange(command);
         record(exchange, REQUEST_RECEIVED, true, null, null, details(
                 "mode", command.getMode(), "scenarioId", command.getScenarioId(),
-                "questionLength", command.getQuestion().length()));
+                "questionLength", command.getQuestion().length(), "user", exchange.user,
+                "toolsEnabled", toolsActive()));
 
         String stage = "RETRIEVAL";
         try {
@@ -91,7 +118,17 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
             stage = "INTERNAL";
             screen(exchange);
             if (exchange.evidence.isEmpty()) {
-                exchange.report = VerificationReport.noEvidence(exchange.requestId);
+                // v1.7：没有知识库证据时，仍让模型看一眼工具（查记录、查报销单、提交操作）；
+                // 模型没有发起工具调用就按原规则拒答，不展示它的回答
+                stage = "GENERATION";
+                boolean usedTools = toolsActive() && probeTools(exchange);
+                stage = "INTERNAL";
+                // 工具也没有带来任何证据、且没有待决策的写操作时，仍按原规则拒答（只查了个空，不展示回答）
+                if (usedTools && (!exchange.evidence.isEmpty() || !exchange.pendingWrites.isEmpty())) {
+                    verify(exchange, verifier);
+                } else {
+                    exchange.report = VerificationReport.noEvidence(exchange.requestId);
+                }
             } else {
                 stage = "GENERATION";
                 generate(exchange);
@@ -161,18 +198,119 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
                 "matches", matches));
     }
 
-    private void generate(Exchange exchange) {
+    private LLMRequest generateRequest(Exchange exchange, boolean withTools) {
         ChatCommand command = exchange.command;
-        LLMRequest request = LLMRequest.builder().requestId(exchange.requestId)
+        boolean flagged = exchange.injection != null && exchange.injection.isQuestionFlagged();
+        return LLMRequest.builder().requestId(exchange.requestId)
                 .mode(command.getMode()).scenarioId(command.getScenarioId())
                 .purpose(LLMPurpose.GENERATE_ANSWER).attempt(1).temperature(0.3).jsonMode(false)
-                .systemPrompt(PromptTemplates.generateSystemPrompt(
-                        exchange.injection != null && exchange.injection.isQuestionFlagged()))
+                .systemPrompt(withTools ? PromptTemplates.generateToolSystemPrompt(flagged)
+                        : PromptTemplates.generateSystemPrompt(flagged))
                 .userPrompt(PromptTemplates.generateUserPrompt(command.getQuestion(), exchange.evidence))
                 .timeoutMs(properties.getLlm().getGenerateTimeoutMs())
                 .build();
+    }
+
+    private boolean toolsActive() {
+        return toolAgent != null && toolAgent.enabled();
+    }
+
+    /**
+     * v1.7：无知识库证据时的工具探测。模型发起了工具调用则按正常生成处理并返回 true；
+     * 只给出文本、或模拟场景没有配置生成响应、或调用失败时返回 false，回到原来的 NO_EVIDENCE 拒答。
+     */
+    private boolean probeTools(Exchange exchange) {
+        LLMRequest request = generateRequest(exchange, true);
+        if (!llm.supports(request)) {
+            return false;
+        }
+        long started = System.nanoTime();
+        ChatToolAgent.Outcome outcome;
+        try {
+            outcome = toolAgent.converse(request, exchange.user, exchange.evidence, true, quarantined(exchange));
+        } catch (LLMException e) {
+            log.warn("requestId={} toolProbeFailed llmErrorType={}", exchange.requestId, e.getType());
+            return false;
+        } finally {
+            exchange.timing.setGenerationMs(elapsed(started));
+        }
+        if (outcome == null) {
+            return false;
+        }
+        accept(exchange, outcome);
+        return true;
+    }
+
+    private static List<String> quarantined(Exchange exchange) {
+        return exchange.injection == null ? List.of() : exchange.injection.getQuarantinedEvidenceIds();
+    }
+
+    /**
+     * v1.7：search_document 查回的片段疑似注入而被隔离时，并入本次注入检测结果（问答因此视为疑似注入，
+     * 写操作升级审批），并补记一条 INJECTION_CHECKED 审计。
+     */
+    private void mergeToolQuarantine(Exchange exchange, ChatToolAgent.Outcome outcome) {
+        InjectionReport report = exchange.injection;
+        List<String> fresh = outcome.quarantinedEvidenceIds().stream()
+                .filter(id -> report == null || !report.getQuarantinedEvidenceIds().contains(id))
+                .distinct().toList();
+        if (report == null || (outcome.quarantinedEvidenceIds().isEmpty() && outcome.injectionFindings().isEmpty())) {
+            return;
+        }
+        List<String> ids = new java.util.ArrayList<>(report.getQuarantinedEvidenceIds());
+        ids.addAll(fresh);
+        List<InjectionFinding> findings = new java.util.ArrayList<>(report.getFindings());
+        findings.addAll(outcome.injectionFindings());
+        report.setQuarantinedEvidenceIds(ids);
+        report.setFindings(findings);
+        report.setDetected(true);
+        report.setScannedEvidence(report.getScannedEvidence() + fresh.size());
+        if (!fresh.isEmpty()) {
+            String note = "模型通过 search_document 查回的 %d 个片段疑似包含提示词注入，已隔离。".formatted(fresh.size());
+            report.setMessage(report.getMessage() == null ? note : report.getMessage() + note);
+        }
+        List<Map<String, Object>> matches = outcome.injectionFindings().stream()
+                .map(f -> details("source", "TOOL", "evidenceId", f.getEvidenceId(), "ruleId", f.getRuleId(),
+                        "category", f.getCategory(), "matchedText", f.getMatchedText()))
+                .toList();
+        record(exchange, INJECTION_CHECKED, true, null, null, details(
+                "detectorName", "tool-search", "detected", true,
+                "scannedEvidence", fresh.size(), "quarantinedEvidenceIds", outcome.quarantinedEvidenceIds(),
+                "categories", outcome.injectionFindings().stream().map(InjectionFinding::getCategory).distinct().toList(),
+                "matches", matches));
+    }
+
+    private void accept(Exchange exchange, ChatToolAgent.Outcome outcome) {
+        mergeToolQuarantine(exchange, outcome);
+        exchange.answer = outcome.answer();
+        exchange.toolCalls.addAll(outcome.toolCalls());
+        exchange.pendingWrites.addAll(outcome.pendingWrites());
+        if (!outcome.toolEvidence().isEmpty()) {
+            List<Evidence> merged = new java.util.ArrayList<>(exchange.evidence);
+            merged.addAll(outcome.toolEvidence());
+            exchange.evidence = merged;
+        }
+        record(exchange, GENERATION_DONE, true, exchange.timing.getGenerationMs(), null, details(
+                "answerLength", exchange.answer.length(), "rounds", outcome.rounds(),
+                "toolCallCount", outcome.proposedCount(),
+                "toolEvidenceIds", outcome.toolEvidence().stream().map(Evidence::getEvidenceId).toList()));
+    }
+
+    private void generate(Exchange exchange) {
+        boolean withTools = toolsActive();
+        LLMRequest request = generateRequest(exchange, withTools);
         long started = System.nanoTime();
         try {
+            if (withTools) {
+                ChatToolAgent.Outcome outcome;
+                try {
+                    outcome = toolAgent.converse(request, exchange.user, exchange.evidence, false, quarantined(exchange));
+                } finally {
+                    exchange.timing.setGenerationMs(elapsed(started));
+                }
+                accept(exchange, outcome);
+                return;
+            }
             exchange.answer = llm.generate(request);
         } catch (LLMException e) {
             record(exchange, GENERATION_FAILED, false, elapsed(started), ErrorCode.LLM_GENERATION_FAILED.name(),
@@ -241,6 +379,13 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
                 "action", decision.getAction(), "unsupportedRatio", decision.getUnsupportedRatio(),
                 "overridden", command.getGuardStrategyOverride() != null || command.getBlockThresholdOverride() != null));
 
+        // v1.7：生成阶段登记的写操作，以本次未遮蔽的核验报告为依据交给工具网关（契约 5.1 第 9 步）
+        if (!exchange.pendingWrites.isEmpty()) {
+            boolean injectionSuspected = exchange.injection != null && exchange.injection.isDetected();
+            exchange.toolCalls.addAll(toolAgent.decideWrites(exchange.pendingWrites, exchange.user, exchange.report,
+                    injectionSuspected));
+        }
+
         VerificationReport responseReport = exchange.report;
         if (decision.getAction() == GuardAction.BLOCKED || !decision.isAnswerVisible()) {
             responseReport = json.convertValue(exchange.report, VerificationReport.class);
@@ -255,10 +400,11 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
         ChatResponse response = ChatResponse.builder().requestId(exchange.requestId).sessionId(exchange.sessionId)
                 .mode(command.getMode()).scenarioId(command.getScenarioId()).question(command.getQuestion())
                 .evidence(exchange.evidence).verification(responseReport).guard(decision).injection(exchange.injection)
-                .timing(exchange.timing).createdAt(exchange.createdAt.toString()).build();
+                .user(exchange.user).toolCalls(exchange.toolCalls).timing(exchange.timing).createdAt(exchange.createdAt.toString()).build();
         save(exchange, null);
         record(exchange, REQUEST_COMPLETED, true, exchange.timing.getTotalMs(), null,
-                details("totalMs", exchange.timing.getTotalMs(), "action", decision.getAction()));
+                details("totalMs", exchange.timing.getTotalMs(), "action", decision.getAction(),
+                        "toolCallCount", exchange.toolCalls.size()));
         return response;
     }
 
@@ -342,9 +488,13 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
         private VerificationReport report;
         private GuardResult guard;
         private InjectionReport injection;
+        private final String user;
+        private final List<ToolCallResult> toolCalls = new java.util.ArrayList<>();
+        private final List<ChatToolAgent.PendingWrite> pendingWrites = new java.util.ArrayList<>();
 
         private Exchange(ChatCommand command) {
             this.command = command;
+            this.user = command.getUser() == null ? DEFAULT_USER : command.getUser();
             this.sessionId = command.getSessionId() == null ? IdGenerator.sessionId() : command.getSessionId();
         }
     }

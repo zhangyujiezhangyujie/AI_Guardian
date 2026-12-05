@@ -50,4 +50,24 @@ public class AuditToolBasisLookup implements ToolBasisLookup {
             throw e;
         }
     }
+
+    /** v1.7：查找该 toolCallId 的 TOOL_CALL_REQUESTED 事件，detail.source=CHAT 即为问答中发起。 */
+    @Override
+    public boolean chatOrigin(String requestId, String toolCallId) {
+        if (requestId == null || toolCallId == null) {
+            return false;
+        }
+        try {
+            return audit.findByRequestId(requestId).events().stream()
+                    .filter(event -> event.getEventType() == AuditEventType.TOOL_CALL_REQUESTED)
+                    .map(event -> event.getDetail())
+                    .anyMatch(detail -> detail != null && toolCallId.equals(detail.get("toolCallId"))
+                            && "CHAT".equals(detail.get("source")));
+        } catch (BusinessException e) {
+            if (e.getErrorCode() == ErrorCode.AUDIT_NOT_FOUND) {
+                return false;
+            }
+            throw e;
+        }
+    }
 }

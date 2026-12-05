@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.aiguardian.application.ChatOrchestrator;
 import com.aiguardian.application.ChatOrchestratorImpl;
+import com.aiguardian.application.ChatToolAgent;
 import com.aiguardian.application.ToolCallService;
 import com.aiguardian.application.ToolExecutor;
 import com.aiguardian.audit.AuditService;
@@ -74,16 +75,19 @@ class DemoControllerTest {
         AnnotateOutputGuard annotate = new AnnotateOutputGuard();
         guards = new OutputGuardRegistry(List.of(annotate, new BlockOutputGuard(annotate)));
         checker = new DefaultScenarioExpectationChecker();
-        ChatOrchestrator orchestrator = new ChatOrchestratorImpl(properties, new LuceneEvidenceRetriever(index), mock,
+        records = new InMemoryBusinessRecordRepository();
+        ToolCatalog catalog = new ToolCatalog();
+        LuceneEvidenceRetriever retriever = new LuceneEvidenceRetriever(index);
+        tools = new ToolCallService(new ToolGateway(properties, catalog, records),
+                new ToolExecutor(catalog, records, retriever),
+                new InMemoryApprovalRepository(), requestId -> Optional.empty(), noopAudit(), properties);
+        // v1.7：问答中的工具调用由模型通过 function calling 发起，经同一个网关决策
+        ChatToolAgent agent = new ChatToolAgent(properties, catalog, tools, mock, retriever, json);
+        ChatOrchestrator orchestrator = new ChatOrchestratorImpl(properties, retriever, mock,
                 List.of(new LLMBatchClaimVerifier(mock, json, properties)),
                 new ExactQuoteCitationValidator(properties), guards, noopAudit(), json,
                 new PromptInjectionGuard(new RuleBasedInjectionDetector(),
-                        new LLMInjectionClassifier(mock, json, properties), properties));
-        records = new InMemoryBusinessRecordRepository();
-        ToolCatalog catalog = new ToolCatalog();
-        tools = new ToolCallService(new ToolGateway(properties, catalog, records),
-                new ToolExecutor(catalog, records, new LuceneEvidenceRetriever(index)),
-                new InMemoryApprovalRepository(), requestId -> Optional.empty(), noopAudit(), properties);
+                        new LLMInjectionClassifier(mock, json, properties), properties), agent);
         mockMvc = mockMvcWith(orchestrator);
     }
 
@@ -96,7 +100,7 @@ class DemoControllerTest {
     void listsScenariosWithoutMockOrExpected() throws Exception {
         mockMvc.perform(get("/api/demo/scenarios"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(11))
+                .andExpect(jsonPath("$.length()").value(15))
                 .andExpect(jsonPath("$[0].scenarioId").value("SC01"))
                 .andExpect(jsonPath("$[0].name").value("完整证据支持"))
                 .andExpect(jsonPath("$[0].question").value("公司正式员工一年有多少天年假？"))
