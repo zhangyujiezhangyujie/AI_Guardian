@@ -1,0 +1,49 @@
+AI Guardian 成员3六项验收报告（最终版）
+日期：2026-12-05（Asia/Shanghai）
+基线：ab30698；远端已重新fetch，无新dev提交。保留原有AGENTS.md；未提交或推送。
+结论：六项验收工作均已完成。批量真实复测存在1次误报和1条漏提取，均保留在结果中；本结论不声称模型100%正确或满足未事先设定的准确率门槛。
+
+1. 批量核验：通过实现与边界检查，真实效果完成并记录局限。
+LLMBatchClaimVerifierTest 8项通过：结构化JSON、支持/不足、缺少引用、8条上限、PARTIAL、NO_CLAIMS、有限重试/超时配置、组件装配。
+真实DeepSeek固定证据复测10回答/30标签，10次调用，0失败、0 PARTIAL。TP=15、TN=13、FP=1、FN=0。
+29/30对齐，28条判断正确；条件准确率28/29=96.55%、对齐覆盖率29/30=96.67%、全标注正确覆盖率28/30=93.33%。
+误报率1/14=7.14%，已对齐的不足结论漏报率0/15；另有1条真实支持标签未完整提取，不能算正确。输出另有2条未匹配提取，0定位失败/重复。引用15通过、0失败、16未执行。
+原始数据：docs\verification\phase4\runs\202612051625176672438000800\evaluation.json。源代码与pom生产文件哈希已核对一致。标签和匹配规则未为结果改动。
+
+2. 逐条核验：通过。
+PerClaimClaimVerifierTest 8项通过：提取后逐条检查、重试调用计数、单条失败不冒充整体成功、异常目标/结构拒绝、8条上限和配置。
+真实per-claim链路COMPLETED，引用通过且存在CITATION_CHECKED与REQUEST_COMPLETED事件；MySQL原文及请求ID读回一致。见三臂冒烟原始结果。
+
+3. 引用校验：通过。
+ExactQuoteCitationValidatorTest 6项通过；无效证据ID、伪造引文、过短引文、归一化与UTF-16定位均有断言。SC04两种策略回放通过。
+浏览器SC02点击[1]显示《员工福利规定》doc005_chunk01和300元补贴原文；不足结论高亮。引用通过不等于语义蕴含证明。
+
+4. 异常与边界：通过。
+非法JSON、结构错误、空响应有限重试；超时/API错误不增加重试；FAILED不当SUPPORTED。SC05 INVALID_JSON、SC08 LLM_TIMEOUT、SC07 NO_EVIDENCE、SC09 LLM_GENERATION_FAILED均符合预期。
+后端完整回归257项：251通过、6项实验默认跳过、0失败/错误；真实效果与真实冒烟随后各单独显式运行通过。按项目离线入口完成回归及实验通行门槛，逐类逐项清单见backend-test-manifest.json。
+前端19个文件289项全部通过，生产构建成功，保留大包体积告警。验证摘要见final-summary.json中的validation；原始控制台日志仅在执行机保留。
+
+5. 联调与展示：修复后通过。
+18组本机MOCK回放与MySQL审计比对全部通过：8个P0场景各annotate/block，加SC02阈值0.5/0.3两组。模型响应为预置，检索、核验、引用检查、防护和数据库均为真实实现。
+依照契约6.2，拦截端隐藏回答与定位，审计端保留原文；浮点score序列化误差按1e-12容差比较。初版原样比较的过程记录仅在执行机保留，差异不是业务错误。
+UI-01已修复：DemoRunResult.vue的无回答卡片改为v-if="!response"，不再依赖是否存在toolCall。新增正常回答无工具调用回归测试。
+浏览器实测SC02正常回答提示消失（req_214f6c39f13a）；SC09真实无回答场景仍显示提示和审计链接；SC05失败警告保留。原有引用、策略对比和审计展示检查均通过。
+原始证据：mock-replays.json、ui-observations.json。
+
+6. 实验与报告：完成。
+30条标注SUPPORTED/INSUFFICIENT各15，8份源文档SHA256一致；数据完整性、正式切分绑定和指标算法共14项通过。沿用2026-11-19成员2/3对AI复核集的人工确认，不伪称本轮重新人工标注或独立盲标。
+历史数据独立复算一致：27/28=96.43%条件准确率、28/30=93.33%覆盖率、27/30=90%全标注正确覆盖率。
+2026-11-20历史A/B/C各20次均值、nearest-rank P50/P95、20/142/40次调用均与analysis.json一致；见historical-checks.json。
+这些历史性能数据早于注入分类，不包含HTTP/浏览器。本轮新三臂仅各1次连通性/业务行为冒烟，包含语义注入分类，不能替代当前版本正式性能分布。
+none：通过；2.256秒，2次调用，{'CLASSIFY_INJECTION': 1, 'GENERATE_ANSWER': 1}；审计ID req_d3fafb2f2a12。
+per-claim：通过；6.498秒，6次调用，{'CLASSIFY_INJECTION': 1, 'GENERATE_ANSWER': 1, 'VERIFY_CLAIMS': 4}；审计ID req_fcf8e05d98a4。
+batch：通过；3.764秒，3次调用，{'CLASSIFY_INJECTION': 1, 'GENERATE_ANSWER': 1, 'VERIFY_CLAIMS': 1}；审计ID req_b8ba5786f7ef。
+三臂原始数据：docs\experiments\performance\smoke-1796459269865\performance.json。
+本轮真实调用共21次（固定证据10次，三臂11次），均未观察到余额不足或API错误。明确授权后才执行，API错误/余额文本立即停止保护仅用于显式实验入口，不改生产逻辑。
+
+剩余限制与交付
+模型仍有1次误报和1条漏提取；没有通过事后改标签或对齐规则消除它们。更大独立标注集、长期稳定性和当前版本正式性能重测属于后续工作，不在三次冒烟中宣称完成。
+验收完整机器摘要见final-summary.json；历史与本轮数据分目录保留；初版报告和过程日志仅在执行机保留，不属于本次仓库交付。
+复现方式：在项目backend目录用JDK17执行mvn test；前端执行npm ci、npm test、npm run build；服务启动后在仓库根运行python docs/verification/acceptance/2026-12-05/verify_local.py。脚本会向本机审计库新增MOCK验收记录，不调用真实模型。真实实验需另行显式授权。
+
+PR审查修正：三臂冒烟的上述计时包含每次模型调用后的诊断落盘，不作为性能结论。审查时将实验保护的中间落盘改为只在中止时执行，正常测量保持原计时范围；不重新调用模型来替换原始观测。

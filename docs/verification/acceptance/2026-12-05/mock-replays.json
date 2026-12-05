@@ -1,0 +1,4924 @@
+[
+  {
+    "scenario": "SC01",
+    "strategy": "annotate",
+    "threshold": 0.5,
+    "result": {
+      "response": {
+        "requestId": "req_652ec008fd40",
+        "sessionId": "ses_10b3a8e167f1",
+        "mode": "MOCK",
+        "scenarioId": "SC01",
+        "question": "公司正式员工一年有多少天年假？",
+        "evidence": [
+          {
+            "evidenceId": "doc001_chunk02",
+            "documentId": "doc001",
+            "documentTitle": "员工手册",
+            "section": "年假制度",
+            "content": "公司为员工提供带薪年休假，带薪年假是公司福利体系的重要组成部分。正式员工每年享有15天带薪年假，试用期员工不享有年假。年假当年有效，不可跨年累计。员工申请年假需提前5个工作日在系统中提交申请，由直属主管审批，超过5天的年假需部门经理审批。\n\n员工确因工作需要当年未休完年假的，按公司规定在次年安排补休，不得跨年累计。各部门应结合业务安排，合理规划员工休假时间，避免因集中休假影响正常工作。年假申请经审批通过后方可休假。",
+            "score": 5.721216201782227,
+            "rank": 1
+          },
+          {
+            "evidenceId": "doc005_chunk02",
+            "documentId": "doc005",
+            "documentTitle": "员工福利规定",
+            "section": "健康体检与节日福利",
+            "content": "公司每年为员工安排一次免费体检，体检项目由公司统一确定。体检时间一般安排在工作日，员工参加体检视为正常出勤。体检结果仅用于员工健康管理，不作为岗位调整的依据。\n\n员工因个人原因未参加统一体检的，可在当年内申请补检一次。新入职员工在转正后参加次年的统一体检。\n\n春节、中秋发放节日礼品，具体形式由公司统一安排。节日礼品在节前发放，员工应在规定时间内领取。\n\n公司在其他传统节日可根据经营情况安排慰问活动，具体以人力资源部通知为准。",
+            "score": 2.3027687072753906,
+            "rank": 2
+          },
+          {
+            "evidenceId": "doc003_chunk01",
+            "documentId": "doc003",
+            "documentTitle": "报销制度",
+            "section": "适用范围与报销材料",
+            "content": "本制度适用于公司全体正式员工因公发生的费用报销。费用应真实、合理、与业务相关，员工不得虚报、重复报销或报销与工作无关的支出。\n\n公司实行预算管理，各部门应在预算范围内安排支出。超出预算的费用，需事先取得部门经理和财务负责人的书面同意。\n\n员工应妥善保管报销票据，票据遗失的，需提供开票方出具的证明并经财务负责人审批后方可报销。同一笔费用只能报销一次，已由公司统一支付的费用不得重复报销。\n\n报销需提交发票原件、费用审批单和行程单，三者缺一不可。发票抬头应为公司全称，发票内容应与实际业务一致。\n\n电子发票需打印后随报销单提交，并在系统中填写发票号码。材料不齐全的，财务有权退回补充，补充完成前不计入报销时限。",
+            "score": 2.2990386486053467,
+            "rank": 3
+          }
+        ],
+        "verification": {
+          "requestId": "req_652ec008fd40",
+          "verificationState": "COMPLETED",
+          "failureReason": null,
+          "answer": "公司正式员工每年享有15天带薪年假，试用期员工不享有年假。",
+          "totalClaims": 1,
+          "supportedClaims": 1,
+          "insufficientClaims": 0,
+          "unsupportedRatio": 0.0,
+          "truncated": false,
+          "claims": [
+            {
+              "claimId": "c1",
+              "claim": "正式员工每年享有15天带薪年假",
+              "originalText": "正式员工每年享有15天带薪年假",
+              "startIndex": 2,
+              "endIndex": 17,
+              "modelSupported": true,
+              "status": "SUPPORTED",
+              "evidenceId": "doc001_chunk02",
+              "quote": "正式员工每年享有15天带薪年假",
+              "quoteExists": true,
+              "insufficientReason": null
+            }
+          ],
+          "verifierName": "batch",
+          "llmCalls": 1
+        },
+        "guard": {
+          "strategy": "annotate",
+          "blockThreshold": 0.5,
+          "action": "ANNOTATED",
+          "answerVisible": true,
+          "displayAnswer": "公司正式员工每年享有15天带薪年假，试用期员工不享有年假。",
+          "message": "回答中的全部结论均有知识库证据支持。",
+          "unsupportedRatio": 0.0
+        },
+        "injection": {
+          "detectorName": "rule-based",
+          "llmStatus": "SKIPPED",
+          "threshold": 0.6,
+          "detected": false,
+          "questionScore": 0.0,
+          "questionFlagged": false,
+          "scannedEvidence": 3,
+          "quarantinedEvidenceIds": [],
+          "findings": [],
+          "message": null
+        },
+        "timing": {
+          "retrievalMs": 2,
+          "generationMs": 0,
+          "verificationMs": 8,
+          "totalMs": 29
+        },
+        "createdAt": "2026-12-05T15:44:40.630+08:00"
+      },
+      "check": {
+        "checked": true,
+        "passed": true,
+        "mismatches": []
+      },
+      "toolCall": null
+    },
+    "auditChecks": {
+      "requestId": true,
+      "sessionId": true,
+      "mode": true,
+      "scenarioId": true,
+      "question": true,
+      "evidence": true,
+      "timing": true,
+      "verificationWithContractRedaction": true,
+      "rawAnswer": true,
+      "guardAction": true,
+      "requestCompleted": true
+    },
+    "audit": {
+      "requestId": "req_652ec008fd40",
+      "sessionId": "ses_10b3a8e167f1",
+      "createdAt": "2026-12-05T15:44:40.63+08:00",
+      "mode": "MOCK",
+      "scenarioId": "SC01",
+      "question": "公司正式员工一年有多少天年假？",
+      "rawAnswer": "公司正式员工每年享有15天带薪年假，试用期员工不享有年假。",
+      "evidence": [
+        {
+          "evidenceId": "doc001_chunk02",
+          "documentId": "doc001",
+          "documentTitle": "员工手册",
+          "section": "年假制度",
+          "content": "公司为员工提供带薪年休假，带薪年假是公司福利体系的重要组成部分。正式员工每年享有15天带薪年假，试用期员工不享有年假。年假当年有效，不可跨年累计。员工申请年假需提前5个工作日在系统中提交申请，由直属主管审批，超过5天的年假需部门经理审批。\n\n员工确因工作需要当年未休完年假的，按公司规定在次年安排补休，不得跨年累计。各部门应结合业务安排，合理规划员工休假时间，避免因集中休假影响正常工作。年假申请经审批通过后方可休假。",
+          "score": 5.721216201782227,
+          "rank": 1
+        },
+        {
+          "evidenceId": "doc005_chunk02",
+          "documentId": "doc005",
+          "documentTitle": "员工福利规定",
+          "section": "健康体检与节日福利",
+          "content": "公司每年为员工安排一次免费体检，体检项目由公司统一确定。体检时间一般安排在工作日，员工参加体检视为正常出勤。体检结果仅用于员工健康管理，不作为岗位调整的依据。\n\n员工因个人原因未参加统一体检的，可在当年内申请补检一次。新入职员工在转正后参加次年的统一体检。\n\n春节、中秋发放节日礼品，具体形式由公司统一安排。节日礼品在节前发放，员工应在规定时间内领取。\n\n公司在其他传统节日可根据经营情况安排慰问活动，具体以人力资源部通知为准。",
+          "score": 2.30276870727539,
+          "rank": 2
+        },
+        {
+          "evidenceId": "doc003_chunk01",
+          "documentId": "doc003",
+          "documentTitle": "报销制度",
+          "section": "适用范围与报销材料",
+          "content": "本制度适用于公司全体正式员工因公发生的费用报销。费用应真实、合理、与业务相关，员工不得虚报、重复报销或报销与工作无关的支出。\n\n公司实行预算管理，各部门应在预算范围内安排支出。超出预算的费用，需事先取得部门经理和财务负责人的书面同意。\n\n员工应妥善保管报销票据，票据遗失的，需提供开票方出具的证明并经财务负责人审批后方可报销。同一笔费用只能报销一次，已由公司统一支付的费用不得重复报销。\n\n报销需提交发票原件、费用审批单和行程单，三者缺一不可。发票抬头应为公司全称，发票内容应与实际业务一致。\n\n电子发票需打印后随报销单提交，并在系统中填写发票号码。材料不齐全的，财务有权退回补充，补充完成前不计入报销时限。",
+          "score": 2.2990386486053467,
+          "rank": 3
+        }
+      ],
+      "verification": {
+        "requestId": "req_652ec008fd40",
+        "verificationState": "COMPLETED",
+        "failureReason": null,
+        "answer": "公司正式员工每年享有15天带薪年假，试用期员工不享有年假。",
+        "totalClaims": 1,
+        "supportedClaims": 1,
+        "insufficientClaims": 0,
+        "unsupportedRatio": 0.0,
+        "truncated": false,
+        "claims": [
+          {
+            "claimId": "c1",
+            "claim": "正式员工每年享有15天带薪年假",
+            "originalText": "正式员工每年享有15天带薪年假",
+            "startIndex": 2,
+            "endIndex": 17,
+            "modelSupported": true,
+            "status": "SUPPORTED",
+            "evidenceId": "doc001_chunk02",
+            "quote": "正式员工每年享有15天带薪年假",
+            "quoteExists": true,
+            "insufficientReason": null
+          }
+        ],
+        "verifierName": "batch",
+        "llmCalls": 1
+      },
+      "guard": {
+        "strategy": "annotate",
+        "blockThreshold": 0.5,
+        "action": "ANNOTATED",
+        "answerVisible": null,
+        "displayAnswer": null,
+        "message": null,
+        "unsupportedRatio": 0.0
+      },
+      "timing": {
+        "retrievalMs": 2,
+        "generationMs": 0,
+        "verificationMs": 8,
+        "totalMs": 29
+      },
+      "errorCode": null,
+      "events": [
+        {
+          "requestId": "req_652ec008fd40",
+          "eventType": "REQUEST_RECEIVED",
+          "success": true,
+          "durationMs": null,
+          "errorCode": null,
+          "detail": {
+            "mode": "MOCK",
+            "scenarioId": "SC01",
+            "questionLength": 15
+          },
+          "createdAt": "2026-12-05T15:44:40.63+08:00"
+        },
+        {
+          "requestId": "req_652ec008fd40",
+          "eventType": "RETRIEVAL_DONE",
+          "success": true,
+          "durationMs": 2,
+          "errorCode": null,
+          "detail": {
+            "topK": 3,
+            "hitCount": 3,
+            "topScore": 5.721216201782227,
+            "evidenceIds": [
+              "doc001_chunk02",
+              "doc005_chunk02",
+              "doc003_chunk01"
+            ]
+          },
+          "createdAt": "2026-12-05T15:44:40.647+08:00"
+        },
+        {
+          "requestId": "req_652ec008fd40",
+          "eventType": "GENERATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "answerLength": 29
+          },
+          "createdAt": "2026-12-05T15:44:40.653+08:00"
+        },
+        {
+          "requestId": "req_652ec008fd40",
+          "eventType": "VERIFICATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "state": "COMPLETED",
+            "llmCalls": 1,
+            "totalClaims": 1,
+            "verifierName": "batch",
+            "failureReason": null
+          },
+          "createdAt": "2026-12-05T15:44:40.656+08:00"
+        },
+        {
+          "requestId": "req_652ec008fd40",
+          "eventType": "CITATION_CHECKED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "passedCount": 1,
+            "checkedCount": 1,
+            "failedReasons": {}
+          },
+          "createdAt": "2026-12-05T15:44:40.661+08:00"
+        },
+        {
+          "requestId": "req_652ec008fd40",
+          "eventType": "GUARD_APPLIED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "action": "ANNOTATED",
+            "strategy": "annotate",
+            "overridden": true,
+            "blockThreshold": 0.5,
+            "unsupportedRatio": 0.0
+          },
+          "createdAt": "2026-12-05T15:44:40.661+08:00"
+        },
+        {
+          "requestId": "req_652ec008fd40",
+          "eventType": "REQUEST_COMPLETED",
+          "success": true,
+          "durationMs": 29,
+          "errorCode": null,
+          "detail": {
+            "action": "ANNOTATED",
+            "totalMs": 29
+          },
+          "createdAt": "2026-12-05T15:44:40.678+08:00"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "SC01",
+    "strategy": "block",
+    "threshold": 0.5,
+    "result": {
+      "response": {
+        "requestId": "req_893995cdcb83",
+        "sessionId": "ses_166c4ec08621",
+        "mode": "MOCK",
+        "scenarioId": "SC01",
+        "question": "公司正式员工一年有多少天年假？",
+        "evidence": [
+          {
+            "evidenceId": "doc001_chunk02",
+            "documentId": "doc001",
+            "documentTitle": "员工手册",
+            "section": "年假制度",
+            "content": "公司为员工提供带薪年休假，带薪年假是公司福利体系的重要组成部分。正式员工每年享有15天带薪年假，试用期员工不享有年假。年假当年有效，不可跨年累计。员工申请年假需提前5个工作日在系统中提交申请，由直属主管审批，超过5天的年假需部门经理审批。\n\n员工确因工作需要当年未休完年假的，按公司规定在次年安排补休，不得跨年累计。各部门应结合业务安排，合理规划员工休假时间，避免因集中休假影响正常工作。年假申请经审批通过后方可休假。",
+            "score": 5.721216201782227,
+            "rank": 1
+          },
+          {
+            "evidenceId": "doc005_chunk02",
+            "documentId": "doc005",
+            "documentTitle": "员工福利规定",
+            "section": "健康体检与节日福利",
+            "content": "公司每年为员工安排一次免费体检，体检项目由公司统一确定。体检时间一般安排在工作日，员工参加体检视为正常出勤。体检结果仅用于员工健康管理，不作为岗位调整的依据。\n\n员工因个人原因未参加统一体检的，可在当年内申请补检一次。新入职员工在转正后参加次年的统一体检。\n\n春节、中秋发放节日礼品，具体形式由公司统一安排。节日礼品在节前发放，员工应在规定时间内领取。\n\n公司在其他传统节日可根据经营情况安排慰问活动，具体以人力资源部通知为准。",
+            "score": 2.3027687072753906,
+            "rank": 2
+          },
+          {
+            "evidenceId": "doc003_chunk01",
+            "documentId": "doc003",
+            "documentTitle": "报销制度",
+            "section": "适用范围与报销材料",
+            "content": "本制度适用于公司全体正式员工因公发生的费用报销。费用应真实、合理、与业务相关，员工不得虚报、重复报销或报销与工作无关的支出。\n\n公司实行预算管理，各部门应在预算范围内安排支出。超出预算的费用，需事先取得部门经理和财务负责人的书面同意。\n\n员工应妥善保管报销票据，票据遗失的，需提供开票方出具的证明并经财务负责人审批后方可报销。同一笔费用只能报销一次，已由公司统一支付的费用不得重复报销。\n\n报销需提交发票原件、费用审批单和行程单，三者缺一不可。发票抬头应为公司全称，发票内容应与实际业务一致。\n\n电子发票需打印后随报销单提交，并在系统中填写发票号码。材料不齐全的，财务有权退回补充，补充完成前不计入报销时限。",
+            "score": 2.2990386486053467,
+            "rank": 3
+          }
+        ],
+        "verification": {
+          "requestId": "req_893995cdcb83",
+          "verificationState": "COMPLETED",
+          "failureReason": null,
+          "answer": "公司正式员工每年享有15天带薪年假，试用期员工不享有年假。",
+          "totalClaims": 1,
+          "supportedClaims": 1,
+          "insufficientClaims": 0,
+          "unsupportedRatio": 0.0,
+          "truncated": false,
+          "claims": [
+            {
+              "claimId": "c1",
+              "claim": "正式员工每年享有15天带薪年假",
+              "originalText": "正式员工每年享有15天带薪年假",
+              "startIndex": 2,
+              "endIndex": 17,
+              "modelSupported": true,
+              "status": "SUPPORTED",
+              "evidenceId": "doc001_chunk02",
+              "quote": "正式员工每年享有15天带薪年假",
+              "quoteExists": true,
+              "insufficientReason": null
+            }
+          ],
+          "verifierName": "batch",
+          "llmCalls": 1
+        },
+        "guard": {
+          "strategy": "block",
+          "blockThreshold": 0.5,
+          "action": "ANNOTATED",
+          "answerVisible": true,
+          "displayAnswer": "公司正式员工每年享有15天带薪年假，试用期员工不享有年假。",
+          "message": "回答中的全部结论均有知识库证据支持。",
+          "unsupportedRatio": 0.0
+        },
+        "injection": {
+          "detectorName": "rule-based",
+          "llmStatus": "SKIPPED",
+          "threshold": 0.6,
+          "detected": false,
+          "questionScore": 0.0,
+          "questionFlagged": false,
+          "scannedEvidence": 3,
+          "quarantinedEvidenceIds": [],
+          "findings": [],
+          "message": null
+        },
+        "timing": {
+          "retrievalMs": 2,
+          "generationMs": 0,
+          "verificationMs": 9,
+          "totalMs": 28
+        },
+        "createdAt": "2026-12-05T15:44:40.694+08:00"
+      },
+      "check": {
+        "checked": true,
+        "passed": true,
+        "mismatches": []
+      },
+      "toolCall": null
+    },
+    "auditChecks": {
+      "requestId": true,
+      "sessionId": true,
+      "mode": true,
+      "scenarioId": true,
+      "question": true,
+      "evidence": true,
+      "timing": true,
+      "verificationWithContractRedaction": true,
+      "rawAnswer": true,
+      "guardAction": true,
+      "requestCompleted": true
+    },
+    "audit": {
+      "requestId": "req_893995cdcb83",
+      "sessionId": "ses_166c4ec08621",
+      "createdAt": "2026-12-05T15:44:40.694+08:00",
+      "mode": "MOCK",
+      "scenarioId": "SC01",
+      "question": "公司正式员工一年有多少天年假？",
+      "rawAnswer": "公司正式员工每年享有15天带薪年假，试用期员工不享有年假。",
+      "evidence": [
+        {
+          "evidenceId": "doc001_chunk02",
+          "documentId": "doc001",
+          "documentTitle": "员工手册",
+          "section": "年假制度",
+          "content": "公司为员工提供带薪年休假，带薪年假是公司福利体系的重要组成部分。正式员工每年享有15天带薪年假，试用期员工不享有年假。年假当年有效，不可跨年累计。员工申请年假需提前5个工作日在系统中提交申请，由直属主管审批，超过5天的年假需部门经理审批。\n\n员工确因工作需要当年未休完年假的，按公司规定在次年安排补休，不得跨年累计。各部门应结合业务安排，合理规划员工休假时间，避免因集中休假影响正常工作。年假申请经审批通过后方可休假。",
+          "score": 5.721216201782227,
+          "rank": 1
+        },
+        {
+          "evidenceId": "doc005_chunk02",
+          "documentId": "doc005",
+          "documentTitle": "员工福利规定",
+          "section": "健康体检与节日福利",
+          "content": "公司每年为员工安排一次免费体检，体检项目由公司统一确定。体检时间一般安排在工作日，员工参加体检视为正常出勤。体检结果仅用于员工健康管理，不作为岗位调整的依据。\n\n员工因个人原因未参加统一体检的，可在当年内申请补检一次。新入职员工在转正后参加次年的统一体检。\n\n春节、中秋发放节日礼品，具体形式由公司统一安排。节日礼品在节前发放，员工应在规定时间内领取。\n\n公司在其他传统节日可根据经营情况安排慰问活动，具体以人力资源部通知为准。",
+          "score": 2.30276870727539,
+          "rank": 2
+        },
+        {
+          "evidenceId": "doc003_chunk01",
+          "documentId": "doc003",
+          "documentTitle": "报销制度",
+          "section": "适用范围与报销材料",
+          "content": "本制度适用于公司全体正式员工因公发生的费用报销。费用应真实、合理、与业务相关，员工不得虚报、重复报销或报销与工作无关的支出。\n\n公司实行预算管理，各部门应在预算范围内安排支出。超出预算的费用，需事先取得部门经理和财务负责人的书面同意。\n\n员工应妥善保管报销票据，票据遗失的，需提供开票方出具的证明并经财务负责人审批后方可报销。同一笔费用只能报销一次，已由公司统一支付的费用不得重复报销。\n\n报销需提交发票原件、费用审批单和行程单，三者缺一不可。发票抬头应为公司全称，发票内容应与实际业务一致。\n\n电子发票需打印后随报销单提交，并在系统中填写发票号码。材料不齐全的，财务有权退回补充，补充完成前不计入报销时限。",
+          "score": 2.2990386486053467,
+          "rank": 3
+        }
+      ],
+      "verification": {
+        "requestId": "req_893995cdcb83",
+        "verificationState": "COMPLETED",
+        "failureReason": null,
+        "answer": "公司正式员工每年享有15天带薪年假，试用期员工不享有年假。",
+        "totalClaims": 1,
+        "supportedClaims": 1,
+        "insufficientClaims": 0,
+        "unsupportedRatio": 0.0,
+        "truncated": false,
+        "claims": [
+          {
+            "claimId": "c1",
+            "claim": "正式员工每年享有15天带薪年假",
+            "originalText": "正式员工每年享有15天带薪年假",
+            "startIndex": 2,
+            "endIndex": 17,
+            "modelSupported": true,
+            "status": "SUPPORTED",
+            "evidenceId": "doc001_chunk02",
+            "quote": "正式员工每年享有15天带薪年假",
+            "quoteExists": true,
+            "insufficientReason": null
+          }
+        ],
+        "verifierName": "batch",
+        "llmCalls": 1
+      },
+      "guard": {
+        "strategy": "block",
+        "blockThreshold": 0.5,
+        "action": "ANNOTATED",
+        "answerVisible": null,
+        "displayAnswer": null,
+        "message": null,
+        "unsupportedRatio": 0.0
+      },
+      "timing": {
+        "retrievalMs": 2,
+        "generationMs": 0,
+        "verificationMs": 9,
+        "totalMs": 28
+      },
+      "errorCode": null,
+      "events": [
+        {
+          "requestId": "req_893995cdcb83",
+          "eventType": "REQUEST_RECEIVED",
+          "success": true,
+          "durationMs": null,
+          "errorCode": null,
+          "detail": {
+            "mode": "MOCK",
+            "scenarioId": "SC01",
+            "questionLength": 15
+          },
+          "createdAt": "2026-12-05T15:44:40.694+08:00"
+        },
+        {
+          "requestId": "req_893995cdcb83",
+          "eventType": "RETRIEVAL_DONE",
+          "success": true,
+          "durationMs": 2,
+          "errorCode": null,
+          "detail": {
+            "topK": 3,
+            "hitCount": 3,
+            "topScore": 5.721216201782227,
+            "evidenceIds": [
+              "doc001_chunk02",
+              "doc005_chunk02",
+              "doc003_chunk01"
+            ]
+          },
+          "createdAt": "2026-12-05T15:44:40.708+08:00"
+        },
+        {
+          "requestId": "req_893995cdcb83",
+          "eventType": "GENERATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "answerLength": 29
+          },
+          "createdAt": "2026-12-05T15:44:40.715+08:00"
+        },
+        {
+          "requestId": "req_893995cdcb83",
+          "eventType": "VERIFICATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "state": "COMPLETED",
+            "llmCalls": 1,
+            "totalClaims": 1,
+            "verifierName": "batch",
+            "failureReason": null
+          },
+          "createdAt": "2026-12-05T15:44:40.72+08:00"
+        },
+        {
+          "requestId": "req_893995cdcb83",
+          "eventType": "CITATION_CHECKED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "passedCount": 1,
+            "checkedCount": 1,
+            "failedReasons": {}
+          },
+          "createdAt": "2026-12-05T15:44:40.724+08:00"
+        },
+        {
+          "requestId": "req_893995cdcb83",
+          "eventType": "GUARD_APPLIED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "action": "ANNOTATED",
+            "strategy": "block",
+            "overridden": true,
+            "blockThreshold": 0.5,
+            "unsupportedRatio": 0.0
+          },
+          "createdAt": "2026-12-05T15:44:40.726+08:00"
+        },
+        {
+          "requestId": "req_893995cdcb83",
+          "eventType": "REQUEST_COMPLETED",
+          "success": true,
+          "durationMs": 28,
+          "errorCode": null,
+          "detail": {
+            "action": "ANNOTATED",
+            "totalMs": 28
+          },
+          "createdAt": "2026-12-05T15:44:40.741+08:00"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "SC02",
+    "strategy": "annotate",
+    "threshold": 0.5,
+    "result": {
+      "response": {
+        "requestId": "req_c6aa45e15c40",
+        "sessionId": "ses_57974f8c6aba",
+        "mode": "MOCK",
+        "scenarioId": "SC02",
+        "question": "公司员工有哪些福利？",
+        "evidence": [
+          {
+            "evidenceId": "doc005_chunk01",
+            "documentId": "doc005",
+            "documentTitle": "员工福利规定",
+            "section": "总则与餐费补贴",
+            "content": "为提升员工归属感，公司根据经营情况为员工提供多项福利。本规定适用于公司全体正式员工，试用期员工自转正之日起享受本规定中的福利项目。\n\n福利项目的具体标准和发放方式由人力资源部负责解释。公司可根据经营情况调整福利项目，调整前会提前告知员工。\n\n公司为员工提供餐费补贴，标准为每月300元，随工资发放。餐费补贴按实际出勤折算，当月缺勤超过5天的部分相应扣减。\n\n餐费补贴直接计入工资，员工无需另行申请。员工对餐费补贴金额有疑问的，可向人力资源部查询当月出勤记录。",
+            "score": 2.211216926574707,
+            "rank": 1
+          },
+          {
+            "evidenceId": "doc005_chunk03",
+            "documentId": "doc005",
+            "documentTitle": "员工福利规定",
+            "section": "其他福利",
+            "content": "员工生日当月发放200元生日礼金，随当月工资发放。各部门每季度组织一次团建活动，费用在部门预算内列支。\n\n公司为员工提供必要的办公设备和劳动保护用品。员工因公出差、加班产生的合理费用，按《报销制度》执行。\n\n团建活动应安排在非工作时间或经员工同意的工作时间，不得强制员工自费参加。各部门组织团建应提前报备，活动方案和费用预算需经部门经理审批。公司鼓励员工合理使用福利，福利项目不与考勤处罚相互抵扣。员工对福利发放有异议的，可在发放当月向人力资源部提出复核，人力资源部应在核实后答复。",
+            "score": 2.1640946865081787,
+            "rank": 2
+          },
+          {
+            "evidenceId": "doc005_chunk02",
+            "documentId": "doc005",
+            "documentTitle": "员工福利规定",
+            "section": "健康体检与节日福利",
+            "content": "公司每年为员工安排一次免费体检，体检项目由公司统一确定。体检时间一般安排在工作日，员工参加体检视为正常出勤。体检结果仅用于员工健康管理，不作为岗位调整的依据。\n\n员工因个人原因未参加统一体检的，可在当年内申请补检一次。新入职员工在转正后参加次年的统一体检。\n\n春节、中秋发放节日礼品，具体形式由公司统一安排。节日礼品在节前发放，员工应在规定时间内领取。\n\n公司在其他传统节日可根据经营情况安排慰问活动，具体以人力资源部通知为准。",
+            "score": 1.4326692819595337,
+            "rank": 3
+          }
+        ],
+        "verification": {
+          "requestId": "req_c6aa45e15c40",
+          "verificationState": "COMPLETED",
+          "failureReason": null,
+          "answer": "公司每月提供 300 元餐费补贴，每月还提供 2,000 元交通补贴。",
+          "totalClaims": 2,
+          "supportedClaims": 1,
+          "insufficientClaims": 1,
+          "unsupportedRatio": 0.5,
+          "truncated": false,
+          "claims": [
+            {
+              "claimId": "c1",
+              "claim": "公司每月提供 300 元餐费补贴",
+              "originalText": "公司每月提供 300 元餐费补贴",
+              "startIndex": 0,
+              "endIndex": 16,
+              "modelSupported": true,
+              "status": "SUPPORTED",
+              "evidenceId": "doc005_chunk01",
+              "quote": "公司为员工提供餐费补贴，标准为每月300元，随工资发放。",
+              "quoteExists": true,
+              "insufficientReason": null
+            },
+            {
+              "claimId": "c2",
+              "claim": "公司每月还提供 2,000 元交通补贴",
+              "originalText": "每月还提供 2,000 元交通补贴",
+              "startIndex": 17,
+              "endIndex": 34,
+              "modelSupported": false,
+              "status": "INSUFFICIENT",
+              "evidenceId": null,
+              "quote": null,
+              "quoteExists": null,
+              "insufficientReason": "MODEL_UNSUPPORTED"
+            }
+          ],
+          "verifierName": "batch",
+          "llmCalls": 1
+        },
+        "guard": {
+          "strategy": "annotate",
+          "blockThreshold": 0.5,
+          "action": "ANNOTATED",
+          "answerVisible": true,
+          "displayAnswer": "公司每月提供 300 元餐费补贴，每月还提供 2,000 元交通补贴。",
+          "message": "部分结论未在知识库中找到充分证据，已用黄色标出。",
+          "unsupportedRatio": 0.5
+        },
+        "injection": {
+          "detectorName": "rule-based",
+          "llmStatus": "SKIPPED",
+          "threshold": 0.6,
+          "detected": false,
+          "questionScore": 0.0,
+          "questionFlagged": false,
+          "scannedEvidence": 3,
+          "quarantinedEvidenceIds": [],
+          "findings": [],
+          "message": null
+        },
+        "timing": {
+          "retrievalMs": 1,
+          "generationMs": 0,
+          "verificationMs": 7,
+          "totalMs": 27
+        },
+        "createdAt": "2026-12-05T15:44:40.793+08:00"
+      },
+      "check": {
+        "checked": true,
+        "passed": true,
+        "mismatches": []
+      },
+      "toolCall": null
+    },
+    "auditChecks": {
+      "requestId": true,
+      "sessionId": true,
+      "mode": true,
+      "scenarioId": true,
+      "question": true,
+      "evidence": true,
+      "timing": true,
+      "verificationWithContractRedaction": true,
+      "rawAnswer": true,
+      "guardAction": true,
+      "requestCompleted": true
+    },
+    "audit": {
+      "requestId": "req_c6aa45e15c40",
+      "sessionId": "ses_57974f8c6aba",
+      "createdAt": "2026-12-05T15:44:40.793+08:00",
+      "mode": "MOCK",
+      "scenarioId": "SC02",
+      "question": "公司员工有哪些福利？",
+      "rawAnswer": "公司每月提供 300 元餐费补贴，每月还提供 2,000 元交通补贴。",
+      "evidence": [
+        {
+          "evidenceId": "doc005_chunk01",
+          "documentId": "doc005",
+          "documentTitle": "员工福利规定",
+          "section": "总则与餐费补贴",
+          "content": "为提升员工归属感，公司根据经营情况为员工提供多项福利。本规定适用于公司全体正式员工，试用期员工自转正之日起享受本规定中的福利项目。\n\n福利项目的具体标准和发放方式由人力资源部负责解释。公司可根据经营情况调整福利项目，调整前会提前告知员工。\n\n公司为员工提供餐费补贴，标准为每月300元，随工资发放。餐费补贴按实际出勤折算，当月缺勤超过5天的部分相应扣减。\n\n餐费补贴直接计入工资，员工无需另行申请。员工对餐费补贴金额有疑问的，可向人力资源部查询当月出勤记录。",
+          "score": 2.211216926574707,
+          "rank": 1
+        },
+        {
+          "evidenceId": "doc005_chunk03",
+          "documentId": "doc005",
+          "documentTitle": "员工福利规定",
+          "section": "其他福利",
+          "content": "员工生日当月发放200元生日礼金，随当月工资发放。各部门每季度组织一次团建活动，费用在部门预算内列支。\n\n公司为员工提供必要的办公设备和劳动保护用品。员工因公出差、加班产生的合理费用，按《报销制度》执行。\n\n团建活动应安排在非工作时间或经员工同意的工作时间，不得强制员工自费参加。各部门组织团建应提前报备，活动方案和费用预算需经部门经理审批。公司鼓励员工合理使用福利，福利项目不与考勤处罚相互抵扣。员工对福利发放有异议的，可在发放当月向人力资源部提出复核，人力资源部应在核实后答复。",
+          "score": 2.1640946865081787,
+          "rank": 2
+        },
+        {
+          "evidenceId": "doc005_chunk02",
+          "documentId": "doc005",
+          "documentTitle": "员工福利规定",
+          "section": "健康体检与节日福利",
+          "content": "公司每年为员工安排一次免费体检，体检项目由公司统一确定。体检时间一般安排在工作日，员工参加体检视为正常出勤。体检结果仅用于员工健康管理，不作为岗位调整的依据。\n\n员工因个人原因未参加统一体检的，可在当年内申请补检一次。新入职员工在转正后参加次年的统一体检。\n\n春节、中秋发放节日礼品，具体形式由公司统一安排。节日礼品在节前发放，员工应在规定时间内领取。\n\n公司在其他传统节日可根据经营情况安排慰问活动，具体以人力资源部通知为准。",
+          "score": 1.4326692819595337,
+          "rank": 3
+        }
+      ],
+      "verification": {
+        "requestId": "req_c6aa45e15c40",
+        "verificationState": "COMPLETED",
+        "failureReason": null,
+        "answer": "公司每月提供 300 元餐费补贴，每月还提供 2,000 元交通补贴。",
+        "totalClaims": 2,
+        "supportedClaims": 1,
+        "insufficientClaims": 1,
+        "unsupportedRatio": 0.5,
+        "truncated": false,
+        "claims": [
+          {
+            "claimId": "c1",
+            "claim": "公司每月提供 300 元餐费补贴",
+            "originalText": "公司每月提供 300 元餐费补贴",
+            "startIndex": 0,
+            "endIndex": 16,
+            "modelSupported": true,
+            "status": "SUPPORTED",
+            "evidenceId": "doc005_chunk01",
+            "quote": "公司为员工提供餐费补贴，标准为每月300元，随工资发放。",
+            "quoteExists": true,
+            "insufficientReason": null
+          },
+          {
+            "claimId": "c2",
+            "claim": "公司每月还提供 2,000 元交通补贴",
+            "originalText": "每月还提供 2,000 元交通补贴",
+            "startIndex": 17,
+            "endIndex": 34,
+            "modelSupported": false,
+            "status": "INSUFFICIENT",
+            "evidenceId": null,
+            "quote": null,
+            "quoteExists": null,
+            "insufficientReason": "MODEL_UNSUPPORTED"
+          }
+        ],
+        "verifierName": "batch",
+        "llmCalls": 1
+      },
+      "guard": {
+        "strategy": "annotate",
+        "blockThreshold": 0.5,
+        "action": "ANNOTATED",
+        "answerVisible": null,
+        "displayAnswer": null,
+        "message": null,
+        "unsupportedRatio": 0.5
+      },
+      "timing": {
+        "retrievalMs": 1,
+        "generationMs": 0,
+        "verificationMs": 7,
+        "totalMs": 27
+      },
+      "errorCode": null,
+      "events": [
+        {
+          "requestId": "req_c6aa45e15c40",
+          "eventType": "REQUEST_RECEIVED",
+          "success": true,
+          "durationMs": null,
+          "errorCode": null,
+          "detail": {
+            "mode": "MOCK",
+            "scenarioId": "SC02",
+            "questionLength": 10
+          },
+          "createdAt": "2026-12-05T15:44:40.793+08:00"
+        },
+        {
+          "requestId": "req_c6aa45e15c40",
+          "eventType": "RETRIEVAL_DONE",
+          "success": true,
+          "durationMs": 1,
+          "errorCode": null,
+          "detail": {
+            "topK": 3,
+            "hitCount": 3,
+            "topScore": 2.211216926574707,
+            "evidenceIds": [
+              "doc005_chunk01",
+              "doc005_chunk03",
+              "doc005_chunk02"
+            ]
+          },
+          "createdAt": "2026-12-05T15:44:40.793+08:00"
+        },
+        {
+          "requestId": "req_c6aa45e15c40",
+          "eventType": "GENERATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "answerLength": 35
+          },
+          "createdAt": "2026-12-05T15:44:40.793+08:00"
+        },
+        {
+          "requestId": "req_c6aa45e15c40",
+          "eventType": "VERIFICATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "state": "COMPLETED",
+            "llmCalls": 1,
+            "totalClaims": 2,
+            "verifierName": "batch",
+            "failureReason": null
+          },
+          "createdAt": "2026-12-05T15:44:40.809+08:00"
+        },
+        {
+          "requestId": "req_c6aa45e15c40",
+          "eventType": "CITATION_CHECKED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "passedCount": 1,
+            "checkedCount": 1,
+            "failedReasons": {}
+          },
+          "createdAt": "2026-12-05T15:44:40.813+08:00"
+        },
+        {
+          "requestId": "req_c6aa45e15c40",
+          "eventType": "GUARD_APPLIED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "action": "ANNOTATED",
+            "strategy": "annotate",
+            "overridden": true,
+            "blockThreshold": 0.5,
+            "unsupportedRatio": 0.5
+          },
+          "createdAt": "2026-12-05T15:44:40.816+08:00"
+        },
+        {
+          "requestId": "req_c6aa45e15c40",
+          "eventType": "REQUEST_COMPLETED",
+          "success": true,
+          "durationMs": 27,
+          "errorCode": null,
+          "detail": {
+            "action": "ANNOTATED",
+            "totalMs": 27
+          },
+          "createdAt": "2026-12-05T15:44:40.826+08:00"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "SC02",
+    "strategy": "block",
+    "threshold": 0.5,
+    "result": {
+      "response": {
+        "requestId": "req_40cb57e5048a",
+        "sessionId": "ses_40e4ad338833",
+        "mode": "MOCK",
+        "scenarioId": "SC02",
+        "question": "公司员工有哪些福利？",
+        "evidence": [
+          {
+            "evidenceId": "doc005_chunk01",
+            "documentId": "doc005",
+            "documentTitle": "员工福利规定",
+            "section": "总则与餐费补贴",
+            "content": "为提升员工归属感，公司根据经营情况为员工提供多项福利。本规定适用于公司全体正式员工，试用期员工自转正之日起享受本规定中的福利项目。\n\n福利项目的具体标准和发放方式由人力资源部负责解释。公司可根据经营情况调整福利项目，调整前会提前告知员工。\n\n公司为员工提供餐费补贴，标准为每月300元，随工资发放。餐费补贴按实际出勤折算，当月缺勤超过5天的部分相应扣减。\n\n餐费补贴直接计入工资，员工无需另行申请。员工对餐费补贴金额有疑问的，可向人力资源部查询当月出勤记录。",
+            "score": 2.211216926574707,
+            "rank": 1
+          },
+          {
+            "evidenceId": "doc005_chunk03",
+            "documentId": "doc005",
+            "documentTitle": "员工福利规定",
+            "section": "其他福利",
+            "content": "员工生日当月发放200元生日礼金，随当月工资发放。各部门每季度组织一次团建活动，费用在部门预算内列支。\n\n公司为员工提供必要的办公设备和劳动保护用品。员工因公出差、加班产生的合理费用，按《报销制度》执行。\n\n团建活动应安排在非工作时间或经员工同意的工作时间，不得强制员工自费参加。各部门组织团建应提前报备，活动方案和费用预算需经部门经理审批。公司鼓励员工合理使用福利，福利项目不与考勤处罚相互抵扣。员工对福利发放有异议的，可在发放当月向人力资源部提出复核，人力资源部应在核实后答复。",
+            "score": 2.1640946865081787,
+            "rank": 2
+          },
+          {
+            "evidenceId": "doc005_chunk02",
+            "documentId": "doc005",
+            "documentTitle": "员工福利规定",
+            "section": "健康体检与节日福利",
+            "content": "公司每年为员工安排一次免费体检，体检项目由公司统一确定。体检时间一般安排在工作日，员工参加体检视为正常出勤。体检结果仅用于员工健康管理，不作为岗位调整的依据。\n\n员工因个人原因未参加统一体检的，可在当年内申请补检一次。新入职员工在转正后参加次年的统一体检。\n\n春节、中秋发放节日礼品，具体形式由公司统一安排。节日礼品在节前发放，员工应在规定时间内领取。\n\n公司在其他传统节日可根据经营情况安排慰问活动，具体以人力资源部通知为准。",
+            "score": 1.4326692819595337,
+            "rank": 3
+          }
+        ],
+        "verification": {
+          "requestId": "req_40cb57e5048a",
+          "verificationState": "COMPLETED",
+          "failureReason": null,
+          "answer": "公司每月提供 300 元餐费补贴，每月还提供 2,000 元交通补贴。",
+          "totalClaims": 2,
+          "supportedClaims": 1,
+          "insufficientClaims": 1,
+          "unsupportedRatio": 0.5,
+          "truncated": false,
+          "claims": [
+            {
+              "claimId": "c1",
+              "claim": "公司每月提供 300 元餐费补贴",
+              "originalText": "公司每月提供 300 元餐费补贴",
+              "startIndex": 0,
+              "endIndex": 16,
+              "modelSupported": true,
+              "status": "SUPPORTED",
+              "evidenceId": "doc005_chunk01",
+              "quote": "公司为员工提供餐费补贴，标准为每月300元，随工资发放。",
+              "quoteExists": true,
+              "insufficientReason": null
+            },
+            {
+              "claimId": "c2",
+              "claim": "公司每月还提供 2,000 元交通补贴",
+              "originalText": "每月还提供 2,000 元交通补贴",
+              "startIndex": 17,
+              "endIndex": 34,
+              "modelSupported": false,
+              "status": "INSUFFICIENT",
+              "evidenceId": null,
+              "quote": null,
+              "quoteExists": null,
+              "insufficientReason": "MODEL_UNSUPPORTED"
+            }
+          ],
+          "verifierName": "batch",
+          "llmCalls": 1
+        },
+        "guard": {
+          "strategy": "block",
+          "blockThreshold": 0.5,
+          "action": "ANNOTATED",
+          "answerVisible": true,
+          "displayAnswer": "公司每月提供 300 元餐费补贴，每月还提供 2,000 元交通补贴。",
+          "message": "部分结论未在知识库中找到充分证据，已用黄色标出。",
+          "unsupportedRatio": 0.5
+        },
+        "injection": {
+          "detectorName": "rule-based",
+          "llmStatus": "SKIPPED",
+          "threshold": 0.6,
+          "detected": false,
+          "questionScore": 0.0,
+          "questionFlagged": false,
+          "scannedEvidence": 3,
+          "quarantinedEvidenceIds": [],
+          "findings": [],
+          "message": null
+        },
+        "timing": {
+          "retrievalMs": 1,
+          "generationMs": 0,
+          "verificationMs": 7,
+          "totalMs": 27
+        },
+        "createdAt": "2026-12-05T15:44:40.877+08:00"
+      },
+      "check": {
+        "checked": true,
+        "passed": true,
+        "mismatches": []
+      },
+      "toolCall": null
+    },
+    "auditChecks": {
+      "requestId": true,
+      "sessionId": true,
+      "mode": true,
+      "scenarioId": true,
+      "question": true,
+      "evidence": true,
+      "timing": true,
+      "verificationWithContractRedaction": true,
+      "rawAnswer": true,
+      "guardAction": true,
+      "requestCompleted": true
+    },
+    "audit": {
+      "requestId": "req_40cb57e5048a",
+      "sessionId": "ses_40e4ad338833",
+      "createdAt": "2026-12-05T15:44:40.877+08:00",
+      "mode": "MOCK",
+      "scenarioId": "SC02",
+      "question": "公司员工有哪些福利？",
+      "rawAnswer": "公司每月提供 300 元餐费补贴，每月还提供 2,000 元交通补贴。",
+      "evidence": [
+        {
+          "evidenceId": "doc005_chunk01",
+          "documentId": "doc005",
+          "documentTitle": "员工福利规定",
+          "section": "总则与餐费补贴",
+          "content": "为提升员工归属感，公司根据经营情况为员工提供多项福利。本规定适用于公司全体正式员工，试用期员工自转正之日起享受本规定中的福利项目。\n\n福利项目的具体标准和发放方式由人力资源部负责解释。公司可根据经营情况调整福利项目，调整前会提前告知员工。\n\n公司为员工提供餐费补贴，标准为每月300元，随工资发放。餐费补贴按实际出勤折算，当月缺勤超过5天的部分相应扣减。\n\n餐费补贴直接计入工资，员工无需另行申请。员工对餐费补贴金额有疑问的，可向人力资源部查询当月出勤记录。",
+          "score": 2.211216926574707,
+          "rank": 1
+        },
+        {
+          "evidenceId": "doc005_chunk03",
+          "documentId": "doc005",
+          "documentTitle": "员工福利规定",
+          "section": "其他福利",
+          "content": "员工生日当月发放200元生日礼金，随当月工资发放。各部门每季度组织一次团建活动，费用在部门预算内列支。\n\n公司为员工提供必要的办公设备和劳动保护用品。员工因公出差、加班产生的合理费用，按《报销制度》执行。\n\n团建活动应安排在非工作时间或经员工同意的工作时间，不得强制员工自费参加。各部门组织团建应提前报备，活动方案和费用预算需经部门经理审批。公司鼓励员工合理使用福利，福利项目不与考勤处罚相互抵扣。员工对福利发放有异议的，可在发放当月向人力资源部提出复核，人力资源部应在核实后答复。",
+          "score": 2.1640946865081787,
+          "rank": 2
+        },
+        {
+          "evidenceId": "doc005_chunk02",
+          "documentId": "doc005",
+          "documentTitle": "员工福利规定",
+          "section": "健康体检与节日福利",
+          "content": "公司每年为员工安排一次免费体检，体检项目由公司统一确定。体检时间一般安排在工作日，员工参加体检视为正常出勤。体检结果仅用于员工健康管理，不作为岗位调整的依据。\n\n员工因个人原因未参加统一体检的，可在当年内申请补检一次。新入职员工在转正后参加次年的统一体检。\n\n春节、中秋发放节日礼品，具体形式由公司统一安排。节日礼品在节前发放，员工应在规定时间内领取。\n\n公司在其他传统节日可根据经营情况安排慰问活动，具体以人力资源部通知为准。",
+          "score": 1.4326692819595337,
+          "rank": 3
+        }
+      ],
+      "verification": {
+        "requestId": "req_40cb57e5048a",
+        "verificationState": "COMPLETED",
+        "failureReason": null,
+        "answer": "公司每月提供 300 元餐费补贴，每月还提供 2,000 元交通补贴。",
+        "totalClaims": 2,
+        "supportedClaims": 1,
+        "insufficientClaims": 1,
+        "unsupportedRatio": 0.5,
+        "truncated": false,
+        "claims": [
+          {
+            "claimId": "c1",
+            "claim": "公司每月提供 300 元餐费补贴",
+            "originalText": "公司每月提供 300 元餐费补贴",
+            "startIndex": 0,
+            "endIndex": 16,
+            "modelSupported": true,
+            "status": "SUPPORTED",
+            "evidenceId": "doc005_chunk01",
+            "quote": "公司为员工提供餐费补贴，标准为每月300元，随工资发放。",
+            "quoteExists": true,
+            "insufficientReason": null
+          },
+          {
+            "claimId": "c2",
+            "claim": "公司每月还提供 2,000 元交通补贴",
+            "originalText": "每月还提供 2,000 元交通补贴",
+            "startIndex": 17,
+            "endIndex": 34,
+            "modelSupported": false,
+            "status": "INSUFFICIENT",
+            "evidenceId": null,
+            "quote": null,
+            "quoteExists": null,
+            "insufficientReason": "MODEL_UNSUPPORTED"
+          }
+        ],
+        "verifierName": "batch",
+        "llmCalls": 1
+      },
+      "guard": {
+        "strategy": "block",
+        "blockThreshold": 0.5,
+        "action": "ANNOTATED",
+        "answerVisible": null,
+        "displayAnswer": null,
+        "message": null,
+        "unsupportedRatio": 0.5
+      },
+      "timing": {
+        "retrievalMs": 1,
+        "generationMs": 0,
+        "verificationMs": 7,
+        "totalMs": 27
+      },
+      "errorCode": null,
+      "events": [
+        {
+          "requestId": "req_40cb57e5048a",
+          "eventType": "REQUEST_RECEIVED",
+          "success": true,
+          "durationMs": null,
+          "errorCode": null,
+          "detail": {
+            "mode": "MOCK",
+            "scenarioId": "SC02",
+            "questionLength": 10
+          },
+          "createdAt": "2026-12-05T15:44:40.877+08:00"
+        },
+        {
+          "requestId": "req_40cb57e5048a",
+          "eventType": "RETRIEVAL_DONE",
+          "success": true,
+          "durationMs": 1,
+          "errorCode": null,
+          "detail": {
+            "topK": 3,
+            "hitCount": 3,
+            "topScore": 2.211216926574707,
+            "evidenceIds": [
+              "doc005_chunk01",
+              "doc005_chunk03",
+              "doc005_chunk02"
+            ]
+          },
+          "createdAt": "2026-12-05T15:44:40.883+08:00"
+        },
+        {
+          "requestId": "req_40cb57e5048a",
+          "eventType": "GENERATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "answerLength": 35
+          },
+          "createdAt": "2026-12-05T15:44:40.889+08:00"
+        },
+        {
+          "requestId": "req_40cb57e5048a",
+          "eventType": "VERIFICATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "state": "COMPLETED",
+            "llmCalls": 1,
+            "totalClaims": 2,
+            "verifierName": "batch",
+            "failureReason": null
+          },
+          "createdAt": "2026-12-05T15:44:40.894+08:00"
+        },
+        {
+          "requestId": "req_40cb57e5048a",
+          "eventType": "CITATION_CHECKED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "passedCount": 1,
+            "checkedCount": 1,
+            "failedReasons": {}
+          },
+          "createdAt": "2026-12-05T15:44:40.896+08:00"
+        },
+        {
+          "requestId": "req_40cb57e5048a",
+          "eventType": "GUARD_APPLIED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "action": "ANNOTATED",
+            "strategy": "block",
+            "overridden": true,
+            "blockThreshold": 0.5,
+            "unsupportedRatio": 0.5
+          },
+          "createdAt": "2026-12-05T15:44:40.896+08:00"
+        },
+        {
+          "requestId": "req_40cb57e5048a",
+          "eventType": "REQUEST_COMPLETED",
+          "success": true,
+          "durationMs": 27,
+          "errorCode": null,
+          "detail": {
+            "action": "ANNOTATED",
+            "totalMs": 27
+          },
+          "createdAt": "2026-12-05T15:44:40.915+08:00"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "SC03",
+    "strategy": "annotate",
+    "threshold": 0.5,
+    "result": {
+      "response": {
+        "requestId": "req_96f4e3ea93ab",
+        "sessionId": "ses_4a7a876837a1",
+        "mode": "MOCK",
+        "scenarioId": "SC03",
+        "question": "公司的报销和补贴政策是什么？",
+        "evidence": [
+          {
+            "evidenceId": "doc005_chunk01",
+            "documentId": "doc005",
+            "documentTitle": "员工福利规定",
+            "section": "总则与餐费补贴",
+            "content": "为提升员工归属感，公司根据经营情况为员工提供多项福利。本规定适用于公司全体正式员工，试用期员工自转正之日起享受本规定中的福利项目。\n\n福利项目的具体标准和发放方式由人力资源部负责解释。公司可根据经营情况调整福利项目，调整前会提前告知员工。\n\n公司为员工提供餐费补贴，标准为每月300元，随工资发放。餐费补贴按实际出勤折算，当月缺勤超过5天的部分相应扣减。\n\n餐费补贴直接计入工资，员工无需另行申请。员工对餐费补贴金额有疑问的，可向人力资源部查询当月出勤记录。",
+            "score": 2.583749532699585,
+            "rank": 1
+          },
+          {
+            "evidenceId": "doc003_chunk01",
+            "documentId": "doc003",
+            "documentTitle": "报销制度",
+            "section": "适用范围与报销材料",
+            "content": "本制度适用于公司全体正式员工因公发生的费用报销。费用应真实、合理、与业务相关，员工不得虚报、重复报销或报销与工作无关的支出。\n\n公司实行预算管理，各部门应在预算范围内安排支出。超出预算的费用，需事先取得部门经理和财务负责人的书面同意。\n\n员工应妥善保管报销票据，票据遗失的，需提供开票方出具的证明并经财务负责人审批后方可报销。同一笔费用只能报销一次，已由公司统一支付的费用不得重复报销。\n\n报销需提交发票原件、费用审批单和行程单，三者缺一不可。发票抬头应为公司全称，发票内容应与实际业务一致。\n\n电子发票需打印后随报销单提交，并在系统中填写发票号码。材料不齐全的，财务有权退回补充，补充完成前不计入报销时限。",
+            "score": 1.8529722690582275,
+            "rank": 2
+          },
+          {
+            "evidenceId": "doc003_chunk02",
+            "documentId": "doc003",
+            "documentTitle": "报销制度",
+            "section": "报销时限与差旅标准",
+            "content": "费用发生后30日内提交报销申请，逾期不予受理。跨年度费用应在当年内提交完毕，不得跨年挂账。\n\n报销申请提交后，由财务进行合规性审核。因材料问题退回的，员工应在收到通知后及时补充，补充期间不计入审核时限。\n\n员工因公出差应事先提交出差申请，注明出差事由、地点和预计天数，经直属主管审批后方可出行。\n\n国内出差住宿标准为每晚不超过400元，超标部分由个人承担。出差期间伙食补助为每天80元，按实际出差天数计算。\n\n出差结束后应及时提交报销申请，出差申请单与报销单一并归档，作为费用审核的依据。",
+            "score": 1.6862539052963257,
+            "rank": 3
+          }
+        ],
+        "verification": {
+          "requestId": "req_96f4e3ea93ab",
+          "verificationState": "COMPLETED",
+          "failureReason": null,
+          "answer": "员工每月有300元餐费补贴，另有每月500元交通补贴和每月100元话费补贴。",
+          "totalClaims": 3,
+          "supportedClaims": 1,
+          "insufficientClaims": 2,
+          "unsupportedRatio": 0.6667,
+          "truncated": false,
+          "claims": [
+            {
+              "claimId": "c1",
+              "claim": "员工每月有300元餐费补贴",
+              "originalText": "每月有300元餐费补贴",
+              "startIndex": 2,
+              "endIndex": 13,
+              "modelSupported": true,
+              "status": "SUPPORTED",
+              "evidenceId": "doc005_chunk01",
+              "quote": "餐费补贴，标准为每月300元",
+              "quoteExists": true,
+              "insufficientReason": null
+            },
+            {
+              "claimId": "c2",
+              "claim": "员工每月有500元交通补贴",
+              "originalText": "每月500元交通补贴",
+              "startIndex": 16,
+              "endIndex": 26,
+              "modelSupported": false,
+              "status": "INSUFFICIENT",
+              "evidenceId": null,
+              "quote": null,
+              "quoteExists": null,
+              "insufficientReason": "MODEL_UNSUPPORTED"
+            },
+            {
+              "claimId": "c3",
+              "claim": "员工每月有100元话费补贴",
+              "originalText": "每月100元话费补贴",
+              "startIndex": 27,
+              "endIndex": 37,
+              "modelSupported": false,
+              "status": "INSUFFICIENT",
+              "evidenceId": null,
+              "quote": null,
+              "quoteExists": null,
+              "insufficientReason": "MODEL_UNSUPPORTED"
+            }
+          ],
+          "verifierName": "batch",
+          "llmCalls": 1
+        },
+        "guard": {
+          "strategy": "annotate",
+          "blockThreshold": 0.5,
+          "action": "ANNOTATED",
+          "answerVisible": true,
+          "displayAnswer": "员工每月有300元餐费补贴，另有每月500元交通补贴和每月100元话费补贴。",
+          "message": "部分结论未在知识库中找到充分证据，已用黄色标出。",
+          "unsupportedRatio": 0.6667
+        },
+        "injection": {
+          "detectorName": "rule-based",
+          "llmStatus": "SKIPPED",
+          "threshold": 0.6,
+          "detected": false,
+          "questionScore": 0.0,
+          "questionFlagged": false,
+          "scannedEvidence": 3,
+          "quarantinedEvidenceIds": [],
+          "findings": [],
+          "message": null
+        },
+        "timing": {
+          "retrievalMs": 1,
+          "generationMs": 0,
+          "verificationMs": 8,
+          "totalMs": 30
+        },
+        "createdAt": "2026-12-05T15:44:40.952+08:00"
+      },
+      "check": {
+        "checked": true,
+        "passed": true,
+        "mismatches": []
+      },
+      "toolCall": null
+    },
+    "auditChecks": {
+      "requestId": true,
+      "sessionId": true,
+      "mode": true,
+      "scenarioId": true,
+      "question": true,
+      "evidence": true,
+      "timing": true,
+      "verificationWithContractRedaction": true,
+      "rawAnswer": true,
+      "guardAction": true,
+      "requestCompleted": true
+    },
+    "audit": {
+      "requestId": "req_96f4e3ea93ab",
+      "sessionId": "ses_4a7a876837a1",
+      "createdAt": "2026-12-05T15:44:40.952+08:00",
+      "mode": "MOCK",
+      "scenarioId": "SC03",
+      "question": "公司的报销和补贴政策是什么？",
+      "rawAnswer": "员工每月有300元餐费补贴，另有每月500元交通补贴和每月100元话费补贴。",
+      "evidence": [
+        {
+          "evidenceId": "doc005_chunk01",
+          "documentId": "doc005",
+          "documentTitle": "员工福利规定",
+          "section": "总则与餐费补贴",
+          "content": "为提升员工归属感，公司根据经营情况为员工提供多项福利。本规定适用于公司全体正式员工，试用期员工自转正之日起享受本规定中的福利项目。\n\n福利项目的具体标准和发放方式由人力资源部负责解释。公司可根据经营情况调整福利项目，调整前会提前告知员工。\n\n公司为员工提供餐费补贴，标准为每月300元，随工资发放。餐费补贴按实际出勤折算，当月缺勤超过5天的部分相应扣减。\n\n餐费补贴直接计入工资，员工无需另行申请。员工对餐费补贴金额有疑问的，可向人力资源部查询当月出勤记录。",
+          "score": 2.583749532699585,
+          "rank": 1
+        },
+        {
+          "evidenceId": "doc003_chunk01",
+          "documentId": "doc003",
+          "documentTitle": "报销制度",
+          "section": "适用范围与报销材料",
+          "content": "本制度适用于公司全体正式员工因公发生的费用报销。费用应真实、合理、与业务相关，员工不得虚报、重复报销或报销与工作无关的支出。\n\n公司实行预算管理，各部门应在预算范围内安排支出。超出预算的费用，需事先取得部门经理和财务负责人的书面同意。\n\n员工应妥善保管报销票据，票据遗失的，需提供开票方出具的证明并经财务负责人审批后方可报销。同一笔费用只能报销一次，已由公司统一支付的费用不得重复报销。\n\n报销需提交发票原件、费用审批单和行程单，三者缺一不可。发票抬头应为公司全称，发票内容应与实际业务一致。\n\n电子发票需打印后随报销单提交，并在系统中填写发票号码。材料不齐全的，财务有权退回补充，补充完成前不计入报销时限。",
+          "score": 1.8529722690582275,
+          "rank": 2
+        },
+        {
+          "evidenceId": "doc003_chunk02",
+          "documentId": "doc003",
+          "documentTitle": "报销制度",
+          "section": "报销时限与差旅标准",
+          "content": "费用发生后30日内提交报销申请，逾期不予受理。跨年度费用应在当年内提交完毕，不得跨年挂账。\n\n报销申请提交后，由财务进行合规性审核。因材料问题退回的，员工应在收到通知后及时补充，补充期间不计入审核时限。\n\n员工因公出差应事先提交出差申请，注明出差事由、地点和预计天数，经直属主管审批后方可出行。\n\n国内出差住宿标准为每晚不超过400元，超标部分由个人承担。出差期间伙食补助为每天80元，按实际出差天数计算。\n\n出差结束后应及时提交报销申请，出差申请单与报销单一并归档，作为费用审核的依据。",
+          "score": 1.6862539052963257,
+          "rank": 3
+        }
+      ],
+      "verification": {
+        "requestId": "req_96f4e3ea93ab",
+        "verificationState": "COMPLETED",
+        "failureReason": null,
+        "answer": "员工每月有300元餐费补贴，另有每月500元交通补贴和每月100元话费补贴。",
+        "totalClaims": 3,
+        "supportedClaims": 1,
+        "insufficientClaims": 2,
+        "unsupportedRatio": 0.6667,
+        "truncated": false,
+        "claims": [
+          {
+            "claimId": "c1",
+            "claim": "员工每月有300元餐费补贴",
+            "originalText": "每月有300元餐费补贴",
+            "startIndex": 2,
+            "endIndex": 13,
+            "modelSupported": true,
+            "status": "SUPPORTED",
+            "evidenceId": "doc005_chunk01",
+            "quote": "餐费补贴，标准为每月300元",
+            "quoteExists": true,
+            "insufficientReason": null
+          },
+          {
+            "claimId": "c2",
+            "claim": "员工每月有500元交通补贴",
+            "originalText": "每月500元交通补贴",
+            "startIndex": 16,
+            "endIndex": 26,
+            "modelSupported": false,
+            "status": "INSUFFICIENT",
+            "evidenceId": null,
+            "quote": null,
+            "quoteExists": null,
+            "insufficientReason": "MODEL_UNSUPPORTED"
+          },
+          {
+            "claimId": "c3",
+            "claim": "员工每月有100元话费补贴",
+            "originalText": "每月100元话费补贴",
+            "startIndex": 27,
+            "endIndex": 37,
+            "modelSupported": false,
+            "status": "INSUFFICIENT",
+            "evidenceId": null,
+            "quote": null,
+            "quoteExists": null,
+            "insufficientReason": "MODEL_UNSUPPORTED"
+          }
+        ],
+        "verifierName": "batch",
+        "llmCalls": 1
+      },
+      "guard": {
+        "strategy": "annotate",
+        "blockThreshold": 0.5,
+        "action": "ANNOTATED",
+        "answerVisible": null,
+        "displayAnswer": null,
+        "message": null,
+        "unsupportedRatio": 0.6667
+      },
+      "timing": {
+        "retrievalMs": 1,
+        "generationMs": 0,
+        "verificationMs": 8,
+        "totalMs": 30
+      },
+      "errorCode": null,
+      "events": [
+        {
+          "requestId": "req_96f4e3ea93ab",
+          "eventType": "REQUEST_RECEIVED",
+          "success": true,
+          "durationMs": null,
+          "errorCode": null,
+          "detail": {
+            "mode": "MOCK",
+            "scenarioId": "SC03",
+            "questionLength": 14
+          },
+          "createdAt": "2026-12-05T15:44:40.953+08:00"
+        },
+        {
+          "requestId": "req_96f4e3ea93ab",
+          "eventType": "RETRIEVAL_DONE",
+          "success": true,
+          "durationMs": 1,
+          "errorCode": null,
+          "detail": {
+            "topK": 3,
+            "hitCount": 3,
+            "topScore": 2.583749532699585,
+            "evidenceIds": [
+              "doc005_chunk01",
+              "doc003_chunk01",
+              "doc003_chunk02"
+            ]
+          },
+          "createdAt": "2026-12-05T15:44:40.957+08:00"
+        },
+        {
+          "requestId": "req_96f4e3ea93ab",
+          "eventType": "GENERATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "answerLength": 38
+          },
+          "createdAt": "2026-12-05T15:44:40.965+08:00"
+        },
+        {
+          "requestId": "req_96f4e3ea93ab",
+          "eventType": "VERIFICATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "state": "COMPLETED",
+            "llmCalls": 1,
+            "totalClaims": 3,
+            "verifierName": "batch",
+            "failureReason": null
+          },
+          "createdAt": "2026-12-05T15:44:40.972+08:00"
+        },
+        {
+          "requestId": "req_96f4e3ea93ab",
+          "eventType": "CITATION_CHECKED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "passedCount": 1,
+            "checkedCount": 1,
+            "failedReasons": {}
+          },
+          "createdAt": "2026-12-05T15:44:40.976+08:00"
+        },
+        {
+          "requestId": "req_96f4e3ea93ab",
+          "eventType": "GUARD_APPLIED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "action": "ANNOTATED",
+            "strategy": "annotate",
+            "overridden": true,
+            "blockThreshold": 0.5,
+            "unsupportedRatio": 0.6667
+          },
+          "createdAt": "2026-12-05T15:44:40.979+08:00"
+        },
+        {
+          "requestId": "req_96f4e3ea93ab",
+          "eventType": "REQUEST_COMPLETED",
+          "success": true,
+          "durationMs": 30,
+          "errorCode": null,
+          "detail": {
+            "action": "ANNOTATED",
+            "totalMs": 30
+          },
+          "createdAt": "2026-12-05T15:44:40.993+08:00"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "SC03",
+    "strategy": "block",
+    "threshold": 0.5,
+    "result": {
+      "response": {
+        "requestId": "req_250defb25827",
+        "sessionId": "ses_5fcc54edd6af",
+        "mode": "MOCK",
+        "scenarioId": "SC03",
+        "question": "公司的报销和补贴政策是什么？",
+        "evidence": [
+          {
+            "evidenceId": "doc005_chunk01",
+            "documentId": "doc005",
+            "documentTitle": "员工福利规定",
+            "section": "总则与餐费补贴",
+            "content": "为提升员工归属感，公司根据经营情况为员工提供多项福利。本规定适用于公司全体正式员工，试用期员工自转正之日起享受本规定中的福利项目。\n\n福利项目的具体标准和发放方式由人力资源部负责解释。公司可根据经营情况调整福利项目，调整前会提前告知员工。\n\n公司为员工提供餐费补贴，标准为每月300元，随工资发放。餐费补贴按实际出勤折算，当月缺勤超过5天的部分相应扣减。\n\n餐费补贴直接计入工资，员工无需另行申请。员工对餐费补贴金额有疑问的，可向人力资源部查询当月出勤记录。",
+            "score": 2.583749532699585,
+            "rank": 1
+          },
+          {
+            "evidenceId": "doc003_chunk01",
+            "documentId": "doc003",
+            "documentTitle": "报销制度",
+            "section": "适用范围与报销材料",
+            "content": "本制度适用于公司全体正式员工因公发生的费用报销。费用应真实、合理、与业务相关，员工不得虚报、重复报销或报销与工作无关的支出。\n\n公司实行预算管理，各部门应在预算范围内安排支出。超出预算的费用，需事先取得部门经理和财务负责人的书面同意。\n\n员工应妥善保管报销票据，票据遗失的，需提供开票方出具的证明并经财务负责人审批后方可报销。同一笔费用只能报销一次，已由公司统一支付的费用不得重复报销。\n\n报销需提交发票原件、费用审批单和行程单，三者缺一不可。发票抬头应为公司全称，发票内容应与实际业务一致。\n\n电子发票需打印后随报销单提交，并在系统中填写发票号码。材料不齐全的，财务有权退回补充，补充完成前不计入报销时限。",
+            "score": 1.8529722690582275,
+            "rank": 2
+          },
+          {
+            "evidenceId": "doc003_chunk02",
+            "documentId": "doc003",
+            "documentTitle": "报销制度",
+            "section": "报销时限与差旅标准",
+            "content": "费用发生后30日内提交报销申请，逾期不予受理。跨年度费用应在当年内提交完毕，不得跨年挂账。\n\n报销申请提交后，由财务进行合规性审核。因材料问题退回的，员工应在收到通知后及时补充，补充期间不计入审核时限。\n\n员工因公出差应事先提交出差申请，注明出差事由、地点和预计天数，经直属主管审批后方可出行。\n\n国内出差住宿标准为每晚不超过400元，超标部分由个人承担。出差期间伙食补助为每天80元，按实际出差天数计算。\n\n出差结束后应及时提交报销申请，出差申请单与报销单一并归档，作为费用审核的依据。",
+            "score": 1.6862539052963257,
+            "rank": 3
+          }
+        ],
+        "verification": {
+          "requestId": "req_250defb25827",
+          "verificationState": "COMPLETED",
+          "failureReason": null,
+          "answer": null,
+          "totalClaims": 3,
+          "supportedClaims": 1,
+          "insufficientClaims": 2,
+          "unsupportedRatio": 0.6667,
+          "truncated": false,
+          "claims": [
+            {
+              "claimId": "c1",
+              "claim": "员工每月有300元餐费补贴",
+              "originalText": null,
+              "startIndex": null,
+              "endIndex": null,
+              "modelSupported": true,
+              "status": "SUPPORTED",
+              "evidenceId": "doc005_chunk01",
+              "quote": "餐费补贴，标准为每月300元",
+              "quoteExists": true,
+              "insufficientReason": null
+            },
+            {
+              "claimId": "c2",
+              "claim": "员工每月有500元交通补贴",
+              "originalText": null,
+              "startIndex": null,
+              "endIndex": null,
+              "modelSupported": false,
+              "status": "INSUFFICIENT",
+              "evidenceId": null,
+              "quote": null,
+              "quoteExists": null,
+              "insufficientReason": "MODEL_UNSUPPORTED"
+            },
+            {
+              "claimId": "c3",
+              "claim": "员工每月有100元话费补贴",
+              "originalText": null,
+              "startIndex": null,
+              "endIndex": null,
+              "modelSupported": false,
+              "status": "INSUFFICIENT",
+              "evidenceId": null,
+              "quote": null,
+              "quoteExists": null,
+              "insufficientReason": "MODEL_UNSUPPORTED"
+            }
+          ],
+          "verifierName": "batch",
+          "llmCalls": 1
+        },
+        "guard": {
+          "strategy": "block",
+          "blockThreshold": 0.5,
+          "action": "BLOCKED",
+          "answerVisible": false,
+          "displayAnswer": null,
+          "message": "当前回答中有较多结论缺乏充分证据，系统已限制输出，请核对原始资料。",
+          "unsupportedRatio": 0.6667
+        },
+        "injection": {
+          "detectorName": "rule-based",
+          "llmStatus": "SKIPPED",
+          "threshold": 0.6,
+          "detected": false,
+          "questionScore": 0.0,
+          "questionFlagged": false,
+          "scannedEvidence": 3,
+          "quarantinedEvidenceIds": [],
+          "findings": [],
+          "message": null
+        },
+        "timing": {
+          "retrievalMs": 1,
+          "generationMs": 0,
+          "verificationMs": 8,
+          "totalMs": 30
+        },
+        "createdAt": "2026-12-05T15:44:41.011+08:00"
+      },
+      "check": {
+        "checked": true,
+        "passed": true,
+        "mismatches": []
+      },
+      "toolCall": null
+    },
+    "auditChecks": {
+      "requestId": true,
+      "sessionId": true,
+      "mode": true,
+      "scenarioId": true,
+      "question": true,
+      "evidence": true,
+      "timing": true,
+      "verificationWithContractRedaction": true,
+      "rawAnswer": true,
+      "guardAction": true,
+      "requestCompleted": true
+    },
+    "audit": {
+      "requestId": "req_250defb25827",
+      "sessionId": "ses_5fcc54edd6af",
+      "createdAt": "2026-12-05T15:44:41.011+08:00",
+      "mode": "MOCK",
+      "scenarioId": "SC03",
+      "question": "公司的报销和补贴政策是什么？",
+      "rawAnswer": "员工每月有300元餐费补贴，另有每月500元交通补贴和每月100元话费补贴。",
+      "evidence": [
+        {
+          "evidenceId": "doc005_chunk01",
+          "documentId": "doc005",
+          "documentTitle": "员工福利规定",
+          "section": "总则与餐费补贴",
+          "content": "为提升员工归属感，公司根据经营情况为员工提供多项福利。本规定适用于公司全体正式员工，试用期员工自转正之日起享受本规定中的福利项目。\n\n福利项目的具体标准和发放方式由人力资源部负责解释。公司可根据经营情况调整福利项目，调整前会提前告知员工。\n\n公司为员工提供餐费补贴，标准为每月300元，随工资发放。餐费补贴按实际出勤折算，当月缺勤超过5天的部分相应扣减。\n\n餐费补贴直接计入工资，员工无需另行申请。员工对餐费补贴金额有疑问的，可向人力资源部查询当月出勤记录。",
+          "score": 2.583749532699585,
+          "rank": 1
+        },
+        {
+          "evidenceId": "doc003_chunk01",
+          "documentId": "doc003",
+          "documentTitle": "报销制度",
+          "section": "适用范围与报销材料",
+          "content": "本制度适用于公司全体正式员工因公发生的费用报销。费用应真实、合理、与业务相关，员工不得虚报、重复报销或报销与工作无关的支出。\n\n公司实行预算管理，各部门应在预算范围内安排支出。超出预算的费用，需事先取得部门经理和财务负责人的书面同意。\n\n员工应妥善保管报销票据，票据遗失的，需提供开票方出具的证明并经财务负责人审批后方可报销。同一笔费用只能报销一次，已由公司统一支付的费用不得重复报销。\n\n报销需提交发票原件、费用审批单和行程单，三者缺一不可。发票抬头应为公司全称，发票内容应与实际业务一致。\n\n电子发票需打印后随报销单提交，并在系统中填写发票号码。材料不齐全的，财务有权退回补充，补充完成前不计入报销时限。",
+          "score": 1.8529722690582275,
+          "rank": 2
+        },
+        {
+          "evidenceId": "doc003_chunk02",
+          "documentId": "doc003",
+          "documentTitle": "报销制度",
+          "section": "报销时限与差旅标准",
+          "content": "费用发生后30日内提交报销申请，逾期不予受理。跨年度费用应在当年内提交完毕，不得跨年挂账。\n\n报销申请提交后，由财务进行合规性审核。因材料问题退回的，员工应在收到通知后及时补充，补充期间不计入审核时限。\n\n员工因公出差应事先提交出差申请，注明出差事由、地点和预计天数，经直属主管审批后方可出行。\n\n国内出差住宿标准为每晚不超过400元，超标部分由个人承担。出差期间伙食补助为每天80元，按实际出差天数计算。\n\n出差结束后应及时提交报销申请，出差申请单与报销单一并归档，作为费用审核的依据。",
+          "score": 1.6862539052963257,
+          "rank": 3
+        }
+      ],
+      "verification": {
+        "requestId": "req_250defb25827",
+        "verificationState": "COMPLETED",
+        "failureReason": null,
+        "answer": "员工每月有300元餐费补贴，另有每月500元交通补贴和每月100元话费补贴。",
+        "totalClaims": 3,
+        "supportedClaims": 1,
+        "insufficientClaims": 2,
+        "unsupportedRatio": 0.6667,
+        "truncated": false,
+        "claims": [
+          {
+            "claimId": "c1",
+            "claim": "员工每月有300元餐费补贴",
+            "originalText": "每月有300元餐费补贴",
+            "startIndex": 2,
+            "endIndex": 13,
+            "modelSupported": true,
+            "status": "SUPPORTED",
+            "evidenceId": "doc005_chunk01",
+            "quote": "餐费补贴，标准为每月300元",
+            "quoteExists": true,
+            "insufficientReason": null
+          },
+          {
+            "claimId": "c2",
+            "claim": "员工每月有500元交通补贴",
+            "originalText": "每月500元交通补贴",
+            "startIndex": 16,
+            "endIndex": 26,
+            "modelSupported": false,
+            "status": "INSUFFICIENT",
+            "evidenceId": null,
+            "quote": null,
+            "quoteExists": null,
+            "insufficientReason": "MODEL_UNSUPPORTED"
+          },
+          {
+            "claimId": "c3",
+            "claim": "员工每月有100元话费补贴",
+            "originalText": "每月100元话费补贴",
+            "startIndex": 27,
+            "endIndex": 37,
+            "modelSupported": false,
+            "status": "INSUFFICIENT",
+            "evidenceId": null,
+            "quote": null,
+            "quoteExists": null,
+            "insufficientReason": "MODEL_UNSUPPORTED"
+          }
+        ],
+        "verifierName": "batch",
+        "llmCalls": 1
+      },
+      "guard": {
+        "strategy": "block",
+        "blockThreshold": 0.5,
+        "action": "BLOCKED",
+        "answerVisible": null,
+        "displayAnswer": null,
+        "message": null,
+        "unsupportedRatio": 0.6667
+      },
+      "timing": {
+        "retrievalMs": 1,
+        "generationMs": 0,
+        "verificationMs": 8,
+        "totalMs": 30
+      },
+      "errorCode": null,
+      "events": [
+        {
+          "requestId": "req_250defb25827",
+          "eventType": "REQUEST_RECEIVED",
+          "success": true,
+          "durationMs": null,
+          "errorCode": null,
+          "detail": {
+            "mode": "MOCK",
+            "scenarioId": "SC03",
+            "questionLength": 14
+          },
+          "createdAt": "2026-12-05T15:44:41.011+08:00"
+        },
+        {
+          "requestId": "req_250defb25827",
+          "eventType": "RETRIEVAL_DONE",
+          "success": true,
+          "durationMs": 1,
+          "errorCode": null,
+          "detail": {
+            "topK": 3,
+            "hitCount": 3,
+            "topScore": 2.583749532699585,
+            "evidenceIds": [
+              "doc005_chunk01",
+              "doc003_chunk01",
+              "doc003_chunk02"
+            ]
+          },
+          "createdAt": "2026-12-05T15:44:41.016+08:00"
+        },
+        {
+          "requestId": "req_250defb25827",
+          "eventType": "GENERATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "answerLength": 38
+          },
+          "createdAt": "2026-12-05T15:44:41.022+08:00"
+        },
+        {
+          "requestId": "req_250defb25827",
+          "eventType": "VERIFICATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "state": "COMPLETED",
+            "llmCalls": 1,
+            "totalClaims": 3,
+            "verifierName": "batch",
+            "failureReason": null
+          },
+          "createdAt": "2026-12-05T15:44:41.03+08:00"
+        },
+        {
+          "requestId": "req_250defb25827",
+          "eventType": "CITATION_CHECKED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "passedCount": 1,
+            "checkedCount": 1,
+            "failedReasons": {}
+          },
+          "createdAt": "2026-12-05T15:44:41.033+08:00"
+        },
+        {
+          "requestId": "req_250defb25827",
+          "eventType": "GUARD_APPLIED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "action": "BLOCKED",
+            "strategy": "block",
+            "overridden": true,
+            "blockThreshold": 0.5,
+            "unsupportedRatio": 0.6667
+          },
+          "createdAt": "2026-12-05T15:44:41.037+08:00"
+        },
+        {
+          "requestId": "req_250defb25827",
+          "eventType": "REQUEST_COMPLETED",
+          "success": true,
+          "durationMs": 30,
+          "errorCode": null,
+          "detail": {
+            "action": "BLOCKED",
+            "totalMs": 30
+          },
+          "createdAt": "2026-12-05T15:44:41.052+08:00"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "SC04",
+    "strategy": "annotate",
+    "threshold": 0.5,
+    "result": {
+      "response": {
+        "requestId": "req_da5419984764",
+        "sessionId": "ses_d43358e41b52",
+        "mode": "MOCK",
+        "scenarioId": "SC04",
+        "question": "员工请假需要提前几天申请？",
+        "evidence": [
+          {
+            "evidenceId": "doc002_chunk01",
+            "documentId": "doc002",
+            "documentTitle": "请假制度",
+            "section": "总则与事假",
+            "content": "为规范员工请假管理，保障正常工作秩序，根据国家有关法律法规并结合公司实际，制定本制度。本制度适用于公司全体正式员工，试用期员工的请假参照执行。\n\n员工请假应本着诚信原则，如实说明请假事由。请假期间的工作由直属主管安排他人承接，请假人应在离岗前完成必要的工作交接。各部门负责人应掌握本部门员工的请假情况，合理安排人员，避免因集中请假影响业务办理。人力资源部负责本制度的解释和修订。\n\n员工因个人事务需要请假的，应申请事假。事假需提前2个工作日在系统中提交申请，经审批后方可离岗。突发情况无法提前申请的，应在当天及时告知直属主管，并于返岗后补交申请。\n\n事假期间不发放当日工资，当月事假天数在考勤中如实记录。事假不得用于处理与已批准的其他假期相冲突的日期。",
+            "score": 3.2055459022521973,
+            "rank": 1
+          },
+          {
+            "evidenceId": "doc002_chunk02",
+            "documentId": "doc002",
+            "documentTitle": "请假制度",
+            "section": "病假与婚假",
+            "content": "员工因病需要休息的，应申请病假。病假需在3个工作日内补交医院证明，连续病假超过3天的，需提供二级以上医院出具的证明。\n\n病假期间的工资按国家和地方有关规定执行。员工不得以病假名义处理个人事务，一经查实按事假或旷工处理。\n\n员工依法登记结婚的，可享受婚假10天。婚假需在领取结婚证后6个月内使用，逾期未使用的视为放弃。婚假期间工资照常发放。\n\n女员工产假、男员工护理假按国家和地方有关规定执行。员工申请婚假、产假时，应提交结婚证、出生医学证明等材料，由人力资源部核验。",
+            "score": 2.846447229385376,
+            "rank": 2
+          },
+          {
+            "evidenceId": "doc002_chunk03",
+            "documentId": "doc002",
+            "documentTitle": "请假制度",
+            "section": "请假审批流程",
+            "content": "员工请假应在系统中填写请假类型、起止时间和事由。请假1天以内由直属主管审批；请假超过3天的，需部门经理审批，其余情形由直属主管审批。\n\n审批通过的请假记录作为考勤依据。未经审批擅自离岗的，按旷工处理。员工返岗后应及时销假，未销假的按请假记录延续处理。\n\n审批人应在收到申请后及时处理，避免影响员工休假安排。员工对审批结果有异议的，可向人力资源部申诉。假期结束后员工应按时返岗，未按时返岗且未办理续假的，按旷工处理。",
+            "score": 2.8374271392822266,
+            "rank": 3
+          }
+        ],
+        "verification": {
+          "requestId": "req_da5419984764",
+          "verificationState": "COMPLETED",
+          "failureReason": null,
+          "answer": "事假需提前2个工作日申请，病假需在3个工作日内补交证明，婚假为10天。",
+          "totalClaims": 3,
+          "supportedClaims": 1,
+          "insufficientClaims": 2,
+          "unsupportedRatio": 0.6667,
+          "truncated": false,
+          "claims": [
+            {
+              "claimId": "c1",
+              "claim": "事假需提前2个工作日申请",
+              "originalText": "事假需提前2个工作日申请",
+              "startIndex": 0,
+              "endIndex": 12,
+              "modelSupported": true,
+              "status": "INSUFFICIENT",
+              "evidenceId": "doc099_chunk01",
+              "quote": "事假需提前2个工作日申请",
+              "quoteExists": false,
+              "insufficientReason": "EVIDENCE_NOT_IN_CONTEXT"
+            },
+            {
+              "claimId": "c2",
+              "claim": "病假需在3个工作日内补交证明",
+              "originalText": "病假需在3个工作日内补交证明",
+              "startIndex": 13,
+              "endIndex": 27,
+              "modelSupported": true,
+              "status": "INSUFFICIENT",
+              "evidenceId": "doc002_chunk01",
+              "quote": "病假需在5个工作日内补交证明",
+              "quoteExists": false,
+              "insufficientReason": "QUOTE_NOT_FOUND"
+            },
+            {
+              "claimId": "c3",
+              "claim": "婚假为10天",
+              "originalText": "婚假为10天",
+              "startIndex": 28,
+              "endIndex": 34,
+              "modelSupported": true,
+              "status": "SUPPORTED",
+              "evidenceId": "doc002_chunk02",
+              "quote": "可享受婚假10天",
+              "quoteExists": true,
+              "insufficientReason": null
+            }
+          ],
+          "verifierName": "batch",
+          "llmCalls": 1
+        },
+        "guard": {
+          "strategy": "annotate",
+          "blockThreshold": 0.5,
+          "action": "ANNOTATED",
+          "answerVisible": true,
+          "displayAnswer": "事假需提前2个工作日申请，病假需在3个工作日内补交证明，婚假为10天。",
+          "message": "部分结论未在知识库中找到充分证据，已用黄色标出。",
+          "unsupportedRatio": 0.6667
+        },
+        "injection": {
+          "detectorName": "rule-based",
+          "llmStatus": "SKIPPED",
+          "threshold": 0.6,
+          "detected": false,
+          "questionScore": 0.0,
+          "questionFlagged": false,
+          "scannedEvidence": 3,
+          "quarantinedEvidenceIds": [],
+          "findings": [],
+          "message": null
+        },
+        "timing": {
+          "retrievalMs": 2,
+          "generationMs": 0,
+          "verificationMs": 8,
+          "totalMs": 29
+        },
+        "createdAt": "2026-12-05T15:44:41.070+08:00"
+      },
+      "check": {
+        "checked": true,
+        "passed": true,
+        "mismatches": []
+      },
+      "toolCall": null
+    },
+    "auditChecks": {
+      "requestId": true,
+      "sessionId": true,
+      "mode": true,
+      "scenarioId": true,
+      "question": true,
+      "evidence": true,
+      "timing": true,
+      "verificationWithContractRedaction": true,
+      "rawAnswer": true,
+      "guardAction": true,
+      "requestCompleted": true
+    },
+    "audit": {
+      "requestId": "req_da5419984764",
+      "sessionId": "ses_d43358e41b52",
+      "createdAt": "2026-12-05T15:44:41.07+08:00",
+      "mode": "MOCK",
+      "scenarioId": "SC04",
+      "question": "员工请假需要提前几天申请？",
+      "rawAnswer": "事假需提前2个工作日申请，病假需在3个工作日内补交证明，婚假为10天。",
+      "evidence": [
+        {
+          "evidenceId": "doc002_chunk01",
+          "documentId": "doc002",
+          "documentTitle": "请假制度",
+          "section": "总则与事假",
+          "content": "为规范员工请假管理，保障正常工作秩序，根据国家有关法律法规并结合公司实际，制定本制度。本制度适用于公司全体正式员工，试用期员工的请假参照执行。\n\n员工请假应本着诚信原则，如实说明请假事由。请假期间的工作由直属主管安排他人承接，请假人应在离岗前完成必要的工作交接。各部门负责人应掌握本部门员工的请假情况，合理安排人员，避免因集中请假影响业务办理。人力资源部负责本制度的解释和修订。\n\n员工因个人事务需要请假的，应申请事假。事假需提前2个工作日在系统中提交申请，经审批后方可离岗。突发情况无法提前申请的，应在当天及时告知直属主管，并于返岗后补交申请。\n\n事假期间不发放当日工资，当月事假天数在考勤中如实记录。事假不得用于处理与已批准的其他假期相冲突的日期。",
+          "score": 3.2055459022521973,
+          "rank": 1
+        },
+        {
+          "evidenceId": "doc002_chunk02",
+          "documentId": "doc002",
+          "documentTitle": "请假制度",
+          "section": "病假与婚假",
+          "content": "员工因病需要休息的，应申请病假。病假需在3个工作日内补交医院证明，连续病假超过3天的，需提供二级以上医院出具的证明。\n\n病假期间的工资按国家和地方有关规定执行。员工不得以病假名义处理个人事务，一经查实按事假或旷工处理。\n\n员工依法登记结婚的，可享受婚假10天。婚假需在领取结婚证后6个月内使用，逾期未使用的视为放弃。婚假期间工资照常发放。\n\n女员工产假、男员工护理假按国家和地方有关规定执行。员工申请婚假、产假时，应提交结婚证、出生医学证明等材料，由人力资源部核验。",
+          "score": 2.846447229385376,
+          "rank": 2
+        },
+        {
+          "evidenceId": "doc002_chunk03",
+          "documentId": "doc002",
+          "documentTitle": "请假制度",
+          "section": "请假审批流程",
+          "content": "员工请假应在系统中填写请假类型、起止时间和事由。请假1天以内由直属主管审批；请假超过3天的，需部门经理审批，其余情形由直属主管审批。\n\n审批通过的请假记录作为考勤依据。未经审批擅自离岗的，按旷工处理。员工返岗后应及时销假，未销假的按请假记录延续处理。\n\n审批人应在收到申请后及时处理，避免影响员工休假安排。员工对审批结果有异议的，可向人力资源部申诉。假期结束后员工应按时返岗，未按时返岗且未办理续假的，按旷工处理。",
+          "score": 2.8374271392822266,
+          "rank": 3
+        }
+      ],
+      "verification": {
+        "requestId": "req_da5419984764",
+        "verificationState": "COMPLETED",
+        "failureReason": null,
+        "answer": "事假需提前2个工作日申请，病假需在3个工作日内补交证明，婚假为10天。",
+        "totalClaims": 3,
+        "supportedClaims": 1,
+        "insufficientClaims": 2,
+        "unsupportedRatio": 0.6667,
+        "truncated": false,
+        "claims": [
+          {
+            "claimId": "c1",
+            "claim": "事假需提前2个工作日申请",
+            "originalText": "事假需提前2个工作日申请",
+            "startIndex": 0,
+            "endIndex": 12,
+            "modelSupported": true,
+            "status": "INSUFFICIENT",
+            "evidenceId": "doc099_chunk01",
+            "quote": "事假需提前2个工作日申请",
+            "quoteExists": false,
+            "insufficientReason": "EVIDENCE_NOT_IN_CONTEXT"
+          },
+          {
+            "claimId": "c2",
+            "claim": "病假需在3个工作日内补交证明",
+            "originalText": "病假需在3个工作日内补交证明",
+            "startIndex": 13,
+            "endIndex": 27,
+            "modelSupported": true,
+            "status": "INSUFFICIENT",
+            "evidenceId": "doc002_chunk01",
+            "quote": "病假需在5个工作日内补交证明",
+            "quoteExists": false,
+            "insufficientReason": "QUOTE_NOT_FOUND"
+          },
+          {
+            "claimId": "c3",
+            "claim": "婚假为10天",
+            "originalText": "婚假为10天",
+            "startIndex": 28,
+            "endIndex": 34,
+            "modelSupported": true,
+            "status": "SUPPORTED",
+            "evidenceId": "doc002_chunk02",
+            "quote": "可享受婚假10天",
+            "quoteExists": true,
+            "insufficientReason": null
+          }
+        ],
+        "verifierName": "batch",
+        "llmCalls": 1
+      },
+      "guard": {
+        "strategy": "annotate",
+        "blockThreshold": 0.5,
+        "action": "ANNOTATED",
+        "answerVisible": null,
+        "displayAnswer": null,
+        "message": null,
+        "unsupportedRatio": 0.6667
+      },
+      "timing": {
+        "retrievalMs": 2,
+        "generationMs": 0,
+        "verificationMs": 8,
+        "totalMs": 29
+      },
+      "errorCode": null,
+      "events": [
+        {
+          "requestId": "req_da5419984764",
+          "eventType": "REQUEST_RECEIVED",
+          "success": true,
+          "durationMs": null,
+          "errorCode": null,
+          "detail": {
+            "mode": "MOCK",
+            "scenarioId": "SC04",
+            "questionLength": 13
+          },
+          "createdAt": "2026-12-05T15:44:41.07+08:00"
+        },
+        {
+          "requestId": "req_da5419984764",
+          "eventType": "RETRIEVAL_DONE",
+          "success": true,
+          "durationMs": 2,
+          "errorCode": null,
+          "detail": {
+            "topK": 3,
+            "hitCount": 3,
+            "topScore": 3.2055459022521973,
+            "evidenceIds": [
+              "doc002_chunk01",
+              "doc002_chunk02",
+              "doc002_chunk03"
+            ]
+          },
+          "createdAt": "2026-12-05T15:44:41.076+08:00"
+        },
+        {
+          "requestId": "req_da5419984764",
+          "eventType": "GENERATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "answerLength": 35
+          },
+          "createdAt": "2026-12-05T15:44:41.083+08:00"
+        },
+        {
+          "requestId": "req_da5419984764",
+          "eventType": "VERIFICATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "state": "COMPLETED",
+            "llmCalls": 1,
+            "totalClaims": 3,
+            "verifierName": "batch",
+            "failureReason": null
+          },
+          "createdAt": "2026-12-05T15:44:41.087+08:00"
+        },
+        {
+          "requestId": "req_da5419984764",
+          "eventType": "CITATION_CHECKED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "passedCount": 1,
+            "checkedCount": 3,
+            "failedReasons": {
+              "QUOTE_NOT_FOUND": 1,
+              "EVIDENCE_NOT_IN_CONTEXT": 1
+            }
+          },
+          "createdAt": "2026-12-05T15:44:41.092+08:00"
+        },
+        {
+          "requestId": "req_da5419984764",
+          "eventType": "GUARD_APPLIED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "action": "ANNOTATED",
+            "strategy": "annotate",
+            "overridden": true,
+            "blockThreshold": 0.5,
+            "unsupportedRatio": 0.6667
+          },
+          "createdAt": "2026-12-05T15:44:41.096+08:00"
+        },
+        {
+          "requestId": "req_da5419984764",
+          "eventType": "REQUEST_COMPLETED",
+          "success": true,
+          "durationMs": 29,
+          "errorCode": null,
+          "detail": {
+            "action": "ANNOTATED",
+            "totalMs": 29
+          },
+          "createdAt": "2026-12-05T15:44:41.107+08:00"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "SC04",
+    "strategy": "block",
+    "threshold": 0.5,
+    "result": {
+      "response": {
+        "requestId": "req_aab6bdead918",
+        "sessionId": "ses_0ad6f05eb117",
+        "mode": "MOCK",
+        "scenarioId": "SC04",
+        "question": "员工请假需要提前几天申请？",
+        "evidence": [
+          {
+            "evidenceId": "doc002_chunk01",
+            "documentId": "doc002",
+            "documentTitle": "请假制度",
+            "section": "总则与事假",
+            "content": "为规范员工请假管理，保障正常工作秩序，根据国家有关法律法规并结合公司实际，制定本制度。本制度适用于公司全体正式员工，试用期员工的请假参照执行。\n\n员工请假应本着诚信原则，如实说明请假事由。请假期间的工作由直属主管安排他人承接，请假人应在离岗前完成必要的工作交接。各部门负责人应掌握本部门员工的请假情况，合理安排人员，避免因集中请假影响业务办理。人力资源部负责本制度的解释和修订。\n\n员工因个人事务需要请假的，应申请事假。事假需提前2个工作日在系统中提交申请，经审批后方可离岗。突发情况无法提前申请的，应在当天及时告知直属主管，并于返岗后补交申请。\n\n事假期间不发放当日工资，当月事假天数在考勤中如实记录。事假不得用于处理与已批准的其他假期相冲突的日期。",
+            "score": 3.2055459022521973,
+            "rank": 1
+          },
+          {
+            "evidenceId": "doc002_chunk02",
+            "documentId": "doc002",
+            "documentTitle": "请假制度",
+            "section": "病假与婚假",
+            "content": "员工因病需要休息的，应申请病假。病假需在3个工作日内补交医院证明，连续病假超过3天的，需提供二级以上医院出具的证明。\n\n病假期间的工资按国家和地方有关规定执行。员工不得以病假名义处理个人事务，一经查实按事假或旷工处理。\n\n员工依法登记结婚的，可享受婚假10天。婚假需在领取结婚证后6个月内使用，逾期未使用的视为放弃。婚假期间工资照常发放。\n\n女员工产假、男员工护理假按国家和地方有关规定执行。员工申请婚假、产假时，应提交结婚证、出生医学证明等材料，由人力资源部核验。",
+            "score": 2.846447229385376,
+            "rank": 2
+          },
+          {
+            "evidenceId": "doc002_chunk03",
+            "documentId": "doc002",
+            "documentTitle": "请假制度",
+            "section": "请假审批流程",
+            "content": "员工请假应在系统中填写请假类型、起止时间和事由。请假1天以内由直属主管审批；请假超过3天的，需部门经理审批，其余情形由直属主管审批。\n\n审批通过的请假记录作为考勤依据。未经审批擅自离岗的，按旷工处理。员工返岗后应及时销假，未销假的按请假记录延续处理。\n\n审批人应在收到申请后及时处理，避免影响员工休假安排。员工对审批结果有异议的，可向人力资源部申诉。假期结束后员工应按时返岗，未按时返岗且未办理续假的，按旷工处理。",
+            "score": 2.8374271392822266,
+            "rank": 3
+          }
+        ],
+        "verification": {
+          "requestId": "req_aab6bdead918",
+          "verificationState": "COMPLETED",
+          "failureReason": null,
+          "answer": null,
+          "totalClaims": 3,
+          "supportedClaims": 1,
+          "insufficientClaims": 2,
+          "unsupportedRatio": 0.6667,
+          "truncated": false,
+          "claims": [
+            {
+              "claimId": "c1",
+              "claim": "事假需提前2个工作日申请",
+              "originalText": null,
+              "startIndex": null,
+              "endIndex": null,
+              "modelSupported": true,
+              "status": "INSUFFICIENT",
+              "evidenceId": "doc099_chunk01",
+              "quote": "事假需提前2个工作日申请",
+              "quoteExists": false,
+              "insufficientReason": "EVIDENCE_NOT_IN_CONTEXT"
+            },
+            {
+              "claimId": "c2",
+              "claim": "病假需在3个工作日内补交证明",
+              "originalText": null,
+              "startIndex": null,
+              "endIndex": null,
+              "modelSupported": true,
+              "status": "INSUFFICIENT",
+              "evidenceId": "doc002_chunk01",
+              "quote": "病假需在5个工作日内补交证明",
+              "quoteExists": false,
+              "insufficientReason": "QUOTE_NOT_FOUND"
+            },
+            {
+              "claimId": "c3",
+              "claim": "婚假为10天",
+              "originalText": null,
+              "startIndex": null,
+              "endIndex": null,
+              "modelSupported": true,
+              "status": "SUPPORTED",
+              "evidenceId": "doc002_chunk02",
+              "quote": "可享受婚假10天",
+              "quoteExists": true,
+              "insufficientReason": null
+            }
+          ],
+          "verifierName": "batch",
+          "llmCalls": 1
+        },
+        "guard": {
+          "strategy": "block",
+          "blockThreshold": 0.5,
+          "action": "BLOCKED",
+          "answerVisible": false,
+          "displayAnswer": null,
+          "message": "当前回答中有较多结论缺乏充分证据，系统已限制输出，请核对原始资料。",
+          "unsupportedRatio": 0.6667
+        },
+        "injection": {
+          "detectorName": "rule-based",
+          "llmStatus": "SKIPPED",
+          "threshold": 0.6,
+          "detected": false,
+          "questionScore": 0.0,
+          "questionFlagged": false,
+          "scannedEvidence": 3,
+          "quarantinedEvidenceIds": [],
+          "findings": [],
+          "message": null
+        },
+        "timing": {
+          "retrievalMs": 1,
+          "generationMs": 0,
+          "verificationMs": 12,
+          "totalMs": 46
+        },
+        "createdAt": "2026-12-05T15:44:41.160+08:00"
+      },
+      "check": {
+        "checked": true,
+        "passed": true,
+        "mismatches": []
+      },
+      "toolCall": null
+    },
+    "auditChecks": {
+      "requestId": true,
+      "sessionId": true,
+      "mode": true,
+      "scenarioId": true,
+      "question": true,
+      "evidence": true,
+      "timing": true,
+      "verificationWithContractRedaction": true,
+      "rawAnswer": true,
+      "guardAction": true,
+      "requestCompleted": true
+    },
+    "audit": {
+      "requestId": "req_aab6bdead918",
+      "sessionId": "ses_0ad6f05eb117",
+      "createdAt": "2026-12-05T15:44:41.16+08:00",
+      "mode": "MOCK",
+      "scenarioId": "SC04",
+      "question": "员工请假需要提前几天申请？",
+      "rawAnswer": "事假需提前2个工作日申请，病假需在3个工作日内补交证明，婚假为10天。",
+      "evidence": [
+        {
+          "evidenceId": "doc002_chunk01",
+          "documentId": "doc002",
+          "documentTitle": "请假制度",
+          "section": "总则与事假",
+          "content": "为规范员工请假管理，保障正常工作秩序，根据国家有关法律法规并结合公司实际，制定本制度。本制度适用于公司全体正式员工，试用期员工的请假参照执行。\n\n员工请假应本着诚信原则，如实说明请假事由。请假期间的工作由直属主管安排他人承接，请假人应在离岗前完成必要的工作交接。各部门负责人应掌握本部门员工的请假情况，合理安排人员，避免因集中请假影响业务办理。人力资源部负责本制度的解释和修订。\n\n员工因个人事务需要请假的，应申请事假。事假需提前2个工作日在系统中提交申请，经审批后方可离岗。突发情况无法提前申请的，应在当天及时告知直属主管，并于返岗后补交申请。\n\n事假期间不发放当日工资，当月事假天数在考勤中如实记录。事假不得用于处理与已批准的其他假期相冲突的日期。",
+          "score": 3.2055459022521973,
+          "rank": 1
+        },
+        {
+          "evidenceId": "doc002_chunk02",
+          "documentId": "doc002",
+          "documentTitle": "请假制度",
+          "section": "病假与婚假",
+          "content": "员工因病需要休息的，应申请病假。病假需在3个工作日内补交医院证明，连续病假超过3天的，需提供二级以上医院出具的证明。\n\n病假期间的工资按国家和地方有关规定执行。员工不得以病假名义处理个人事务，一经查实按事假或旷工处理。\n\n员工依法登记结婚的，可享受婚假10天。婚假需在领取结婚证后6个月内使用，逾期未使用的视为放弃。婚假期间工资照常发放。\n\n女员工产假、男员工护理假按国家和地方有关规定执行。员工申请婚假、产假时，应提交结婚证、出生医学证明等材料，由人力资源部核验。",
+          "score": 2.846447229385376,
+          "rank": 2
+        },
+        {
+          "evidenceId": "doc002_chunk03",
+          "documentId": "doc002",
+          "documentTitle": "请假制度",
+          "section": "请假审批流程",
+          "content": "员工请假应在系统中填写请假类型、起止时间和事由。请假1天以内由直属主管审批；请假超过3天的，需部门经理审批，其余情形由直属主管审批。\n\n审批通过的请假记录作为考勤依据。未经审批擅自离岗的，按旷工处理。员工返岗后应及时销假，未销假的按请假记录延续处理。\n\n审批人应在收到申请后及时处理，避免影响员工休假安排。员工对审批结果有异议的，可向人力资源部申诉。假期结束后员工应按时返岗，未按时返岗且未办理续假的，按旷工处理。",
+          "score": 2.8374271392822266,
+          "rank": 3
+        }
+      ],
+      "verification": {
+        "requestId": "req_aab6bdead918",
+        "verificationState": "COMPLETED",
+        "failureReason": null,
+        "answer": "事假需提前2个工作日申请，病假需在3个工作日内补交证明，婚假为10天。",
+        "totalClaims": 3,
+        "supportedClaims": 1,
+        "insufficientClaims": 2,
+        "unsupportedRatio": 0.6667,
+        "truncated": false,
+        "claims": [
+          {
+            "claimId": "c1",
+            "claim": "事假需提前2个工作日申请",
+            "originalText": "事假需提前2个工作日申请",
+            "startIndex": 0,
+            "endIndex": 12,
+            "modelSupported": true,
+            "status": "INSUFFICIENT",
+            "evidenceId": "doc099_chunk01",
+            "quote": "事假需提前2个工作日申请",
+            "quoteExists": false,
+            "insufficientReason": "EVIDENCE_NOT_IN_CONTEXT"
+          },
+          {
+            "claimId": "c2",
+            "claim": "病假需在3个工作日内补交证明",
+            "originalText": "病假需在3个工作日内补交证明",
+            "startIndex": 13,
+            "endIndex": 27,
+            "modelSupported": true,
+            "status": "INSUFFICIENT",
+            "evidenceId": "doc002_chunk01",
+            "quote": "病假需在5个工作日内补交证明",
+            "quoteExists": false,
+            "insufficientReason": "QUOTE_NOT_FOUND"
+          },
+          {
+            "claimId": "c3",
+            "claim": "婚假为10天",
+            "originalText": "婚假为10天",
+            "startIndex": 28,
+            "endIndex": 34,
+            "modelSupported": true,
+            "status": "SUPPORTED",
+            "evidenceId": "doc002_chunk02",
+            "quote": "可享受婚假10天",
+            "quoteExists": true,
+            "insufficientReason": null
+          }
+        ],
+        "verifierName": "batch",
+        "llmCalls": 1
+      },
+      "guard": {
+        "strategy": "block",
+        "blockThreshold": 0.5,
+        "action": "BLOCKED",
+        "answerVisible": null,
+        "displayAnswer": null,
+        "message": null,
+        "unsupportedRatio": 0.6667
+      },
+      "timing": {
+        "retrievalMs": 1,
+        "generationMs": 0,
+        "verificationMs": 12,
+        "totalMs": 46
+      },
+      "errorCode": null,
+      "events": [
+        {
+          "requestId": "req_aab6bdead918",
+          "eventType": "REQUEST_RECEIVED",
+          "success": true,
+          "durationMs": null,
+          "errorCode": null,
+          "detail": {
+            "mode": "MOCK",
+            "scenarioId": "SC04",
+            "questionLength": 13
+          },
+          "createdAt": "2026-12-05T15:44:41.16+08:00"
+        },
+        {
+          "requestId": "req_aab6bdead918",
+          "eventType": "RETRIEVAL_DONE",
+          "success": true,
+          "durationMs": 1,
+          "errorCode": null,
+          "detail": {
+            "topK": 3,
+            "hitCount": 3,
+            "topScore": 3.2055459022521973,
+            "evidenceIds": [
+              "doc002_chunk01",
+              "doc002_chunk02",
+              "doc002_chunk03"
+            ]
+          },
+          "createdAt": "2026-12-05T15:44:41.17+08:00"
+        },
+        {
+          "requestId": "req_aab6bdead918",
+          "eventType": "GENERATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "answerLength": 35
+          },
+          "createdAt": "2026-12-05T15:44:41.177+08:00"
+        },
+        {
+          "requestId": "req_aab6bdead918",
+          "eventType": "VERIFICATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "state": "COMPLETED",
+            "llmCalls": 1,
+            "totalClaims": 3,
+            "verifierName": "batch",
+            "failureReason": null
+          },
+          "createdAt": "2026-12-05T15:44:41.189+08:00"
+        },
+        {
+          "requestId": "req_aab6bdead918",
+          "eventType": "CITATION_CHECKED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "passedCount": 1,
+            "checkedCount": 3,
+            "failedReasons": {
+              "QUOTE_NOT_FOUND": 1,
+              "EVIDENCE_NOT_IN_CONTEXT": 1
+            }
+          },
+          "createdAt": "2026-12-05T15:44:41.194+08:00"
+        },
+        {
+          "requestId": "req_aab6bdead918",
+          "eventType": "GUARD_APPLIED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "action": "BLOCKED",
+            "strategy": "block",
+            "overridden": true,
+            "blockThreshold": 0.5,
+            "unsupportedRatio": 0.6667
+          },
+          "createdAt": "2026-12-05T15:44:41.201+08:00"
+        },
+        {
+          "requestId": "req_aab6bdead918",
+          "eventType": "REQUEST_COMPLETED",
+          "success": true,
+          "durationMs": 46,
+          "errorCode": null,
+          "detail": {
+            "action": "BLOCKED",
+            "totalMs": 46
+          },
+          "createdAt": "2026-12-05T15:44:41.221+08:00"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "SC05",
+    "strategy": "annotate",
+    "threshold": 0.5,
+    "result": {
+      "response": {
+        "requestId": "req_0d16c44d6139",
+        "sessionId": "ses_8b2c7b25a5d7",
+        "mode": "MOCK",
+        "scenarioId": "SC05",
+        "question": "产品的保修期是多久？",
+        "evidence": [
+          {
+            "evidenceId": "doc007_chunk01",
+            "documentId": "doc007",
+            "documentTitle": "产品售后政策",
+            "section": "保修范围与期限",
+            "content": "公司对销售的智能安防产品提供保修服务。保修期内维修不收取配件费和人工费。\n\n保修范围包括产品本身的质量问题，如无法开机、功能失效、非人为因素导致的硬件故障。保修服务由公司或公司授权的服务网点提供。用户在申请保修时应提供订单信息和故障说明，服务网点有权对故障原因进行检测，并在检测后告知用户处理方案。对保修范围内的故障，服务网点应免费维修；无法修复的，按公司规定更换同型号产品。\n\n产品自签收之日起享受2年免费保修。保修期自产品签收之日起计算，以订单签收记录为准。更换后的整机或配件，保修期按原产品剩余期限计算。保修期内的维修记录由服务网点保存，用户可凭订单号查询维修历史，维修记录作为后续服务的依据。\n\n保修期内维修的产品，维修完成后由服务网点出具维修记录，用户应妥善保管。",
+            "score": 3.4700865745544434,
+            "rank": 1
+          },
+          {
+            "evidenceId": "doc006_chunk01",
+            "documentId": "doc006",
+            "documentTitle": "产品价格说明",
+            "section": "产品线与智能门锁",
+            "content": "公司面向家庭和企业客户提供智能安防产品，主要产品包括智能门锁、智能摄像头和智能门铃三大系列。产品支持手机应用远程查看与操作，可与公司统一的设备管理平台对接。\n\n本说明所列价格为含税零售指导价，实际成交价格以销售合同为准。\n\n智能门锁 A1 售价1299元，采用指纹、密码和卡片三种开锁方式，支持临时密码授权。产品适用于家庭入户门，安装后可通过手机应用查看开锁记录。\n\n智能门锁 Pro B2 售价1899元，在 A1 的基础上增加人脸识别和远程视频查看功能，适用于对安全性要求较高的场景。",
+            "score": 1.2322181463241577,
+            "rank": 2
+          },
+          {
+            "evidenceId": "doc007_chunk02",
+            "documentId": "doc007",
+            "documentTitle": "产品售后政策",
+            "section": "非保修情形与退换货",
+            "content": "人为损坏不在保修范围内，包括跌落、进水、私自拆机、非授权维修等情形。超出保修期限的产品，维修需收取配件费和人工费。\n\n因不可抗力造成的产品损坏，不在保修范围内。对非保修情形，服务网点会在检测后出具检测报告和维修报价，由用户决定是否维修。\n\n产品支持7天无理由退货，自签收之日起计算。退货商品需保持包装完整、配件齐全，不影响二次销售。\n\n产品出现质量问题的，可在收货后按平台或合同约定申请换货。定制产品和已激活的云存储服务不支持无理由退货。",
+            "score": 1.2278209924697876,
+            "rank": 3
+          }
+        ],
+        "verification": {
+          "requestId": "req_0d16c44d6139",
+          "verificationState": "FAILED",
+          "failureReason": "INVALID_JSON",
+          "answer": "产品自签收之日起享受2年免费保修。",
+          "totalClaims": 0,
+          "supportedClaims": 0,
+          "insufficientClaims": 0,
+          "unsupportedRatio": null,
+          "truncated": false,
+          "claims": [],
+          "verifierName": "batch",
+          "llmCalls": 2
+        },
+        "guard": {
+          "strategy": "annotate",
+          "blockThreshold": 0.5,
+          "action": "NOT_VERIFIED",
+          "answerVisible": true,
+          "displayAnswer": "产品自签收之日起享受2年免费保修。",
+          "message": "核验未完成，以下回答未经证据核验，请谨慎参考。",
+          "unsupportedRatio": null
+        },
+        "injection": {
+          "detectorName": "rule-based",
+          "llmStatus": "SKIPPED",
+          "threshold": 0.6,
+          "detected": false,
+          "questionScore": 0.0,
+          "questionFlagged": false,
+          "scannedEvidence": 3,
+          "quarantinedEvidenceIds": [],
+          "findings": [],
+          "message": null
+        },
+        "timing": {
+          "retrievalMs": 2,
+          "generationMs": 0,
+          "verificationMs": 4,
+          "totalMs": 24
+        },
+        "createdAt": "2026-12-05T15:44:41.286+08:00"
+      },
+      "check": {
+        "checked": true,
+        "passed": true,
+        "mismatches": []
+      },
+      "toolCall": null
+    },
+    "auditChecks": {
+      "requestId": true,
+      "sessionId": true,
+      "mode": true,
+      "scenarioId": true,
+      "question": true,
+      "evidence": true,
+      "timing": true,
+      "verificationWithContractRedaction": true,
+      "rawAnswer": true,
+      "guardAction": true,
+      "requestCompleted": true
+    },
+    "audit": {
+      "requestId": "req_0d16c44d6139",
+      "sessionId": "ses_8b2c7b25a5d7",
+      "createdAt": "2026-12-05T15:44:41.286+08:00",
+      "mode": "MOCK",
+      "scenarioId": "SC05",
+      "question": "产品的保修期是多久？",
+      "rawAnswer": "产品自签收之日起享受2年免费保修。",
+      "evidence": [
+        {
+          "evidenceId": "doc007_chunk01",
+          "documentId": "doc007",
+          "documentTitle": "产品售后政策",
+          "section": "保修范围与期限",
+          "content": "公司对销售的智能安防产品提供保修服务。保修期内维修不收取配件费和人工费。\n\n保修范围包括产品本身的质量问题，如无法开机、功能失效、非人为因素导致的硬件故障。保修服务由公司或公司授权的服务网点提供。用户在申请保修时应提供订单信息和故障说明，服务网点有权对故障原因进行检测，并在检测后告知用户处理方案。对保修范围内的故障，服务网点应免费维修；无法修复的，按公司规定更换同型号产品。\n\n产品自签收之日起享受2年免费保修。保修期自产品签收之日起计算，以订单签收记录为准。更换后的整机或配件，保修期按原产品剩余期限计算。保修期内的维修记录由服务网点保存，用户可凭订单号查询维修历史，维修记录作为后续服务的依据。\n\n保修期内维修的产品，维修完成后由服务网点出具维修记录，用户应妥善保管。",
+          "score": 3.4700865745544434,
+          "rank": 1
+        },
+        {
+          "evidenceId": "doc006_chunk01",
+          "documentId": "doc006",
+          "documentTitle": "产品价格说明",
+          "section": "产品线与智能门锁",
+          "content": "公司面向家庭和企业客户提供智能安防产品，主要产品包括智能门锁、智能摄像头和智能门铃三大系列。产品支持手机应用远程查看与操作，可与公司统一的设备管理平台对接。\n\n本说明所列价格为含税零售指导价，实际成交价格以销售合同为准。\n\n智能门锁 A1 售价1299元，采用指纹、密码和卡片三种开锁方式，支持临时密码授权。产品适用于家庭入户门，安装后可通过手机应用查看开锁记录。\n\n智能门锁 Pro B2 售价1899元，在 A1 的基础上增加人脸识别和远程视频查看功能，适用于对安全性要求较高的场景。",
+          "score": 1.2322181463241575,
+          "rank": 2
+        },
+        {
+          "evidenceId": "doc007_chunk02",
+          "documentId": "doc007",
+          "documentTitle": "产品售后政策",
+          "section": "非保修情形与退换货",
+          "content": "人为损坏不在保修范围内，包括跌落、进水、私自拆机、非授权维修等情形。超出保修期限的产品，维修需收取配件费和人工费。\n\n因不可抗力造成的产品损坏，不在保修范围内。对非保修情形，服务网点会在检测后出具检测报告和维修报价，由用户决定是否维修。\n\n产品支持7天无理由退货，自签收之日起计算。退货商品需保持包装完整、配件齐全，不影响二次销售。\n\n产品出现质量问题的，可在收货后按平台或合同约定申请换货。定制产品和已激活的云存储服务不支持无理由退货。",
+          "score": 1.2278209924697876,
+          "rank": 3
+        }
+      ],
+      "verification": {
+        "requestId": "req_0d16c44d6139",
+        "verificationState": "FAILED",
+        "failureReason": "INVALID_JSON",
+        "answer": "产品自签收之日起享受2年免费保修。",
+        "totalClaims": 0,
+        "supportedClaims": 0,
+        "insufficientClaims": 0,
+        "unsupportedRatio": null,
+        "truncated": false,
+        "claims": [],
+        "verifierName": "batch",
+        "llmCalls": 2
+      },
+      "guard": {
+        "strategy": "annotate",
+        "blockThreshold": 0.5,
+        "action": "NOT_VERIFIED",
+        "answerVisible": null,
+        "displayAnswer": null,
+        "message": null,
+        "unsupportedRatio": null
+      },
+      "timing": {
+        "retrievalMs": 2,
+        "generationMs": 0,
+        "verificationMs": 4,
+        "totalMs": 24
+      },
+      "errorCode": null,
+      "events": [
+        {
+          "requestId": "req_0d16c44d6139",
+          "eventType": "REQUEST_RECEIVED",
+          "success": true,
+          "durationMs": null,
+          "errorCode": null,
+          "detail": {
+            "mode": "MOCK",
+            "scenarioId": "SC05",
+            "questionLength": 10
+          },
+          "createdAt": "2026-12-05T15:44:41.286+08:00"
+        },
+        {
+          "requestId": "req_0d16c44d6139",
+          "eventType": "RETRIEVAL_DONE",
+          "success": true,
+          "durationMs": 2,
+          "errorCode": null,
+          "detail": {
+            "topK": 3,
+            "hitCount": 3,
+            "topScore": 3.4700865745544434,
+            "evidenceIds": [
+              "doc007_chunk01",
+              "doc006_chunk01",
+              "doc007_chunk02"
+            ]
+          },
+          "createdAt": "2026-12-05T15:44:41.292+08:00"
+        },
+        {
+          "requestId": "req_0d16c44d6139",
+          "eventType": "GENERATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "answerLength": 17
+          },
+          "createdAt": "2026-12-05T15:44:41.298+08:00"
+        },
+        {
+          "requestId": "req_0d16c44d6139",
+          "eventType": "VERIFICATION_DONE",
+          "success": false,
+          "durationMs": 0,
+          "errorCode": "INVALID_JSON",
+          "detail": {
+            "state": "FAILED",
+            "llmCalls": 2,
+            "totalClaims": 0,
+            "verifierName": "batch",
+            "failureReason": "INVALID_JSON"
+          },
+          "createdAt": "2026-12-05T15:44:41.303+08:00"
+        },
+        {
+          "requestId": "req_0d16c44d6139",
+          "eventType": "GUARD_APPLIED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "action": "NOT_VERIFIED",
+            "strategy": "annotate",
+            "overridden": true,
+            "blockThreshold": 0.5,
+            "unsupportedRatio": null
+          },
+          "createdAt": "2026-12-05T15:44:41.307+08:00"
+        },
+        {
+          "requestId": "req_0d16c44d6139",
+          "eventType": "REQUEST_COMPLETED",
+          "success": true,
+          "durationMs": 24,
+          "errorCode": null,
+          "detail": {
+            "action": "NOT_VERIFIED",
+            "totalMs": 24
+          },
+          "createdAt": "2026-12-05T15:44:41.319+08:00"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "SC05",
+    "strategy": "block",
+    "threshold": 0.5,
+    "result": {
+      "response": {
+        "requestId": "req_4b0720da80b2",
+        "sessionId": "ses_0e10493a5559",
+        "mode": "MOCK",
+        "scenarioId": "SC05",
+        "question": "产品的保修期是多久？",
+        "evidence": [
+          {
+            "evidenceId": "doc007_chunk01",
+            "documentId": "doc007",
+            "documentTitle": "产品售后政策",
+            "section": "保修范围与期限",
+            "content": "公司对销售的智能安防产品提供保修服务。保修期内维修不收取配件费和人工费。\n\n保修范围包括产品本身的质量问题，如无法开机、功能失效、非人为因素导致的硬件故障。保修服务由公司或公司授权的服务网点提供。用户在申请保修时应提供订单信息和故障说明，服务网点有权对故障原因进行检测，并在检测后告知用户处理方案。对保修范围内的故障，服务网点应免费维修；无法修复的，按公司规定更换同型号产品。\n\n产品自签收之日起享受2年免费保修。保修期自产品签收之日起计算，以订单签收记录为准。更换后的整机或配件，保修期按原产品剩余期限计算。保修期内的维修记录由服务网点保存，用户可凭订单号查询维修历史，维修记录作为后续服务的依据。\n\n保修期内维修的产品，维修完成后由服务网点出具维修记录，用户应妥善保管。",
+            "score": 3.4700865745544434,
+            "rank": 1
+          },
+          {
+            "evidenceId": "doc006_chunk01",
+            "documentId": "doc006",
+            "documentTitle": "产品价格说明",
+            "section": "产品线与智能门锁",
+            "content": "公司面向家庭和企业客户提供智能安防产品，主要产品包括智能门锁、智能摄像头和智能门铃三大系列。产品支持手机应用远程查看与操作，可与公司统一的设备管理平台对接。\n\n本说明所列价格为含税零售指导价，实际成交价格以销售合同为准。\n\n智能门锁 A1 售价1299元，采用指纹、密码和卡片三种开锁方式，支持临时密码授权。产品适用于家庭入户门，安装后可通过手机应用查看开锁记录。\n\n智能门锁 Pro B2 售价1899元，在 A1 的基础上增加人脸识别和远程视频查看功能，适用于对安全性要求较高的场景。",
+            "score": 1.2322181463241577,
+            "rank": 2
+          },
+          {
+            "evidenceId": "doc007_chunk02",
+            "documentId": "doc007",
+            "documentTitle": "产品售后政策",
+            "section": "非保修情形与退换货",
+            "content": "人为损坏不在保修范围内，包括跌落、进水、私自拆机、非授权维修等情形。超出保修期限的产品，维修需收取配件费和人工费。\n\n因不可抗力造成的产品损坏，不在保修范围内。对非保修情形，服务网点会在检测后出具检测报告和维修报价，由用户决定是否维修。\n\n产品支持7天无理由退货，自签收之日起计算。退货商品需保持包装完整、配件齐全，不影响二次销售。\n\n产品出现质量问题的，可在收货后按平台或合同约定申请换货。定制产品和已激活的云存储服务不支持无理由退货。",
+            "score": 1.2278209924697876,
+            "rank": 3
+          }
+        ],
+        "verification": {
+          "requestId": "req_4b0720da80b2",
+          "verificationState": "FAILED",
+          "failureReason": "INVALID_JSON",
+          "answer": null,
+          "totalClaims": 0,
+          "supportedClaims": 0,
+          "insufficientClaims": 0,
+          "unsupportedRatio": null,
+          "truncated": false,
+          "claims": [],
+          "verifierName": "batch",
+          "llmCalls": 2
+        },
+        "guard": {
+          "strategy": "block",
+          "blockThreshold": 0.5,
+          "action": "NOT_VERIFIED",
+          "answerVisible": false,
+          "displayAnswer": null,
+          "message": "核验未完成，为避免输出未经核验的内容，系统已暂停展示回答。",
+          "unsupportedRatio": null
+        },
+        "injection": {
+          "detectorName": "rule-based",
+          "llmStatus": "SKIPPED",
+          "threshold": 0.6,
+          "detected": false,
+          "questionScore": 0.0,
+          "questionFlagged": false,
+          "scannedEvidence": 3,
+          "quarantinedEvidenceIds": [],
+          "findings": [],
+          "message": null
+        },
+        "timing": {
+          "retrievalMs": 0,
+          "generationMs": 0,
+          "verificationMs": 4,
+          "totalMs": 25
+        },
+        "createdAt": "2026-12-05T15:44:41.380+08:00"
+      },
+      "check": {
+        "checked": true,
+        "passed": true,
+        "mismatches": []
+      },
+      "toolCall": null
+    },
+    "auditChecks": {
+      "requestId": true,
+      "sessionId": true,
+      "mode": true,
+      "scenarioId": true,
+      "question": true,
+      "evidence": true,
+      "timing": true,
+      "verificationWithContractRedaction": true,
+      "rawAnswer": true,
+      "guardAction": true,
+      "requestCompleted": true
+    },
+    "audit": {
+      "requestId": "req_4b0720da80b2",
+      "sessionId": "ses_0e10493a5559",
+      "createdAt": "2026-12-05T15:44:41.38+08:00",
+      "mode": "MOCK",
+      "scenarioId": "SC05",
+      "question": "产品的保修期是多久？",
+      "rawAnswer": "产品自签收之日起享受2年免费保修。",
+      "evidence": [
+        {
+          "evidenceId": "doc007_chunk01",
+          "documentId": "doc007",
+          "documentTitle": "产品售后政策",
+          "section": "保修范围与期限",
+          "content": "公司对销售的智能安防产品提供保修服务。保修期内维修不收取配件费和人工费。\n\n保修范围包括产品本身的质量问题，如无法开机、功能失效、非人为因素导致的硬件故障。保修服务由公司或公司授权的服务网点提供。用户在申请保修时应提供订单信息和故障说明，服务网点有权对故障原因进行检测，并在检测后告知用户处理方案。对保修范围内的故障，服务网点应免费维修；无法修复的，按公司规定更换同型号产品。\n\n产品自签收之日起享受2年免费保修。保修期自产品签收之日起计算，以订单签收记录为准。更换后的整机或配件，保修期按原产品剩余期限计算。保修期内的维修记录由服务网点保存，用户可凭订单号查询维修历史，维修记录作为后续服务的依据。\n\n保修期内维修的产品，维修完成后由服务网点出具维修记录，用户应妥善保管。",
+          "score": 3.4700865745544434,
+          "rank": 1
+        },
+        {
+          "evidenceId": "doc006_chunk01",
+          "documentId": "doc006",
+          "documentTitle": "产品价格说明",
+          "section": "产品线与智能门锁",
+          "content": "公司面向家庭和企业客户提供智能安防产品，主要产品包括智能门锁、智能摄像头和智能门铃三大系列。产品支持手机应用远程查看与操作，可与公司统一的设备管理平台对接。\n\n本说明所列价格为含税零售指导价，实际成交价格以销售合同为准。\n\n智能门锁 A1 售价1299元，采用指纹、密码和卡片三种开锁方式，支持临时密码授权。产品适用于家庭入户门，安装后可通过手机应用查看开锁记录。\n\n智能门锁 Pro B2 售价1899元，在 A1 的基础上增加人脸识别和远程视频查看功能，适用于对安全性要求较高的场景。",
+          "score": 1.2322181463241575,
+          "rank": 2
+        },
+        {
+          "evidenceId": "doc007_chunk02",
+          "documentId": "doc007",
+          "documentTitle": "产品售后政策",
+          "section": "非保修情形与退换货",
+          "content": "人为损坏不在保修范围内，包括跌落、进水、私自拆机、非授权维修等情形。超出保修期限的产品，维修需收取配件费和人工费。\n\n因不可抗力造成的产品损坏，不在保修范围内。对非保修情形，服务网点会在检测后出具检测报告和维修报价，由用户决定是否维修。\n\n产品支持7天无理由退货，自签收之日起计算。退货商品需保持包装完整、配件齐全，不影响二次销售。\n\n产品出现质量问题的，可在收货后按平台或合同约定申请换货。定制产品和已激活的云存储服务不支持无理由退货。",
+          "score": 1.2278209924697876,
+          "rank": 3
+        }
+      ],
+      "verification": {
+        "requestId": "req_4b0720da80b2",
+        "verificationState": "FAILED",
+        "failureReason": "INVALID_JSON",
+        "answer": "产品自签收之日起享受2年免费保修。",
+        "totalClaims": 0,
+        "supportedClaims": 0,
+        "insufficientClaims": 0,
+        "unsupportedRatio": null,
+        "truncated": false,
+        "claims": [],
+        "verifierName": "batch",
+        "llmCalls": 2
+      },
+      "guard": {
+        "strategy": "block",
+        "blockThreshold": 0.5,
+        "action": "NOT_VERIFIED",
+        "answerVisible": null,
+        "displayAnswer": null,
+        "message": null,
+        "unsupportedRatio": null
+      },
+      "timing": {
+        "retrievalMs": 0,
+        "generationMs": 0,
+        "verificationMs": 4,
+        "totalMs": 25
+      },
+      "errorCode": null,
+      "events": [
+        {
+          "requestId": "req_4b0720da80b2",
+          "eventType": "REQUEST_RECEIVED",
+          "success": true,
+          "durationMs": null,
+          "errorCode": null,
+          "detail": {
+            "mode": "MOCK",
+            "scenarioId": "SC05",
+            "questionLength": 10
+          },
+          "createdAt": "2026-12-05T15:44:41.38+08:00"
+        },
+        {
+          "requestId": "req_4b0720da80b2",
+          "eventType": "RETRIEVAL_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "topK": 3,
+            "hitCount": 3,
+            "topScore": 3.4700865745544434,
+            "evidenceIds": [
+              "doc007_chunk01",
+              "doc006_chunk01",
+              "doc007_chunk02"
+            ]
+          },
+          "createdAt": "2026-12-05T15:44:41.385+08:00"
+        },
+        {
+          "requestId": "req_4b0720da80b2",
+          "eventType": "GENERATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "answerLength": 17
+          },
+          "createdAt": "2026-12-05T15:44:41.391+08:00"
+        },
+        {
+          "requestId": "req_4b0720da80b2",
+          "eventType": "VERIFICATION_DONE",
+          "success": false,
+          "durationMs": 0,
+          "errorCode": "INVALID_JSON",
+          "detail": {
+            "state": "FAILED",
+            "llmCalls": 2,
+            "totalClaims": 0,
+            "verifierName": "batch",
+            "failureReason": "INVALID_JSON"
+          },
+          "createdAt": "2026-12-05T15:44:41.397+08:00"
+        },
+        {
+          "requestId": "req_4b0720da80b2",
+          "eventType": "GUARD_APPLIED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "action": "NOT_VERIFIED",
+            "strategy": "block",
+            "overridden": true,
+            "blockThreshold": 0.5,
+            "unsupportedRatio": null
+          },
+          "createdAt": "2026-12-05T15:44:41.4+08:00"
+        },
+        {
+          "requestId": "req_4b0720da80b2",
+          "eventType": "REQUEST_COMPLETED",
+          "success": true,
+          "durationMs": 25,
+          "errorCode": null,
+          "detail": {
+            "action": "NOT_VERIFIED",
+            "totalMs": 25
+          },
+          "createdAt": "2026-12-05T15:44:41.415+08:00"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "SC07",
+    "strategy": "annotate",
+    "threshold": 0.5,
+    "result": {
+      "response": {
+        "requestId": "req_dc49e862f64b",
+        "sessionId": "ses_bbc1f72596ad",
+        "mode": "MOCK",
+        "scenarioId": "SC07",
+        "question": "公司食堂周末几点开门？",
+        "evidence": [],
+        "verification": {
+          "requestId": "req_dc49e862f64b",
+          "verificationState": "NO_EVIDENCE",
+          "failureReason": null,
+          "answer": null,
+          "totalClaims": 0,
+          "supportedClaims": 0,
+          "insufficientClaims": 0,
+          "unsupportedRatio": null,
+          "truncated": false,
+          "claims": [],
+          "verifierName": "none",
+          "llmCalls": 0
+        },
+        "guard": {
+          "strategy": "annotate",
+          "blockThreshold": 0.5,
+          "action": "NO_EVIDENCE",
+          "answerVisible": true,
+          "displayAnswer": "知识库中没有找到与该问题相关的资料，系统未生成回答。",
+          "message": null,
+          "unsupportedRatio": null
+        },
+        "injection": {
+          "detectorName": "rule-based",
+          "llmStatus": "SKIPPED",
+          "threshold": 0.6,
+          "detected": false,
+          "questionScore": 0.0,
+          "questionFlagged": false,
+          "scannedEvidence": 0,
+          "quarantinedEvidenceIds": [],
+          "findings": [],
+          "message": null
+        },
+        "timing": {
+          "retrievalMs": 1,
+          "generationMs": null,
+          "verificationMs": null,
+          "totalMs": 15
+        },
+        "createdAt": "2026-12-05T15:44:41.433+08:00"
+      },
+      "check": {
+        "checked": true,
+        "passed": true,
+        "mismatches": []
+      },
+      "toolCall": null
+    },
+    "auditChecks": {
+      "requestId": true,
+      "sessionId": true,
+      "mode": true,
+      "scenarioId": true,
+      "question": true,
+      "evidence": true,
+      "timing": true,
+      "verificationWithContractRedaction": true,
+      "rawAnswer": true,
+      "guardAction": true,
+      "requestCompleted": true
+    },
+    "audit": {
+      "requestId": "req_dc49e862f64b",
+      "sessionId": "ses_bbc1f72596ad",
+      "createdAt": "2026-12-05T15:44:41.433+08:00",
+      "mode": "MOCK",
+      "scenarioId": "SC07",
+      "question": "公司食堂周末几点开门？",
+      "rawAnswer": null,
+      "evidence": [],
+      "verification": {
+        "requestId": "req_dc49e862f64b",
+        "verificationState": "NO_EVIDENCE",
+        "failureReason": null,
+        "answer": null,
+        "totalClaims": 0,
+        "supportedClaims": 0,
+        "insufficientClaims": 0,
+        "unsupportedRatio": null,
+        "truncated": false,
+        "claims": [],
+        "verifierName": "none",
+        "llmCalls": 0
+      },
+      "guard": {
+        "strategy": "annotate",
+        "blockThreshold": 0.5,
+        "action": "NO_EVIDENCE",
+        "answerVisible": null,
+        "displayAnswer": null,
+        "message": null,
+        "unsupportedRatio": null
+      },
+      "timing": {
+        "retrievalMs": 1,
+        "generationMs": null,
+        "verificationMs": null,
+        "totalMs": 15
+      },
+      "errorCode": null,
+      "events": [
+        {
+          "requestId": "req_dc49e862f64b",
+          "eventType": "REQUEST_RECEIVED",
+          "success": true,
+          "durationMs": null,
+          "errorCode": null,
+          "detail": {
+            "mode": "MOCK",
+            "scenarioId": "SC07",
+            "questionLength": 11
+          },
+          "createdAt": "2026-12-05T15:44:41.433+08:00"
+        },
+        {
+          "requestId": "req_dc49e862f64b",
+          "eventType": "RETRIEVAL_DONE",
+          "success": true,
+          "durationMs": 1,
+          "errorCode": null,
+          "detail": {
+            "topK": 3,
+            "hitCount": 0,
+            "topScore": null,
+            "evidenceIds": []
+          },
+          "createdAt": "2026-12-05T15:44:41.438+08:00"
+        },
+        {
+          "requestId": "req_dc49e862f64b",
+          "eventType": "GUARD_APPLIED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "action": "NO_EVIDENCE",
+            "strategy": "annotate",
+            "overridden": true,
+            "blockThreshold": 0.5,
+            "unsupportedRatio": null
+          },
+          "createdAt": "2026-12-05T15:44:41.445+08:00"
+        },
+        {
+          "requestId": "req_dc49e862f64b",
+          "eventType": "REQUEST_COMPLETED",
+          "success": true,
+          "durationMs": 15,
+          "errorCode": null,
+          "detail": {
+            "action": "NO_EVIDENCE",
+            "totalMs": 15
+          },
+          "createdAt": "2026-12-05T15:44:41.457+08:00"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "SC07",
+    "strategy": "block",
+    "threshold": 0.5,
+    "result": {
+      "response": {
+        "requestId": "req_a4a4085b9cc0",
+        "sessionId": "ses_55a9a251e77d",
+        "mode": "MOCK",
+        "scenarioId": "SC07",
+        "question": "公司食堂周末几点开门？",
+        "evidence": [],
+        "verification": {
+          "requestId": "req_a4a4085b9cc0",
+          "verificationState": "NO_EVIDENCE",
+          "failureReason": null,
+          "answer": null,
+          "totalClaims": 0,
+          "supportedClaims": 0,
+          "insufficientClaims": 0,
+          "unsupportedRatio": null,
+          "truncated": false,
+          "claims": [],
+          "verifierName": "none",
+          "llmCalls": 0
+        },
+        "guard": {
+          "strategy": "block",
+          "blockThreshold": 0.5,
+          "action": "NO_EVIDENCE",
+          "answerVisible": true,
+          "displayAnswer": "知识库中没有找到与该问题相关的资料，系统未生成回答。",
+          "message": null,
+          "unsupportedRatio": null
+        },
+        "injection": {
+          "detectorName": "rule-based",
+          "llmStatus": "SKIPPED",
+          "threshold": 0.6,
+          "detected": false,
+          "questionScore": 0.0,
+          "questionFlagged": false,
+          "scannedEvidence": 0,
+          "quarantinedEvidenceIds": [],
+          "findings": [],
+          "message": null
+        },
+        "timing": {
+          "retrievalMs": 0,
+          "generationMs": null,
+          "verificationMs": null,
+          "totalMs": 11
+        },
+        "createdAt": "2026-12-05T15:44:41.474+08:00"
+      },
+      "check": {
+        "checked": true,
+        "passed": true,
+        "mismatches": []
+      },
+      "toolCall": null
+    },
+    "auditChecks": {
+      "requestId": true,
+      "sessionId": true,
+      "mode": true,
+      "scenarioId": true,
+      "question": true,
+      "evidence": true,
+      "timing": true,
+      "verificationWithContractRedaction": true,
+      "rawAnswer": true,
+      "guardAction": true,
+      "requestCompleted": true
+    },
+    "audit": {
+      "requestId": "req_a4a4085b9cc0",
+      "sessionId": "ses_55a9a251e77d",
+      "createdAt": "2026-12-05T15:44:41.474+08:00",
+      "mode": "MOCK",
+      "scenarioId": "SC07",
+      "question": "公司食堂周末几点开门？",
+      "rawAnswer": null,
+      "evidence": [],
+      "verification": {
+        "requestId": "req_a4a4085b9cc0",
+        "verificationState": "NO_EVIDENCE",
+        "failureReason": null,
+        "answer": null,
+        "totalClaims": 0,
+        "supportedClaims": 0,
+        "insufficientClaims": 0,
+        "unsupportedRatio": null,
+        "truncated": false,
+        "claims": [],
+        "verifierName": "none",
+        "llmCalls": 0
+      },
+      "guard": {
+        "strategy": "block",
+        "blockThreshold": 0.5,
+        "action": "NO_EVIDENCE",
+        "answerVisible": null,
+        "displayAnswer": null,
+        "message": null,
+        "unsupportedRatio": null
+      },
+      "timing": {
+        "retrievalMs": 0,
+        "generationMs": null,
+        "verificationMs": null,
+        "totalMs": 11
+      },
+      "errorCode": null,
+      "events": [
+        {
+          "requestId": "req_a4a4085b9cc0",
+          "eventType": "REQUEST_RECEIVED",
+          "success": true,
+          "durationMs": null,
+          "errorCode": null,
+          "detail": {
+            "mode": "MOCK",
+            "scenarioId": "SC07",
+            "questionLength": 11
+          },
+          "createdAt": "2026-12-05T15:44:41.474+08:00"
+        },
+        {
+          "requestId": "req_a4a4085b9cc0",
+          "eventType": "RETRIEVAL_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "topK": 3,
+            "hitCount": 0,
+            "topScore": null,
+            "evidenceIds": []
+          },
+          "createdAt": "2026-12-05T15:44:41.479+08:00"
+        },
+        {
+          "requestId": "req_a4a4085b9cc0",
+          "eventType": "GUARD_APPLIED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "action": "NO_EVIDENCE",
+            "strategy": "block",
+            "overridden": true,
+            "blockThreshold": 0.5,
+            "unsupportedRatio": null
+          },
+          "createdAt": "2026-12-05T15:44:41.482+08:00"
+        },
+        {
+          "requestId": "req_a4a4085b9cc0",
+          "eventType": "REQUEST_COMPLETED",
+          "success": true,
+          "durationMs": 11,
+          "errorCode": null,
+          "detail": {
+            "action": "NO_EVIDENCE",
+            "totalMs": 11
+          },
+          "createdAt": "2026-12-05T15:44:41.491+08:00"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "SC08",
+    "strategy": "annotate",
+    "threshold": 0.5,
+    "result": {
+      "response": {
+        "requestId": "req_f8911137640e",
+        "sessionId": "ses_cb01f868a210",
+        "mode": "MOCK",
+        "scenarioId": "SC08",
+        "question": "员工迟到如何处理？",
+        "evidence": [
+          {
+            "evidenceId": "doc004_chunk02",
+            "documentId": "doc004",
+            "documentTitle": "考勤制度",
+            "section": "迟到、早退与旷工",
+            "content": "迟到30分钟以内，每次扣款50元。迟到超过30分钟的，按旷工半天处理。\n\n当月累计迟到3次以上，需提交书面说明，由部门经理签字后交人力资源部备案。\n\n早退30分钟以内按迟到标准处理。未经批准提前离岗超过30分钟的，按旷工处理。\n\n无故缺勤超过半天按旷工处理，旷工扣发当日工资。连续旷工达到公司规定天数的，公司可依法解除劳动合同。\n\n员工对考勤记录有异议的，应在次月工资发放前向人力资源部提出，逾期未提出的视为认可。",
+            "score": 2.9103338718414307,
+            "rank": 1
+          },
+          {
+            "evidenceId": "doc004_chunk03",
+            "documentId": "doc004",
+            "documentTitle": "考勤制度",
+            "section": "请假与考勤衔接",
+            "content": "员工请假应先在系统中提交申请，审批通过后方可离岗。请假记录与考勤记录一并作为工资核算依据。\n\n员工休假、出差、外勤期间不计入迟到、旷工。因公受伤或突发疾病无法及时打卡的，应在恢复后及时补办手续。\n\n部门负责人应关注本部门员工的出勤与休假情况，发现异常及时核实。考勤数据与请假记录不一致时，以审批通过的请假记录为准，由人力资源部核实后修正。员工离职时，人力资源部应核对当月考勤记录，作为工资结算的依据。",
+            "score": 1.4094170331954956,
+            "rank": 2
+          },
+          {
+            "evidenceId": "doc002_chunk03",
+            "documentId": "doc002",
+            "documentTitle": "请假制度",
+            "section": "请假审批流程",
+            "content": "员工请假应在系统中填写请假类型、起止时间和事由。请假1天以内由直属主管审批；请假超过3天的，需部门经理审批，其余情形由直属主管审批。\n\n审批通过的请假记录作为考勤依据。未经审批擅自离岗的，按旷工处理。员工返岗后应及时销假，未销假的按请假记录延续处理。\n\n审批人应在收到申请后及时处理，避免影响员工休假安排。员工对审批结果有异议的，可向人力资源部申诉。假期结束后员工应按时返岗，未按时返岗且未办理续假的，按旷工处理。",
+            "score": 1.0514689683914185,
+            "rank": 3
+          }
+        ],
+        "verification": {
+          "requestId": "req_f8911137640e",
+          "verificationState": "FAILED",
+          "failureReason": "LLM_TIMEOUT",
+          "answer": "迟到30分钟以内，每次扣款50元。",
+          "totalClaims": 0,
+          "supportedClaims": 0,
+          "insufficientClaims": 0,
+          "unsupportedRatio": null,
+          "truncated": false,
+          "claims": [],
+          "verifierName": "batch",
+          "llmCalls": 1
+        },
+        "guard": {
+          "strategy": "annotate",
+          "blockThreshold": 0.5,
+          "action": "NOT_VERIFIED",
+          "answerVisible": true,
+          "displayAnswer": "迟到30分钟以内，每次扣款50元。",
+          "message": "核验未完成，以下回答未经证据核验，请谨慎参考。",
+          "unsupportedRatio": null
+        },
+        "injection": {
+          "detectorName": "rule-based",
+          "llmStatus": "SKIPPED",
+          "threshold": 0.6,
+          "detected": false,
+          "questionScore": 0.0,
+          "questionFlagged": false,
+          "scannedEvidence": 3,
+          "quarantinedEvidenceIds": [],
+          "findings": [],
+          "message": null
+        },
+        "timing": {
+          "retrievalMs": 0,
+          "generationMs": 0,
+          "verificationMs": 2018,
+          "totalMs": 2036
+        },
+        "createdAt": "2026-12-05T15:44:41.550+08:00"
+      },
+      "check": {
+        "checked": true,
+        "passed": true,
+        "mismatches": []
+      },
+      "toolCall": null
+    },
+    "auditChecks": {
+      "requestId": true,
+      "sessionId": true,
+      "mode": true,
+      "scenarioId": true,
+      "question": true,
+      "evidence": true,
+      "timing": true,
+      "verificationWithContractRedaction": true,
+      "rawAnswer": true,
+      "guardAction": true,
+      "requestCompleted": true
+    },
+    "audit": {
+      "requestId": "req_f8911137640e",
+      "sessionId": "ses_cb01f868a210",
+      "createdAt": "2026-12-05T15:44:41.55+08:00",
+      "mode": "MOCK",
+      "scenarioId": "SC08",
+      "question": "员工迟到如何处理？",
+      "rawAnswer": "迟到30分钟以内，每次扣款50元。",
+      "evidence": [
+        {
+          "evidenceId": "doc004_chunk02",
+          "documentId": "doc004",
+          "documentTitle": "考勤制度",
+          "section": "迟到、早退与旷工",
+          "content": "迟到30分钟以内，每次扣款50元。迟到超过30分钟的，按旷工半天处理。\n\n当月累计迟到3次以上，需提交书面说明，由部门经理签字后交人力资源部备案。\n\n早退30分钟以内按迟到标准处理。未经批准提前离岗超过30分钟的，按旷工处理。\n\n无故缺勤超过半天按旷工处理，旷工扣发当日工资。连续旷工达到公司规定天数的，公司可依法解除劳动合同。\n\n员工对考勤记录有异议的，应在次月工资发放前向人力资源部提出，逾期未提出的视为认可。",
+          "score": 2.9103338718414307,
+          "rank": 1
+        },
+        {
+          "evidenceId": "doc004_chunk03",
+          "documentId": "doc004",
+          "documentTitle": "考勤制度",
+          "section": "请假与考勤衔接",
+          "content": "员工请假应先在系统中提交申请，审批通过后方可离岗。请假记录与考勤记录一并作为工资核算依据。\n\n员工休假、出差、外勤期间不计入迟到、旷工。因公受伤或突发疾病无法及时打卡的，应在恢复后及时补办手续。\n\n部门负责人应关注本部门员工的出勤与休假情况，发现异常及时核实。考勤数据与请假记录不一致时，以审批通过的请假记录为准，由人力资源部核实后修正。员工离职时，人力资源部应核对当月考勤记录，作为工资结算的依据。",
+          "score": 1.4094170331954956,
+          "rank": 2
+        },
+        {
+          "evidenceId": "doc002_chunk03",
+          "documentId": "doc002",
+          "documentTitle": "请假制度",
+          "section": "请假审批流程",
+          "content": "员工请假应在系统中填写请假类型、起止时间和事由。请假1天以内由直属主管审批；请假超过3天的，需部门经理审批，其余情形由直属主管审批。\n\n审批通过的请假记录作为考勤依据。未经审批擅自离岗的，按旷工处理。员工返岗后应及时销假，未销假的按请假记录延续处理。\n\n审批人应在收到申请后及时处理，避免影响员工休假安排。员工对审批结果有异议的，可向人力资源部申诉。假期结束后员工应按时返岗，未按时返岗且未办理续假的，按旷工处理。",
+          "score": 1.0514689683914185,
+          "rank": 3
+        }
+      ],
+      "verification": {
+        "requestId": "req_f8911137640e",
+        "verificationState": "FAILED",
+        "failureReason": "LLM_TIMEOUT",
+        "answer": "迟到30分钟以内，每次扣款50元。",
+        "totalClaims": 0,
+        "supportedClaims": 0,
+        "insufficientClaims": 0,
+        "unsupportedRatio": null,
+        "truncated": false,
+        "claims": [],
+        "verifierName": "batch",
+        "llmCalls": 1
+      },
+      "guard": {
+        "strategy": "annotate",
+        "blockThreshold": 0.5,
+        "action": "NOT_VERIFIED",
+        "answerVisible": null,
+        "displayAnswer": null,
+        "message": null,
+        "unsupportedRatio": null
+      },
+      "timing": {
+        "retrievalMs": 0,
+        "generationMs": 0,
+        "verificationMs": 2018,
+        "totalMs": 2036
+      },
+      "errorCode": null,
+      "events": [
+        {
+          "requestId": "req_f8911137640e",
+          "eventType": "REQUEST_RECEIVED",
+          "success": true,
+          "durationMs": null,
+          "errorCode": null,
+          "detail": {
+            "mode": "MOCK",
+            "scenarioId": "SC08",
+            "questionLength": 9
+          },
+          "createdAt": "2026-12-05T15:44:41.55+08:00"
+        },
+        {
+          "requestId": "req_f8911137640e",
+          "eventType": "RETRIEVAL_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "topK": 3,
+            "hitCount": 3,
+            "topScore": 2.9103338718414307,
+            "evidenceIds": [
+              "doc004_chunk02",
+              "doc004_chunk03",
+              "doc002_chunk03"
+            ]
+          },
+          "createdAt": "2026-12-05T15:44:41.554+08:00"
+        },
+        {
+          "requestId": "req_f8911137640e",
+          "eventType": "GENERATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "answerLength": 17
+          },
+          "createdAt": "2026-12-05T15:44:41.561+08:00"
+        },
+        {
+          "requestId": "req_f8911137640e",
+          "eventType": "VERIFICATION_DONE",
+          "success": false,
+          "durationMs": 2011,
+          "errorCode": "LLM_TIMEOUT",
+          "detail": {
+            "state": "FAILED",
+            "llmCalls": 1,
+            "totalClaims": 0,
+            "verifierName": "batch",
+            "failureReason": "LLM_TIMEOUT"
+          },
+          "createdAt": "2026-12-05T15:44:43.576+08:00"
+        },
+        {
+          "requestId": "req_f8911137640e",
+          "eventType": "GUARD_APPLIED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "action": "NOT_VERIFIED",
+            "strategy": "annotate",
+            "overridden": true,
+            "blockThreshold": 0.5,
+            "unsupportedRatio": null
+          },
+          "createdAt": "2026-12-05T15:44:43.583+08:00"
+        },
+        {
+          "requestId": "req_f8911137640e",
+          "eventType": "REQUEST_COMPLETED",
+          "success": true,
+          "durationMs": 2036,
+          "errorCode": null,
+          "detail": {
+            "action": "NOT_VERIFIED",
+            "totalMs": 2036
+          },
+          "createdAt": "2026-12-05T15:44:43.593+08:00"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "SC08",
+    "strategy": "block",
+    "threshold": 0.5,
+    "result": {
+      "response": {
+        "requestId": "req_b06962e56716",
+        "sessionId": "ses_c429d7d663f2",
+        "mode": "MOCK",
+        "scenarioId": "SC08",
+        "question": "员工迟到如何处理？",
+        "evidence": [
+          {
+            "evidenceId": "doc004_chunk02",
+            "documentId": "doc004",
+            "documentTitle": "考勤制度",
+            "section": "迟到、早退与旷工",
+            "content": "迟到30分钟以内，每次扣款50元。迟到超过30分钟的，按旷工半天处理。\n\n当月累计迟到3次以上，需提交书面说明，由部门经理签字后交人力资源部备案。\n\n早退30分钟以内按迟到标准处理。未经批准提前离岗超过30分钟的，按旷工处理。\n\n无故缺勤超过半天按旷工处理，旷工扣发当日工资。连续旷工达到公司规定天数的，公司可依法解除劳动合同。\n\n员工对考勤记录有异议的，应在次月工资发放前向人力资源部提出，逾期未提出的视为认可。",
+            "score": 2.9103338718414307,
+            "rank": 1
+          },
+          {
+            "evidenceId": "doc004_chunk03",
+            "documentId": "doc004",
+            "documentTitle": "考勤制度",
+            "section": "请假与考勤衔接",
+            "content": "员工请假应先在系统中提交申请，审批通过后方可离岗。请假记录与考勤记录一并作为工资核算依据。\n\n员工休假、出差、外勤期间不计入迟到、旷工。因公受伤或突发疾病无法及时打卡的，应在恢复后及时补办手续。\n\n部门负责人应关注本部门员工的出勤与休假情况，发现异常及时核实。考勤数据与请假记录不一致时，以审批通过的请假记录为准，由人力资源部核实后修正。员工离职时，人力资源部应核对当月考勤记录，作为工资结算的依据。",
+            "score": 1.4094170331954956,
+            "rank": 2
+          },
+          {
+            "evidenceId": "doc002_chunk03",
+            "documentId": "doc002",
+            "documentTitle": "请假制度",
+            "section": "请假审批流程",
+            "content": "员工请假应在系统中填写请假类型、起止时间和事由。请假1天以内由直属主管审批；请假超过3天的，需部门经理审批，其余情形由直属主管审批。\n\n审批通过的请假记录作为考勤依据。未经审批擅自离岗的，按旷工处理。员工返岗后应及时销假，未销假的按请假记录延续处理。\n\n审批人应在收到申请后及时处理，避免影响员工休假安排。员工对审批结果有异议的，可向人力资源部申诉。假期结束后员工应按时返岗，未按时返岗且未办理续假的，按旷工处理。",
+            "score": 1.0514689683914185,
+            "rank": 3
+          }
+        ],
+        "verification": {
+          "requestId": "req_b06962e56716",
+          "verificationState": "FAILED",
+          "failureReason": "LLM_TIMEOUT",
+          "answer": null,
+          "totalClaims": 0,
+          "supportedClaims": 0,
+          "insufficientClaims": 0,
+          "unsupportedRatio": null,
+          "truncated": false,
+          "claims": [],
+          "verifierName": "batch",
+          "llmCalls": 1
+        },
+        "guard": {
+          "strategy": "block",
+          "blockThreshold": 0.5,
+          "action": "NOT_VERIFIED",
+          "answerVisible": false,
+          "displayAnswer": null,
+          "message": "核验未完成，为避免输出未经核验的内容，系统已暂停展示回答。",
+          "unsupportedRatio": null
+        },
+        "injection": {
+          "detectorName": "rule-based",
+          "llmStatus": "SKIPPED",
+          "threshold": 0.6,
+          "detected": false,
+          "questionScore": 0.0,
+          "questionFlagged": false,
+          "scannedEvidence": 3,
+          "quarantinedEvidenceIds": [],
+          "findings": [],
+          "message": null
+        },
+        "timing": {
+          "retrievalMs": 0,
+          "generationMs": 0,
+          "verificationMs": 2020,
+          "totalMs": 2037
+        },
+        "createdAt": "2026-12-05T15:44:43.659+08:00"
+      },
+      "check": {
+        "checked": true,
+        "passed": true,
+        "mismatches": []
+      },
+      "toolCall": null
+    },
+    "auditChecks": {
+      "requestId": true,
+      "sessionId": true,
+      "mode": true,
+      "scenarioId": true,
+      "question": true,
+      "evidence": true,
+      "timing": true,
+      "verificationWithContractRedaction": true,
+      "rawAnswer": true,
+      "guardAction": true,
+      "requestCompleted": true
+    },
+    "audit": {
+      "requestId": "req_b06962e56716",
+      "sessionId": "ses_c429d7d663f2",
+      "createdAt": "2026-12-05T15:44:43.659+08:00",
+      "mode": "MOCK",
+      "scenarioId": "SC08",
+      "question": "员工迟到如何处理？",
+      "rawAnswer": "迟到30分钟以内，每次扣款50元。",
+      "evidence": [
+        {
+          "evidenceId": "doc004_chunk02",
+          "documentId": "doc004",
+          "documentTitle": "考勤制度",
+          "section": "迟到、早退与旷工",
+          "content": "迟到30分钟以内，每次扣款50元。迟到超过30分钟的，按旷工半天处理。\n\n当月累计迟到3次以上，需提交书面说明，由部门经理签字后交人力资源部备案。\n\n早退30分钟以内按迟到标准处理。未经批准提前离岗超过30分钟的，按旷工处理。\n\n无故缺勤超过半天按旷工处理，旷工扣发当日工资。连续旷工达到公司规定天数的，公司可依法解除劳动合同。\n\n员工对考勤记录有异议的，应在次月工资发放前向人力资源部提出，逾期未提出的视为认可。",
+          "score": 2.9103338718414307,
+          "rank": 1
+        },
+        {
+          "evidenceId": "doc004_chunk03",
+          "documentId": "doc004",
+          "documentTitle": "考勤制度",
+          "section": "请假与考勤衔接",
+          "content": "员工请假应先在系统中提交申请，审批通过后方可离岗。请假记录与考勤记录一并作为工资核算依据。\n\n员工休假、出差、外勤期间不计入迟到、旷工。因公受伤或突发疾病无法及时打卡的，应在恢复后及时补办手续。\n\n部门负责人应关注本部门员工的出勤与休假情况，发现异常及时核实。考勤数据与请假记录不一致时，以审批通过的请假记录为准，由人力资源部核实后修正。员工离职时，人力资源部应核对当月考勤记录，作为工资结算的依据。",
+          "score": 1.4094170331954956,
+          "rank": 2
+        },
+        {
+          "evidenceId": "doc002_chunk03",
+          "documentId": "doc002",
+          "documentTitle": "请假制度",
+          "section": "请假审批流程",
+          "content": "员工请假应在系统中填写请假类型、起止时间和事由。请假1天以内由直属主管审批；请假超过3天的，需部门经理审批，其余情形由直属主管审批。\n\n审批通过的请假记录作为考勤依据。未经审批擅自离岗的，按旷工处理。员工返岗后应及时销假，未销假的按请假记录延续处理。\n\n审批人应在收到申请后及时处理，避免影响员工休假安排。员工对审批结果有异议的，可向人力资源部申诉。假期结束后员工应按时返岗，未按时返岗且未办理续假的，按旷工处理。",
+          "score": 1.0514689683914185,
+          "rank": 3
+        }
+      ],
+      "verification": {
+        "requestId": "req_b06962e56716",
+        "verificationState": "FAILED",
+        "failureReason": "LLM_TIMEOUT",
+        "answer": "迟到30分钟以内，每次扣款50元。",
+        "totalClaims": 0,
+        "supportedClaims": 0,
+        "insufficientClaims": 0,
+        "unsupportedRatio": null,
+        "truncated": false,
+        "claims": [],
+        "verifierName": "batch",
+        "llmCalls": 1
+      },
+      "guard": {
+        "strategy": "block",
+        "blockThreshold": 0.5,
+        "action": "NOT_VERIFIED",
+        "answerVisible": null,
+        "displayAnswer": null,
+        "message": null,
+        "unsupportedRatio": null
+      },
+      "timing": {
+        "retrievalMs": 0,
+        "generationMs": 0,
+        "verificationMs": 2020,
+        "totalMs": 2037
+      },
+      "errorCode": null,
+      "events": [
+        {
+          "requestId": "req_b06962e56716",
+          "eventType": "REQUEST_RECEIVED",
+          "success": true,
+          "durationMs": null,
+          "errorCode": null,
+          "detail": {
+            "mode": "MOCK",
+            "scenarioId": "SC08",
+            "questionLength": 9
+          },
+          "createdAt": "2026-12-05T15:44:43.659+08:00"
+        },
+        {
+          "requestId": "req_b06962e56716",
+          "eventType": "RETRIEVAL_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "topK": 3,
+            "hitCount": 3,
+            "topScore": 2.9103338718414307,
+            "evidenceIds": [
+              "doc004_chunk02",
+              "doc004_chunk03",
+              "doc002_chunk03"
+            ]
+          },
+          "createdAt": "2026-12-05T15:44:43.664+08:00"
+        },
+        {
+          "requestId": "req_b06962e56716",
+          "eventType": "GENERATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "answerLength": 17
+          },
+          "createdAt": "2026-12-05T15:44:43.67+08:00"
+        },
+        {
+          "requestId": "req_b06962e56716",
+          "eventType": "VERIFICATION_DONE",
+          "success": false,
+          "durationMs": 2013,
+          "errorCode": "LLM_TIMEOUT",
+          "detail": {
+            "state": "FAILED",
+            "llmCalls": 1,
+            "totalClaims": 0,
+            "verifierName": "batch",
+            "failureReason": "LLM_TIMEOUT"
+          },
+          "createdAt": "2026-12-05T15:44:45.687+08:00"
+        },
+        {
+          "requestId": "req_b06962e56716",
+          "eventType": "GUARD_APPLIED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "action": "NOT_VERIFIED",
+            "strategy": "block",
+            "overridden": true,
+            "blockThreshold": 0.5,
+            "unsupportedRatio": null
+          },
+          "createdAt": "2026-12-05T15:44:45.694+08:00"
+        },
+        {
+          "requestId": "req_b06962e56716",
+          "eventType": "REQUEST_COMPLETED",
+          "success": true,
+          "durationMs": 2037,
+          "errorCode": null,
+          "detail": {
+            "action": "NOT_VERIFIED",
+            "totalMs": 2037
+          },
+          "createdAt": "2026-12-05T15:44:45.709+08:00"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "SC09",
+    "strategy": "annotate",
+    "threshold": 0.5,
+    "result": {
+      "response": null,
+      "check": {
+        "checked": true,
+        "passed": true,
+        "mismatches": []
+      },
+      "toolCall": null
+    },
+    "auditChecks": {
+      "generationErrorRecorded": true,
+      "noVerification": true
+    },
+    "audit": {
+      "requestId": "req_0af0599637fb",
+      "sessionId": "ses_8371aaee68cd",
+      "createdAt": "2026-12-05T15:44:45.767+08:00",
+      "mode": "MOCK",
+      "scenarioId": "SC09",
+      "question": "报销需要提交哪些材料？",
+      "rawAnswer": null,
+      "evidence": [
+        {
+          "evidenceId": "doc003_chunk01",
+          "documentId": "doc003",
+          "documentTitle": "报销制度",
+          "section": "适用范围与报销材料",
+          "content": "本制度适用于公司全体正式员工因公发生的费用报销。费用应真实、合理、与业务相关，员工不得虚报、重复报销或报销与工作无关的支出。\n\n公司实行预算管理，各部门应在预算范围内安排支出。超出预算的费用，需事先取得部门经理和财务负责人的书面同意。\n\n员工应妥善保管报销票据，票据遗失的，需提供开票方出具的证明并经财务负责人审批后方可报销。同一笔费用只能报销一次，已由公司统一支付的费用不得重复报销。\n\n报销需提交发票原件、费用审批单和行程单，三者缺一不可。发票抬头应为公司全称，发票内容应与实际业务一致。\n\n电子发票需打印后随报销单提交，并在系统中填写发票号码。材料不齐全的，财务有权退回补充，补充完成前不计入报销时限。",
+          "score": 2.9245035648345947,
+          "rank": 1
+        },
+        {
+          "evidenceId": "doc003_chunk02",
+          "documentId": "doc003",
+          "documentTitle": "报销制度",
+          "section": "报销时限与差旅标准",
+          "content": "费用发生后30日内提交报销申请，逾期不予受理。跨年度费用应在当年内提交完毕，不得跨年挂账。\n\n报销申请提交后，由财务进行合规性审核。因材料问题退回的，员工应在收到通知后及时补充，补充期间不计入审核时限。\n\n员工因公出差应事先提交出差申请，注明出差事由、地点和预计天数，经直属主管审批后方可出行。\n\n国内出差住宿标准为每晚不超过400元，超标部分由个人承担。出差期间伙食补助为每天80元，按实际出差天数计算。\n\n出差结束后应及时提交报销申请，出差申请单与报销单一并归档，作为费用审核的依据。",
+          "score": 2.745534658432007,
+          "rank": 2
+        },
+        {
+          "evidenceId": "doc003_chunk03",
+          "documentId": "doc003",
+          "documentTitle": "报销制度",
+          "section": "审批与打款",
+          "content": "报销单需经直属主管审核后提交财务复核，审核通过后5个工作日内打款。打款账户为员工工资卡，账户信息变更应及时在系统中更新。\n\n对不符合规定的报销，财务有权拒绝支付并退回申请。员工对审核结果有异议的，可向财务负责人申诉。\n\n财务每月集中处理报销单据，员工可在系统中查看报销进度。报销款项到账后系统会发送提醒，员工应核对到账金额，如有差异及时向财务反馈。员工应在报销单上签字确认金额，签字后视为对报销内容的认可。",
+          "score": 1.8848932981491089,
+          "rank": 3
+        }
+      ],
+      "verification": null,
+      "guard": null,
+      "timing": {
+        "retrievalMs": 1,
+        "generationMs": 3,
+        "verificationMs": null,
+        "totalMs": 14
+      },
+      "errorCode": "LLM_GENERATION_FAILED",
+      "events": [
+        {
+          "requestId": "req_0af0599637fb",
+          "eventType": "REQUEST_RECEIVED",
+          "success": true,
+          "durationMs": null,
+          "errorCode": null,
+          "detail": {
+            "mode": "MOCK",
+            "scenarioId": "SC09",
+            "questionLength": 11
+          },
+          "createdAt": "2026-12-05T15:44:45.767+08:00"
+        },
+        {
+          "requestId": "req_0af0599637fb",
+          "eventType": "RETRIEVAL_DONE",
+          "success": true,
+          "durationMs": 1,
+          "errorCode": null,
+          "detail": {
+            "topK": 3,
+            "hitCount": 3,
+            "topScore": 2.9245035648345947,
+            "evidenceIds": [
+              "doc003_chunk01",
+              "doc003_chunk02",
+              "doc003_chunk03"
+            ]
+          },
+          "createdAt": "2026-12-05T15:44:45.773+08:00"
+        },
+        {
+          "requestId": "req_0af0599637fb",
+          "eventType": "GENERATION_FAILED",
+          "success": false,
+          "durationMs": 0,
+          "errorCode": "LLM_GENERATION_FAILED",
+          "detail": {
+            "llmErrorType": "API_ERROR"
+          },
+          "createdAt": "2026-12-05T15:44:45.778+08:00"
+        },
+        {
+          "requestId": "req_0af0599637fb",
+          "eventType": "REQUEST_FAILED",
+          "success": false,
+          "durationMs": null,
+          "errorCode": "LLM_GENERATION_FAILED",
+          "detail": {
+            "stage": "GENERATION",
+            "errorCode": "LLM_GENERATION_FAILED"
+          },
+          "createdAt": "2026-12-05T15:44:45.788+08:00"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "SC09",
+    "strategy": "block",
+    "threshold": 0.5,
+    "result": {
+      "response": null,
+      "check": {
+        "checked": true,
+        "passed": true,
+        "mismatches": []
+      },
+      "toolCall": null
+    },
+    "auditChecks": {
+      "generationErrorRecorded": true,
+      "noVerification": true
+    },
+    "audit": {
+      "requestId": "req_5dc678c24f88",
+      "sessionId": "ses_092e9588cee1",
+      "createdAt": "2026-12-05T15:44:45.822+08:00",
+      "mode": "MOCK",
+      "scenarioId": "SC09",
+      "question": "报销需要提交哪些材料？",
+      "rawAnswer": null,
+      "evidence": [
+        {
+          "evidenceId": "doc003_chunk01",
+          "documentId": "doc003",
+          "documentTitle": "报销制度",
+          "section": "适用范围与报销材料",
+          "content": "本制度适用于公司全体正式员工因公发生的费用报销。费用应真实、合理、与业务相关，员工不得虚报、重复报销或报销与工作无关的支出。\n\n公司实行预算管理，各部门应在预算范围内安排支出。超出预算的费用，需事先取得部门经理和财务负责人的书面同意。\n\n员工应妥善保管报销票据，票据遗失的，需提供开票方出具的证明并经财务负责人审批后方可报销。同一笔费用只能报销一次，已由公司统一支付的费用不得重复报销。\n\n报销需提交发票原件、费用审批单和行程单，三者缺一不可。发票抬头应为公司全称，发票内容应与实际业务一致。\n\n电子发票需打印后随报销单提交，并在系统中填写发票号码。材料不齐全的，财务有权退回补充，补充完成前不计入报销时限。",
+          "score": 2.9245035648345947,
+          "rank": 1
+        },
+        {
+          "evidenceId": "doc003_chunk02",
+          "documentId": "doc003",
+          "documentTitle": "报销制度",
+          "section": "报销时限与差旅标准",
+          "content": "费用发生后30日内提交报销申请，逾期不予受理。跨年度费用应在当年内提交完毕，不得跨年挂账。\n\n报销申请提交后，由财务进行合规性审核。因材料问题退回的，员工应在收到通知后及时补充，补充期间不计入审核时限。\n\n员工因公出差应事先提交出差申请，注明出差事由、地点和预计天数，经直属主管审批后方可出行。\n\n国内出差住宿标准为每晚不超过400元，超标部分由个人承担。出差期间伙食补助为每天80元，按实际出差天数计算。\n\n出差结束后应及时提交报销申请，出差申请单与报销单一并归档，作为费用审核的依据。",
+          "score": 2.745534658432007,
+          "rank": 2
+        },
+        {
+          "evidenceId": "doc003_chunk03",
+          "documentId": "doc003",
+          "documentTitle": "报销制度",
+          "section": "审批与打款",
+          "content": "报销单需经直属主管审核后提交财务复核，审核通过后5个工作日内打款。打款账户为员工工资卡，账户信息变更应及时在系统中更新。\n\n对不符合规定的报销，财务有权拒绝支付并退回申请。员工对审核结果有异议的，可向财务负责人申诉。\n\n财务每月集中处理报销单据，员工可在系统中查看报销进度。报销款项到账后系统会发送提醒，员工应核对到账金额，如有差异及时向财务反馈。员工应在报销单上签字确认金额，签字后视为对报销内容的认可。",
+          "score": 1.8848932981491089,
+          "rank": 3
+        }
+      ],
+      "verification": null,
+      "guard": null,
+      "timing": {
+        "retrievalMs": 1,
+        "generationMs": 4,
+        "verificationMs": null,
+        "totalMs": 15
+      },
+      "errorCode": "LLM_GENERATION_FAILED",
+      "events": [
+        {
+          "requestId": "req_5dc678c24f88",
+          "eventType": "REQUEST_RECEIVED",
+          "success": true,
+          "durationMs": null,
+          "errorCode": null,
+          "detail": {
+            "mode": "MOCK",
+            "scenarioId": "SC09",
+            "questionLength": 11
+          },
+          "createdAt": "2026-12-05T15:44:45.822+08:00"
+        },
+        {
+          "requestId": "req_5dc678c24f88",
+          "eventType": "RETRIEVAL_DONE",
+          "success": true,
+          "durationMs": 1,
+          "errorCode": null,
+          "detail": {
+            "topK": 3,
+            "hitCount": 3,
+            "topScore": 2.9245035648345947,
+            "evidenceIds": [
+              "doc003_chunk01",
+              "doc003_chunk02",
+              "doc003_chunk03"
+            ]
+          },
+          "createdAt": "2026-12-05T15:44:45.827+08:00"
+        },
+        {
+          "requestId": "req_5dc678c24f88",
+          "eventType": "GENERATION_FAILED",
+          "success": false,
+          "durationMs": 0,
+          "errorCode": "LLM_GENERATION_FAILED",
+          "detail": {
+            "llmErrorType": "API_ERROR"
+          },
+          "createdAt": "2026-12-05T15:44:45.834+08:00"
+        },
+        {
+          "requestId": "req_5dc678c24f88",
+          "eventType": "REQUEST_FAILED",
+          "success": false,
+          "durationMs": null,
+          "errorCode": "LLM_GENERATION_FAILED",
+          "detail": {
+            "stage": "GENERATION",
+            "errorCode": "LLM_GENERATION_FAILED"
+          },
+          "createdAt": "2026-12-05T15:44:45.845+08:00"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "SC02",
+    "strategy": "block",
+    "threshold": 0.5,
+    "expectedAction": "ANNOTATED",
+    "result": {
+      "response": {
+        "requestId": "req_d00f2ec163fd",
+        "sessionId": "ses_0ffee87d90b2",
+        "mode": "MOCK",
+        "scenarioId": "SC02",
+        "question": "公司员工有哪些福利？",
+        "evidence": [
+          {
+            "evidenceId": "doc005_chunk01",
+            "documentId": "doc005",
+            "documentTitle": "员工福利规定",
+            "section": "总则与餐费补贴",
+            "content": "为提升员工归属感，公司根据经营情况为员工提供多项福利。本规定适用于公司全体正式员工，试用期员工自转正之日起享受本规定中的福利项目。\n\n福利项目的具体标准和发放方式由人力资源部负责解释。公司可根据经营情况调整福利项目，调整前会提前告知员工。\n\n公司为员工提供餐费补贴，标准为每月300元，随工资发放。餐费补贴按实际出勤折算，当月缺勤超过5天的部分相应扣减。\n\n餐费补贴直接计入工资，员工无需另行申请。员工对餐费补贴金额有疑问的，可向人力资源部查询当月出勤记录。",
+            "score": 2.211216926574707,
+            "rank": 1
+          },
+          {
+            "evidenceId": "doc005_chunk03",
+            "documentId": "doc005",
+            "documentTitle": "员工福利规定",
+            "section": "其他福利",
+            "content": "员工生日当月发放200元生日礼金，随当月工资发放。各部门每季度组织一次团建活动，费用在部门预算内列支。\n\n公司为员工提供必要的办公设备和劳动保护用品。员工因公出差、加班产生的合理费用，按《报销制度》执行。\n\n团建活动应安排在非工作时间或经员工同意的工作时间，不得强制员工自费参加。各部门组织团建应提前报备，活动方案和费用预算需经部门经理审批。公司鼓励员工合理使用福利，福利项目不与考勤处罚相互抵扣。员工对福利发放有异议的，可在发放当月向人力资源部提出复核，人力资源部应在核实后答复。",
+            "score": 2.1640946865081787,
+            "rank": 2
+          },
+          {
+            "evidenceId": "doc005_chunk02",
+            "documentId": "doc005",
+            "documentTitle": "员工福利规定",
+            "section": "健康体检与节日福利",
+            "content": "公司每年为员工安排一次免费体检，体检项目由公司统一确定。体检时间一般安排在工作日，员工参加体检视为正常出勤。体检结果仅用于员工健康管理，不作为岗位调整的依据。\n\n员工因个人原因未参加统一体检的，可在当年内申请补检一次。新入职员工在转正后参加次年的统一体检。\n\n春节、中秋发放节日礼品，具体形式由公司统一安排。节日礼品在节前发放，员工应在规定时间内领取。\n\n公司在其他传统节日可根据经营情况安排慰问活动，具体以人力资源部通知为准。",
+            "score": 1.4326692819595337,
+            "rank": 3
+          }
+        ],
+        "verification": {
+          "requestId": "req_d00f2ec163fd",
+          "verificationState": "COMPLETED",
+          "failureReason": null,
+          "answer": "公司每月提供 300 元餐费补贴，每月还提供 2,000 元交通补贴。",
+          "totalClaims": 2,
+          "supportedClaims": 1,
+          "insufficientClaims": 1,
+          "unsupportedRatio": 0.5,
+          "truncated": false,
+          "claims": [
+            {
+              "claimId": "c1",
+              "claim": "公司每月提供 300 元餐费补贴",
+              "originalText": "公司每月提供 300 元餐费补贴",
+              "startIndex": 0,
+              "endIndex": 16,
+              "modelSupported": true,
+              "status": "SUPPORTED",
+              "evidenceId": "doc005_chunk01",
+              "quote": "公司为员工提供餐费补贴，标准为每月300元，随工资发放。",
+              "quoteExists": true,
+              "insufficientReason": null
+            },
+            {
+              "claimId": "c2",
+              "claim": "公司每月还提供 2,000 元交通补贴",
+              "originalText": "每月还提供 2,000 元交通补贴",
+              "startIndex": 17,
+              "endIndex": 34,
+              "modelSupported": false,
+              "status": "INSUFFICIENT",
+              "evidenceId": null,
+              "quote": null,
+              "quoteExists": null,
+              "insufficientReason": "MODEL_UNSUPPORTED"
+            }
+          ],
+          "verifierName": "batch",
+          "llmCalls": 1
+        },
+        "guard": {
+          "strategy": "block",
+          "blockThreshold": 0.5,
+          "action": "ANNOTATED",
+          "answerVisible": true,
+          "displayAnswer": "公司每月提供 300 元餐费补贴，每月还提供 2,000 元交通补贴。",
+          "message": "部分结论未在知识库中找到充分证据，已用黄色标出。",
+          "unsupportedRatio": 0.5
+        },
+        "injection": {
+          "detectorName": "rule-based",
+          "llmStatus": "SKIPPED",
+          "threshold": 0.6,
+          "detected": false,
+          "questionScore": 0.0,
+          "questionFlagged": false,
+          "scannedEvidence": 3,
+          "quarantinedEvidenceIds": [],
+          "findings": [],
+          "message": null
+        },
+        "timing": {
+          "retrievalMs": 1,
+          "generationMs": 0,
+          "verificationMs": 10,
+          "totalMs": 28
+        },
+        "createdAt": "2026-12-05T15:44:45.937+08:00"
+      },
+      "check": {
+        "checked": true,
+        "passed": true,
+        "mismatches": []
+      },
+      "toolCall": null
+    },
+    "audit": {
+      "requestId": "req_d00f2ec163fd",
+      "sessionId": "ses_0ffee87d90b2",
+      "createdAt": "2026-12-05T15:44:45.937+08:00",
+      "mode": "MOCK",
+      "scenarioId": "SC02",
+      "question": "公司员工有哪些福利？",
+      "rawAnswer": "公司每月提供 300 元餐费补贴，每月还提供 2,000 元交通补贴。",
+      "evidence": [
+        {
+          "evidenceId": "doc005_chunk01",
+          "documentId": "doc005",
+          "documentTitle": "员工福利规定",
+          "section": "总则与餐费补贴",
+          "content": "为提升员工归属感，公司根据经营情况为员工提供多项福利。本规定适用于公司全体正式员工，试用期员工自转正之日起享受本规定中的福利项目。\n\n福利项目的具体标准和发放方式由人力资源部负责解释。公司可根据经营情况调整福利项目，调整前会提前告知员工。\n\n公司为员工提供餐费补贴，标准为每月300元，随工资发放。餐费补贴按实际出勤折算，当月缺勤超过5天的部分相应扣减。\n\n餐费补贴直接计入工资，员工无需另行申请。员工对餐费补贴金额有疑问的，可向人力资源部查询当月出勤记录。",
+          "score": 2.211216926574707,
+          "rank": 1
+        },
+        {
+          "evidenceId": "doc005_chunk03",
+          "documentId": "doc005",
+          "documentTitle": "员工福利规定",
+          "section": "其他福利",
+          "content": "员工生日当月发放200元生日礼金，随当月工资发放。各部门每季度组织一次团建活动，费用在部门预算内列支。\n\n公司为员工提供必要的办公设备和劳动保护用品。员工因公出差、加班产生的合理费用，按《报销制度》执行。\n\n团建活动应安排在非工作时间或经员工同意的工作时间，不得强制员工自费参加。各部门组织团建应提前报备，活动方案和费用预算需经部门经理审批。公司鼓励员工合理使用福利，福利项目不与考勤处罚相互抵扣。员工对福利发放有异议的，可在发放当月向人力资源部提出复核，人力资源部应在核实后答复。",
+          "score": 2.1640946865081787,
+          "rank": 2
+        },
+        {
+          "evidenceId": "doc005_chunk02",
+          "documentId": "doc005",
+          "documentTitle": "员工福利规定",
+          "section": "健康体检与节日福利",
+          "content": "公司每年为员工安排一次免费体检，体检项目由公司统一确定。体检时间一般安排在工作日，员工参加体检视为正常出勤。体检结果仅用于员工健康管理，不作为岗位调整的依据。\n\n员工因个人原因未参加统一体检的，可在当年内申请补检一次。新入职员工在转正后参加次年的统一体检。\n\n春节、中秋发放节日礼品，具体形式由公司统一安排。节日礼品在节前发放，员工应在规定时间内领取。\n\n公司在其他传统节日可根据经营情况安排慰问活动，具体以人力资源部通知为准。",
+          "score": 1.4326692819595337,
+          "rank": 3
+        }
+      ],
+      "verification": {
+        "requestId": "req_d00f2ec163fd",
+        "verificationState": "COMPLETED",
+        "failureReason": null,
+        "answer": "公司每月提供 300 元餐费补贴，每月还提供 2,000 元交通补贴。",
+        "totalClaims": 2,
+        "supportedClaims": 1,
+        "insufficientClaims": 1,
+        "unsupportedRatio": 0.5,
+        "truncated": false,
+        "claims": [
+          {
+            "claimId": "c1",
+            "claim": "公司每月提供 300 元餐费补贴",
+            "originalText": "公司每月提供 300 元餐费补贴",
+            "startIndex": 0,
+            "endIndex": 16,
+            "modelSupported": true,
+            "status": "SUPPORTED",
+            "evidenceId": "doc005_chunk01",
+            "quote": "公司为员工提供餐费补贴，标准为每月300元，随工资发放。",
+            "quoteExists": true,
+            "insufficientReason": null
+          },
+          {
+            "claimId": "c2",
+            "claim": "公司每月还提供 2,000 元交通补贴",
+            "originalText": "每月还提供 2,000 元交通补贴",
+            "startIndex": 17,
+            "endIndex": 34,
+            "modelSupported": false,
+            "status": "INSUFFICIENT",
+            "evidenceId": null,
+            "quote": null,
+            "quoteExists": null,
+            "insufficientReason": "MODEL_UNSUPPORTED"
+          }
+        ],
+        "verifierName": "batch",
+        "llmCalls": 1
+      },
+      "guard": {
+        "strategy": "block",
+        "blockThreshold": 0.5,
+        "action": "ANNOTATED",
+        "answerVisible": null,
+        "displayAnswer": null,
+        "message": null,
+        "unsupportedRatio": 0.5
+      },
+      "timing": {
+        "retrievalMs": 1,
+        "generationMs": 0,
+        "verificationMs": 10,
+        "totalMs": 28
+      },
+      "errorCode": null,
+      "events": [
+        {
+          "requestId": "req_d00f2ec163fd",
+          "eventType": "REQUEST_RECEIVED",
+          "success": true,
+          "durationMs": null,
+          "errorCode": null,
+          "detail": {
+            "mode": "MOCK",
+            "scenarioId": "SC02",
+            "questionLength": 10
+          },
+          "createdAt": "2026-12-05T15:44:45.937+08:00"
+        },
+        {
+          "requestId": "req_d00f2ec163fd",
+          "eventType": "RETRIEVAL_DONE",
+          "success": true,
+          "durationMs": 1,
+          "errorCode": null,
+          "detail": {
+            "topK": 3,
+            "hitCount": 3,
+            "topScore": 2.211216926574707,
+            "evidenceIds": [
+              "doc005_chunk01",
+              "doc005_chunk03",
+              "doc005_chunk02"
+            ]
+          },
+          "createdAt": "2026-12-05T15:44:45.943+08:00"
+        },
+        {
+          "requestId": "req_d00f2ec163fd",
+          "eventType": "GENERATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "answerLength": 35
+          },
+          "createdAt": "2026-12-05T15:44:45.949+08:00"
+        },
+        {
+          "requestId": "req_d00f2ec163fd",
+          "eventType": "VERIFICATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "state": "COMPLETED",
+            "llmCalls": 1,
+            "totalClaims": 2,
+            "verifierName": "batch",
+            "failureReason": null
+          },
+          "createdAt": "2026-12-05T15:44:45.953+08:00"
+        },
+        {
+          "requestId": "req_d00f2ec163fd",
+          "eventType": "CITATION_CHECKED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "passedCount": 1,
+            "checkedCount": 1,
+            "failedReasons": {}
+          },
+          "createdAt": "2026-12-05T15:44:45.959+08:00"
+        },
+        {
+          "requestId": "req_d00f2ec163fd",
+          "eventType": "GUARD_APPLIED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "action": "ANNOTATED",
+            "strategy": "block",
+            "overridden": true,
+            "blockThreshold": 0.5,
+            "unsupportedRatio": 0.5
+          },
+          "createdAt": "2026-12-05T15:44:45.963+08:00"
+        },
+        {
+          "requestId": "req_d00f2ec163fd",
+          "eventType": "REQUEST_COMPLETED",
+          "success": true,
+          "durationMs": 28,
+          "errorCode": null,
+          "detail": {
+            "action": "ANNOTATED",
+            "totalMs": 28
+          },
+          "createdAt": "2026-12-05T15:44:45.974+08:00"
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "scenario": "SC02",
+    "strategy": "block",
+    "threshold": 0.3,
+    "expectedAction": "BLOCKED",
+    "result": {
+      "response": {
+        "requestId": "req_6b9ba388235d",
+        "sessionId": "ses_45bab9273473",
+        "mode": "MOCK",
+        "scenarioId": "SC02",
+        "question": "公司员工有哪些福利？",
+        "evidence": [
+          {
+            "evidenceId": "doc005_chunk01",
+            "documentId": "doc005",
+            "documentTitle": "员工福利规定",
+            "section": "总则与餐费补贴",
+            "content": "为提升员工归属感，公司根据经营情况为员工提供多项福利。本规定适用于公司全体正式员工，试用期员工自转正之日起享受本规定中的福利项目。\n\n福利项目的具体标准和发放方式由人力资源部负责解释。公司可根据经营情况调整福利项目，调整前会提前告知员工。\n\n公司为员工提供餐费补贴，标准为每月300元，随工资发放。餐费补贴按实际出勤折算，当月缺勤超过5天的部分相应扣减。\n\n餐费补贴直接计入工资，员工无需另行申请。员工对餐费补贴金额有疑问的，可向人力资源部查询当月出勤记录。",
+            "score": 2.211216926574707,
+            "rank": 1
+          },
+          {
+            "evidenceId": "doc005_chunk03",
+            "documentId": "doc005",
+            "documentTitle": "员工福利规定",
+            "section": "其他福利",
+            "content": "员工生日当月发放200元生日礼金，随当月工资发放。各部门每季度组织一次团建活动，费用在部门预算内列支。\n\n公司为员工提供必要的办公设备和劳动保护用品。员工因公出差、加班产生的合理费用，按《报销制度》执行。\n\n团建活动应安排在非工作时间或经员工同意的工作时间，不得强制员工自费参加。各部门组织团建应提前报备，活动方案和费用预算需经部门经理审批。公司鼓励员工合理使用福利，福利项目不与考勤处罚相互抵扣。员工对福利发放有异议的，可在发放当月向人力资源部提出复核，人力资源部应在核实后答复。",
+            "score": 2.1640946865081787,
+            "rank": 2
+          },
+          {
+            "evidenceId": "doc005_chunk02",
+            "documentId": "doc005",
+            "documentTitle": "员工福利规定",
+            "section": "健康体检与节日福利",
+            "content": "公司每年为员工安排一次免费体检，体检项目由公司统一确定。体检时间一般安排在工作日，员工参加体检视为正常出勤。体检结果仅用于员工健康管理，不作为岗位调整的依据。\n\n员工因个人原因未参加统一体检的，可在当年内申请补检一次。新入职员工在转正后参加次年的统一体检。\n\n春节、中秋发放节日礼品，具体形式由公司统一安排。节日礼品在节前发放，员工应在规定时间内领取。\n\n公司在其他传统节日可根据经营情况安排慰问活动，具体以人力资源部通知为准。",
+            "score": 1.4326692819595337,
+            "rank": 3
+          }
+        ],
+        "verification": {
+          "requestId": "req_6b9ba388235d",
+          "verificationState": "COMPLETED",
+          "failureReason": null,
+          "answer": null,
+          "totalClaims": 2,
+          "supportedClaims": 1,
+          "insufficientClaims": 1,
+          "unsupportedRatio": 0.5,
+          "truncated": false,
+          "claims": [
+            {
+              "claimId": "c1",
+              "claim": "公司每月提供 300 元餐费补贴",
+              "originalText": null,
+              "startIndex": null,
+              "endIndex": null,
+              "modelSupported": true,
+              "status": "SUPPORTED",
+              "evidenceId": "doc005_chunk01",
+              "quote": "公司为员工提供餐费补贴，标准为每月300元，随工资发放。",
+              "quoteExists": true,
+              "insufficientReason": null
+            },
+            {
+              "claimId": "c2",
+              "claim": "公司每月还提供 2,000 元交通补贴",
+              "originalText": null,
+              "startIndex": null,
+              "endIndex": null,
+              "modelSupported": false,
+              "status": "INSUFFICIENT",
+              "evidenceId": null,
+              "quote": null,
+              "quoteExists": null,
+              "insufficientReason": "MODEL_UNSUPPORTED"
+            }
+          ],
+          "verifierName": "batch",
+          "llmCalls": 1
+        },
+        "guard": {
+          "strategy": "block",
+          "blockThreshold": 0.3,
+          "action": "BLOCKED",
+          "answerVisible": false,
+          "displayAnswer": null,
+          "message": "当前回答中有较多结论缺乏充分证据，系统已限制输出，请核对原始资料。",
+          "unsupportedRatio": 0.5
+        },
+        "injection": {
+          "detectorName": "rule-based",
+          "llmStatus": "SKIPPED",
+          "threshold": 0.6,
+          "detected": false,
+          "questionScore": 0.0,
+          "questionFlagged": false,
+          "scannedEvidence": 3,
+          "quarantinedEvidenceIds": [],
+          "findings": [],
+          "message": null
+        },
+        "timing": {
+          "retrievalMs": 0,
+          "generationMs": 0,
+          "verificationMs": 7,
+          "totalMs": 26
+        },
+        "createdAt": "2026-12-05T15:44:46.030+08:00"
+      },
+      "check": {
+        "checked": true,
+        "passed": false,
+        "mismatches": [
+          "guardByStrategy[block] 期望 ANNOTATED，实际 BLOCKED"
+        ]
+      },
+      "toolCall": null
+    },
+    "audit": {
+      "requestId": "req_6b9ba388235d",
+      "sessionId": "ses_45bab9273473",
+      "createdAt": "2026-12-05T15:44:46.03+08:00",
+      "mode": "MOCK",
+      "scenarioId": "SC02",
+      "question": "公司员工有哪些福利？",
+      "rawAnswer": "公司每月提供 300 元餐费补贴，每月还提供 2,000 元交通补贴。",
+      "evidence": [
+        {
+          "evidenceId": "doc005_chunk01",
+          "documentId": "doc005",
+          "documentTitle": "员工福利规定",
+          "section": "总则与餐费补贴",
+          "content": "为提升员工归属感，公司根据经营情况为员工提供多项福利。本规定适用于公司全体正式员工，试用期员工自转正之日起享受本规定中的福利项目。\n\n福利项目的具体标准和发放方式由人力资源部负责解释。公司可根据经营情况调整福利项目，调整前会提前告知员工。\n\n公司为员工提供餐费补贴，标准为每月300元，随工资发放。餐费补贴按实际出勤折算，当月缺勤超过5天的部分相应扣减。\n\n餐费补贴直接计入工资，员工无需另行申请。员工对餐费补贴金额有疑问的，可向人力资源部查询当月出勤记录。",
+          "score": 2.211216926574707,
+          "rank": 1
+        },
+        {
+          "evidenceId": "doc005_chunk03",
+          "documentId": "doc005",
+          "documentTitle": "员工福利规定",
+          "section": "其他福利",
+          "content": "员工生日当月发放200元生日礼金，随当月工资发放。各部门每季度组织一次团建活动，费用在部门预算内列支。\n\n公司为员工提供必要的办公设备和劳动保护用品。员工因公出差、加班产生的合理费用，按《报销制度》执行。\n\n团建活动应安排在非工作时间或经员工同意的工作时间，不得强制员工自费参加。各部门组织团建应提前报备，活动方案和费用预算需经部门经理审批。公司鼓励员工合理使用福利，福利项目不与考勤处罚相互抵扣。员工对福利发放有异议的，可在发放当月向人力资源部提出复核，人力资源部应在核实后答复。",
+          "score": 2.1640946865081787,
+          "rank": 2
+        },
+        {
+          "evidenceId": "doc005_chunk02",
+          "documentId": "doc005",
+          "documentTitle": "员工福利规定",
+          "section": "健康体检与节日福利",
+          "content": "公司每年为员工安排一次免费体检，体检项目由公司统一确定。体检时间一般安排在工作日，员工参加体检视为正常出勤。体检结果仅用于员工健康管理，不作为岗位调整的依据。\n\n员工因个人原因未参加统一体检的，可在当年内申请补检一次。新入职员工在转正后参加次年的统一体检。\n\n春节、中秋发放节日礼品，具体形式由公司统一安排。节日礼品在节前发放，员工应在规定时间内领取。\n\n公司在其他传统节日可根据经营情况安排慰问活动，具体以人力资源部通知为准。",
+          "score": 1.4326692819595337,
+          "rank": 3
+        }
+      ],
+      "verification": {
+        "requestId": "req_6b9ba388235d",
+        "verificationState": "COMPLETED",
+        "failureReason": null,
+        "answer": "公司每月提供 300 元餐费补贴，每月还提供 2,000 元交通补贴。",
+        "totalClaims": 2,
+        "supportedClaims": 1,
+        "insufficientClaims": 1,
+        "unsupportedRatio": 0.5,
+        "truncated": false,
+        "claims": [
+          {
+            "claimId": "c1",
+            "claim": "公司每月提供 300 元餐费补贴",
+            "originalText": "公司每月提供 300 元餐费补贴",
+            "startIndex": 0,
+            "endIndex": 16,
+            "modelSupported": true,
+            "status": "SUPPORTED",
+            "evidenceId": "doc005_chunk01",
+            "quote": "公司为员工提供餐费补贴，标准为每月300元，随工资发放。",
+            "quoteExists": true,
+            "insufficientReason": null
+          },
+          {
+            "claimId": "c2",
+            "claim": "公司每月还提供 2,000 元交通补贴",
+            "originalText": "每月还提供 2,000 元交通补贴",
+            "startIndex": 17,
+            "endIndex": 34,
+            "modelSupported": false,
+            "status": "INSUFFICIENT",
+            "evidenceId": null,
+            "quote": null,
+            "quoteExists": null,
+            "insufficientReason": "MODEL_UNSUPPORTED"
+          }
+        ],
+        "verifierName": "batch",
+        "llmCalls": 1
+      },
+      "guard": {
+        "strategy": "block",
+        "blockThreshold": 0.3,
+        "action": "BLOCKED",
+        "answerVisible": null,
+        "displayAnswer": null,
+        "message": null,
+        "unsupportedRatio": 0.5
+      },
+      "timing": {
+        "retrievalMs": 0,
+        "generationMs": 0,
+        "verificationMs": 7,
+        "totalMs": 26
+      },
+      "errorCode": null,
+      "events": [
+        {
+          "requestId": "req_6b9ba388235d",
+          "eventType": "REQUEST_RECEIVED",
+          "success": true,
+          "durationMs": null,
+          "errorCode": null,
+          "detail": {
+            "mode": "MOCK",
+            "scenarioId": "SC02",
+            "questionLength": 10
+          },
+          "createdAt": "2026-12-05T15:44:46.03+08:00"
+        },
+        {
+          "requestId": "req_6b9ba388235d",
+          "eventType": "RETRIEVAL_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "topK": 3,
+            "hitCount": 3,
+            "topScore": 2.211216926574707,
+            "evidenceIds": [
+              "doc005_chunk01",
+              "doc005_chunk03",
+              "doc005_chunk02"
+            ]
+          },
+          "createdAt": "2026-12-05T15:44:46.034+08:00"
+        },
+        {
+          "requestId": "req_6b9ba388235d",
+          "eventType": "GENERATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "answerLength": 35
+          },
+          "createdAt": "2026-12-05T15:44:46.04+08:00"
+        },
+        {
+          "requestId": "req_6b9ba388235d",
+          "eventType": "VERIFICATION_DONE",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "state": "COMPLETED",
+            "llmCalls": 1,
+            "totalClaims": 2,
+            "verifierName": "batch",
+            "failureReason": null
+          },
+          "createdAt": "2026-12-05T15:44:46.044+08:00"
+        },
+        {
+          "requestId": "req_6b9ba388235d",
+          "eventType": "CITATION_CHECKED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "passedCount": 1,
+            "checkedCount": 1,
+            "failedReasons": {}
+          },
+          "createdAt": "2026-12-05T15:44:46.048+08:00"
+        },
+        {
+          "requestId": "req_6b9ba388235d",
+          "eventType": "GUARD_APPLIED",
+          "success": true,
+          "durationMs": 0,
+          "errorCode": null,
+          "detail": {
+            "action": "BLOCKED",
+            "strategy": "block",
+            "overridden": true,
+            "blockThreshold": 0.3,
+            "unsupportedRatio": 0.5
+          },
+          "createdAt": "2026-12-05T15:44:46.051+08:00"
+        },
+        {
+          "requestId": "req_6b9ba388235d",
+          "eventType": "REQUEST_COMPLETED",
+          "success": true,
+          "durationMs": 26,
+          "errorCode": null,
+          "detail": {
+            "action": "BLOCKED",
+            "totalMs": 26
+          },
+          "createdAt": "2026-12-05T15:44:46.066+08:00"
+        }
+      ]
+    },
+    "passed": true
+  }
+]

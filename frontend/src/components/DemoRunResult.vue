@@ -123,7 +123,7 @@ const auditLink = computed(() => `/audit?mode=${props.run.mode}`)
       />
 
       <el-card
-        v-else
+        v-if="!response"
         class="demo-no-response"
         shadow="never"
       >

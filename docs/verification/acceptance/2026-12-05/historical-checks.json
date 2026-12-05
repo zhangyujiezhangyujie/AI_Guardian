@@ -1,0 +1,71 @@
+{
+  "labels": 30,
+  "classBalance": {
+    "SUPPORTED": 15,
+    "INSUFFICIENT": 15
+  },
+  "humanReviewProvenance": {
+    "confirmedOn": "2026-11-19",
+    "reviewers": [
+      "成员2",
+      "成员3"
+    ],
+    "reportedBy": "成员3（用户）",
+    "source": "本对话用户明确确认",
+    "scope": "R01–R30全部结论、标签、引文及复核理由",
+    "decision": "全部认同，原标签与内容不变",
+    "method": "共同认可既有AI复核集；不声明独立标注或盲审"
+  },
+  "sourceHashesMatch": {
+    "knowledge-base/doc001_员工手册.md": true,
+    "knowledge-base/doc002_请假制度.md": true,
+    "knowledge-base/doc003_报销制度.md": true,
+    "knowledge-base/doc004_考勤制度.md": true,
+    "knowledge-base/doc005_员工福利规定.md": true,
+    "knowledge-base/doc006_产品价格说明.md": true,
+    "knowledge-base/doc007_产品售后政策.md": true,
+    "knowledge-base/doc008_内部操作规范.md": true
+  },
+  "historicalMetricsRecomputed": {
+    "matrix": {
+      "TN": 12,
+      "TP": 15,
+      "FP": 1
+    },
+    "outcomes": {
+      "MATCHED": 28,
+      "MISSING_EXTRACTION": 2
+    },
+    "alignedAccuracy": 0.9642857142857143,
+    "alignmentCoverage": 0.9333333333333333,
+    "strictCorrectOverAllExpected": 0.9
+  },
+  "historicalSummaryMatches": true,
+  "historicalPerformanceRecomputed": {
+    "none": {
+      "attempts": 20,
+      "meanMs": 2495.4249701,
+      "p50Ms": 2366.560801,
+      "p95Ms": 4642.3358,
+      "totalCalls": 20,
+      "matchesPublished": true
+    },
+    "per-claim": {
+      "attempts": 20,
+      "meanMs": 22107.1765251,
+      "p50Ms": 24009.1591,
+      "p95Ms": 50551.0906,
+      "totalCalls": 142,
+      "matchesPublished": true
+    },
+    "batch": {
+      "attempts": 20,
+      "meanMs": 16299.162789999998,
+      "p50Ms": 8340.4907,
+      "p95Ms": 38847.6204,
+      "totalCalls": 40,
+      "matchesPublished": true
+    }
+  },
+  "scope": "Historical performance predates injection classifier; not current-version end-to-end performance."
+}
