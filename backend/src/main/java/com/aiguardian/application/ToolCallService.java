@@ -75,6 +75,23 @@ public class ToolCallService {
         return run(request, user, () -> Optional.ofNullable(basis), injectionSuspected);
     }
 
+    /** 审计 detail.source：问答中由模型发起（v1.7）。 */
+    public static final String SOURCE_CHAT = "CHAT";
+
+    /**
+     * v1.7：问答主链路中由模型通过 function calling 发起的工具调用（契约 5.1、7.10）。
+     * basedOnRequestId 必须是本次问答的 requestId，审计事件与问答记在同一条时间线下；
+     * 写操作第 5 步按“回答中没有缺乏证据的结论”判断（{@link ToolGateway.Context#chatOrigin}）。
+     *
+     * @param basis 本次问答的核验报告（读操作在生成阶段调用，此时还没有报告，传 null 即可，网关不会读取）
+     * @param round 第几轮生成提出的调用
+     */
+    public ToolCallResult executeFromChat(ToolCallRequest request, String user, VerificationReport basis,
+                                          boolean injectionSuspected, int round) {
+        return run(request, user, () -> Optional.ofNullable(basis),
+                new ToolGateway.Context(false, injectionSuspected, true), round);
+    }
+
     /** 审计事件的 requestId：依据的问答 requestId，为空时用 toolCallId（契约 7.10）。 */
     static String auditId(String basedOnRequestId, String toolCallId) {
         return basedOnRequestId == null ? toolCallId : basedOnRequestId;
@@ -82,18 +99,30 @@ public class ToolCallService {
 
     private ToolCallResult run(ToolCallRequest request, String user,
                                Supplier<Optional<VerificationReport>> basis, boolean injectionSuspected) {
+        return run(request, user, basis, new ToolGateway.Context(false, injectionSuspected, false), null);
+    }
+
+    private ToolCallResult run(ToolCallRequest request, String user,
+                               Supplier<Optional<VerificationReport>> basis, ToolGateway.Context context,
+                               Integer round) {
         String toolCallId = IdGenerator.toolCallId();
         String auditId = auditId(request.getBasedOnRequestId(), toolCallId);
         OffsetDateTime createdAt = ShanghaiTime.now();
 
-        record(audit, auditId, AuditEventType.TOOL_CALL_REQUESTED, true, null, null, detail(
+        Map<String, Object> requested = detail(
                 "toolCallId", toolCallId,
                 "toolName", request.getToolName(),
                 "user", user,
-                "basedOnRequestId", request.getBasedOnRequestId()));
+                "basedOnRequestId", request.getBasedOnRequestId());
+        if (context.chatOrigin()) {
+            requested.put("source", SOURCE_CHAT);
+            requested.put("round", round);
+            requested.put("arguments", request.getArguments());
+        }
+        record(audit, auditId, AuditEventType.TOOL_CALL_REQUESTED, true, null, null, requested);
 
         long decideStart = System.nanoTime();
-        ToolDecisionOutcome outcome = gateway.decide(request, user, basis, false, injectionSuspected);
+        ToolDecisionOutcome outcome = gateway.decide(request, user, basis, context);
         record(audit, auditId, AuditEventType.TOOL_CALL_DECIDED, true, elapsedMs(decideStart), null, detail(
                 "toolCallId", toolCallId,
                 "decision", outcome.decision().name(),

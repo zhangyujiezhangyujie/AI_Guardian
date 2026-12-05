@@ -44,6 +44,8 @@
     "message" : "核验未完成，以下回答未经证据核验，请谨慎参考。",
     "unsupportedRatio" : null
   },
+  "user" : "user",
+  "toolCalls" : [ ],
   "timing" : {
     "retrievalMs" : 0,
     "generationMs" : 0,

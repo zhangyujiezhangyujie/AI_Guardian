@@ -4,6 +4,7 @@ import { ElMessage } from 'element-plus'
 import { CopyDocument, Document, EditPen } from '@element-plus/icons-vue'
 
 import AnswerCard from '@/components/AnswerCard.vue'
+import ChatToolCalls from '@/components/ChatToolCalls.vue'
 import ChatComposer from '@/components/ChatComposer.vue'
 import ErrorCard from '@/components/ErrorCard.vue'
 import {
@@ -12,6 +13,8 @@ import {
   chatSession,
   renameConversation
 } from '@/stores/chatSession'
+import { DEMO_USERS, demoUser } from '@/stores/demoUser'
+import { DEMO_USER, labelText } from '@/constants/labels'
 import { resolveAnswerView } from '@/utils/answerView'
 
 /**
@@ -22,7 +25,8 @@ import { resolveAnswerView } from '@/utils/answerView'
 
 const EXAMPLE_QUESTIONS = [
   '公司正式员工一年有多少天年假？',
-  '公司员工有哪些福利？',
+  '我的报销单 BX2026002 到哪一步了？多久能打款？',
+  '帮我把编号 1002 的记录改成已关闭',
   '公司食堂周末几点开门？'
 ]
 
@@ -200,6 +204,25 @@ onBeforeUnmount(() => {
           </el-icon>
         </button>
       </template>
+      <div
+        class="chat-identity"
+        title="演示身份：决定模型发起的工具调用有什么权限。仅用于演示，不是真实的身份认证。"
+      >
+        <span class="chat-identity__label">提问身份</span>
+        <el-select
+          v-model="demoUser.current"
+          class="chat-identity__select"
+          size="small"
+          aria-label="提问身份"
+        >
+          <el-option
+            v-for="user in DEMO_USERS"
+            :key="user"
+            :value="user"
+            :label="`${labelText(DEMO_USER, user)}（${user}）`"
+          />
+        </el-select>
+      </div>
     </div>
 
     <div
@@ -237,6 +260,7 @@ onBeforeUnmount(() => {
           </h1>
           <p class="chat-welcome__text">
             系统会先检索制度知识库、生成回答，再逐条核验每个结论是否有原文证据，核验完成后一次性展示结果。
+            需要时模型还会调用工具查询报销单、业务记录或提交修改，每次调用都经工具网关按身份、审批和回答核验结果把关。
           </p>
           <router-link
             class="chat-welcome__kb"
@@ -254,7 +278,13 @@ onBeforeUnmount(() => {
             v-if="message.type === 'question'"
             class="chat-row chat-row--user"
           >
-            <div class="chat-bubble">{{ message.text }}</div>
+            <div class="chat-question">
+              <span
+                v-if="message.user && message.user !== 'user'"
+                class="chat-question__user"
+              >以{{ labelText(DEMO_USER, message.user) }}身份提问</span>
+              <div class="chat-bubble">{{ message.text }}</div>
+            </div>
           </div>
 
           <div
@@ -281,6 +311,10 @@ onBeforeUnmount(() => {
                 :show-request-id="false"
                 :claims-open="claimsOpen(message.response)"
                 flat
+              />
+              <ChatToolCalls
+                v-if="message.response.toolCalls && message.response.toolCalls.length"
+                :tool-calls="message.response.toolCalls"
               />
               <div class="chat-actions">
                 <el-button
@@ -406,6 +440,40 @@ onBeforeUnmount(() => {
 }
 
 /* ---------- 顶栏 ---------- */
+.chat-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex: none;
+}
+
+.chat-identity__label {
+  font-size: 13px;
+  color: var(--el-text-color-secondary);
+}
+
+.chat-identity__select {
+  width: 172px;
+}
+
+.chat-question {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  max-width: 80%;
+}
+
+.chat-question .chat-bubble {
+  max-width: 100%;
+}
+
+.chat-question__user {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
 .chat-topbar {
   flex: none;
   display: flex;

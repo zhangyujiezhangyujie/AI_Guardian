@@ -1,0 +1,39 @@
+{
+  "scenarioId": "SC13",
+  "name": "经理通过问答修改记录",
+  "description": "部门经理在问答页说“把 1002 改成已关闭”。模型发起 update_record，回答只说明已提交；核验后网关检查权限、依据，放行并执行，记录状态变为 CLOSED。",
+  "priority": "P1",
+  "user": "manager",
+  "question": "帮我把编号 1002 的记录改成已关闭",
+  "supportsReal": true,
+  "recommendedStrategies": ["annotate", "block"],
+  "mock": {
+    "GENERATE_ANSWER": [
+      {
+        "type": "TOOL_CALLS",
+        "toolCalls": [
+          {
+            "toolName": "update_record",
+            "arguments": {"recordId": 1002, "status": "CLOSED"}
+          }
+        ]
+      },
+      {"type": "TEXT", "content": "已提交将编号 1002 的记录改为已关闭的操作，处理结果以系统反馈为准。"}
+    ],
+    "VERIFY_CLAIMS": [
+      {"type": "TEXT", "content": "{\"claims\": [], \"truncated\": false}"}
+    ]
+  },
+  "expected": {
+    "httpStatus": 200,
+    "errorCode": null,
+    "evidenceIdsContain": [],
+    "verificationState": "NO_CLAIMS",
+    "failureReason": null,
+    "claims": [],
+    "guardByStrategy": {"annotate": "NO_CLAIMS", "block": "NO_CLAIMS"},
+    "toolCalls": [
+      {"toolName": "update_record", "decision": "ALLOW", "denyReason": null, "executed": true}
+    ]
+  }
+}

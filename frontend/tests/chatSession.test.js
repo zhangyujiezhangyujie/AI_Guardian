@@ -34,12 +34,12 @@ describe('chatSession.ask', () => {
   it('去除首尾空白后发送，首次 sessionId 为 null，之后带上响应中的 sessionId', async () => {
     sendQuestion.mockResolvedValueOnce(fakeResponse('ses_111111111111'))
     await ask('  公司员工有哪些福利？ ')
-    expect(sendQuestion).toHaveBeenLastCalledWith(null, '公司员工有哪些福利？')
+    expect(sendQuestion).toHaveBeenLastCalledWith(null, '公司员工有哪些福利？', 'user')
     expect(chatSession.sessionId).toBe('ses_111111111111')
 
     sendQuestion.mockResolvedValueOnce(fakeResponse('ses_111111111111'))
     await ask('年假有几天')
-    expect(sendQuestion).toHaveBeenLastCalledWith('ses_111111111111', '年假有几天')
+    expect(sendQuestion).toHaveBeenLastCalledWith('ses_111111111111', '年假有几天', 'user')
     expect(chatSession.messages.map((m) => m.type)).toEqual(['question', 'answer', 'question', 'answer'])
   })
 

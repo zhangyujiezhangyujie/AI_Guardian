@@ -28,6 +28,8 @@
     "message" : null,
     "unsupportedRatio" : null
   },
+  "user" : "user",
+  "toolCalls" : [ ],
   "timing" : {
     "retrievalMs" : 0,
     "generationMs" : null,

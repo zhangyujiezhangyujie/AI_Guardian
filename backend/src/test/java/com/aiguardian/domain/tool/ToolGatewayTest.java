@@ -234,4 +234,74 @@ class ToolGatewayTest {
                 Map.of("recordId", 1002, "status", "ARCHIVED"), BASIS), "admin", () -> Optional.of(supported), true, true);
         assertEquals(ToolDecision.ALLOW, outcome.decision());
     }
+
+    // ---- v1.7：读工具、归属检查、问答发起的写操作 ----
+
+    private final java.util.Map<String, com.aiguardian.domain.model.Reimbursement> forms = java.util.Map.of(
+            "BX2026002", com.aiguardian.domain.model.Reimbursement.builder().reimbursementId("BX2026002")
+                    .applicant("user").status("APPROVED").build(),
+            "BX2026005", com.aiguardian.domain.model.Reimbursement.builder().reimbursementId("BX2026005")
+                    .applicant("manager").status("SUBMITTED").build());
+
+    private final ToolGateway full = new ToolGateway(properties, new ToolCatalog(), records,
+            id -> Optional.ofNullable(forms.get(id)));
+
+    @Test
+    void ownerScopedUserCanOnlyQueryOwnRecordsAndForms() {
+        assertEquals(ToolDecision.ALLOW, full.decide(new ToolCallRequest("query_reimbursement",
+                Map.of("reimbursementId", "BX2026002"), null), "user", Optional::empty).decision());
+        ToolDecisionOutcome other = full.decide(new ToolCallRequest("query_reimbursement",
+                Map.of("reimbursementId", "BX2026005"), null), "user", Optional::empty);
+        assertEquals(ToolDenyReason.NOT_OWNER, other.denyReason());
+        assertEquals("当前用户只能查询或操作自己名下的记录，已拒绝。", other.message());
+        assertEquals(ToolDecision.ALLOW, full.decide(new ToolCallRequest("query_record",
+                Map.of("recordId", 1001), null), "user", Optional::empty).decision());
+        assertEquals(ToolDenyReason.NOT_OWNER, full.decide(new ToolCallRequest("query_record",
+                Map.of("recordId", 1003), null), "user", Optional::empty).denyReason());
+        // 经理不受归属限制
+        assertEquals(ToolDecision.ALLOW, full.decide(new ToolCallRequest("query_reimbursement",
+                Map.of("reimbursementId", "BX2026002"), null), "manager", Optional::empty).decision());
+    }
+
+    @Test
+    void missingFormOrBadFormIdIsDenied() {
+        assertEquals(ToolDenyReason.RECORD_NOT_FOUND, full.decide(new ToolCallRequest("query_reimbursement",
+                Map.of("reimbursementId", "BX2026999"), null), "manager", Optional::empty).denyReason());
+        assertEquals(ToolDenyReason.INVALID_ARGUMENTS, full.decide(new ToolCallRequest("query_reimbursement",
+                Map.of("reimbursementId", "2026002"), null), "manager", Optional::empty).denyReason());
+        // 没有报销单仓库（v1.6 构造方式）时一律视为不存在
+        assertEquals(ToolDenyReason.RECORD_NOT_FOUND, decide("manager", "query_reimbursement",
+                Map.of("reimbursementId", "BX2026002")).denyReason());
+    }
+
+    @Test
+    void chatOriginWriteOnlyNeedsNoUnsupportedClaims() {
+        ToolCallRequest close = new ToolCallRequest("update_record", Map.of("recordId", 1002, "status", "CLOSED"), BASIS);
+        VerificationReport noClaims = report(VerificationState.NO_CLAIMS);
+        ToolGateway.Context chat = new ToolGateway.Context(false, false, true);
+
+        // 纯操作请求：回答里没有可核验的结论，问答发起时放行，旧接口仍拒绝
+        assertEquals(ToolDecision.ALLOW, full.decide(close, "manager", () -> Optional.of(noClaims), chat).decision());
+        assertEquals(ToolDenyReason.UNVERIFIED_BASIS,
+                full.decide(close, "manager", () -> Optional.of(noClaims), ToolGateway.Context.DEFAULT).denyReason());
+
+        // 回答里有缺乏证据的结论、或核验失败：问答发起时同样拒绝
+        VerificationReport hallucinated = report(VerificationState.COMPLETED, ClaimStatus.SUPPORTED, ClaimStatus.INSUFFICIENT);
+        assertEquals(ToolDenyReason.UNVERIFIED_BASIS,
+                full.decide(close, "manager", () -> Optional.of(hallucinated), chat).denyReason());
+        assertEquals(ToolDenyReason.UNVERIFIED_BASIS,
+                full.decide(close, "manager", () -> Optional.of(report(VerificationState.FAILED)), chat).denyReason());
+        assertEquals(ToolDecision.ALLOW, full.decide(close, "manager",
+                () -> Optional.of(report(VerificationState.NO_EVIDENCE)), chat).decision());
+    }
+
+    @Test
+    void readToolsNeverConsultTheBasis() {
+        AtomicInteger lookups = new AtomicInteger();
+        full.decide(new ToolCallRequest("query_record", Map.of("recordId", 1001), BASIS), "user", () -> {
+            lookups.incrementAndGet();
+            return Optional.empty();
+        }, new ToolGateway.Context(false, true, true));
+        assertEquals(0, lookups.get());
+    }
 }

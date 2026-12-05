@@ -281,6 +281,9 @@ export function buildExchange(def, options = {}) {
     evidence,
     verification: hidden ? maskReport(report) : structuredClone(report),
     guard,
+    // 契约 v1.7：演示身份与模型发起的工具调用（Mock 默认无工具调用）
+    user: 'user',
+    toolCalls: [],
     timing,
     createdAt
   }

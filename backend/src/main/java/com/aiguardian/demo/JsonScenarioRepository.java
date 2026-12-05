@@ -101,6 +101,18 @@ public class JsonScenarioRepository implements ScenarioRepository {
         if (scenario.getExpected() == null || scenario.getExpected().getHttpStatus() <= 0) {
             throw new IllegalStateException("场景缺少 expected.httpStatus：" + fileName);
         }
+        if (scenario.getUser() != null && !DEMO_USERS.contains(scenario.getUser())) {
+            throw new IllegalStateException("场景 user 必须为 user、manager 或 admin：" + fileName);
+        }
+        scenario.getMock().values().stream().flatMap(java.util.List::stream)
+                .filter(response -> "TOOL_CALLS".equals(response.getType()))
+                .forEach(response -> {
+                    // 契约 10.9：TOOL_CALLS 是模拟模型提出的工具调用；真实模式下由模型自己决定是否调用
+                    if (response.getToolCalls() == null || response.getToolCalls().isEmpty()
+                            || response.getToolCalls().stream().anyMatch(call -> call.getToolName() == null)) {
+                        throw new IllegalStateException("TOOL_CALLS 响应需要非空的 toolCalls：" + fileName);
+                    }
+                });
         ScenarioToolCall toolCall = scenario.getToolCall();
         if (toolCall != null) {
             // 契约 10.7：工具调用属于模拟的模型输出，真实模式不支持

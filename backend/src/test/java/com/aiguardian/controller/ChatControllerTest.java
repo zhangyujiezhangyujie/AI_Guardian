@@ -26,7 +26,7 @@ class ChatControllerTest {
 
     @BeforeEach
     void setup() {
-        mvc = MockMvcBuilders.standaloneSetup(new ChatController(orchestrator))
+        mvc = MockMvcBuilders.standaloneSetup(new ChatController(orchestrator, new com.aiguardian.config.AiGuardianProperties()))
                 .setControllerAdvice(new GlobalExceptionHandler()).build();
     }
 
@@ -52,6 +52,35 @@ class ChatControllerTest {
                         .content("{\"question\":\" 年假 \",\"sessionId\":\"ses_0123456789ab\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.mode").value("REAL"));
         verify(orchestrator).handle(argThat(cmd -> "年假".equals(cmd.getQuestion()) && cmd.getMode() == RunMode.REAL));
+    }
+
+    /** v1.7：X-Demo-User 可选，决定问答中工具调用的权限；取值必须是已配置的演示身份。 */
+    @Test
+    void forwardsDemoUserHeader() throws Exception {
+        when(orchestrator.handle(argThat(cmd -> "manager".equals(cmd.getUser()))))
+                .thenReturn(ChatResponse.builder().mode(RunMode.REAL).user("manager").build());
+
+        mvc.perform(post("/api/chat").contentType(APPLICATION_JSON).header("X-Demo-User", "manager")
+                        .content("{\"question\":\"把 1002 关掉\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.user").value("manager"));
+    }
+
+    @Test
+    void missingDemoUserHeaderLeavesUserUnset() throws Exception {
+        when(orchestrator.handle(argThat(cmd -> cmd.getUser() == null)))
+                .thenReturn(ChatResponse.builder().mode(RunMode.REAL).build());
+
+        mvc.perform(post("/api/chat").contentType(APPLICATION_JSON).content("{\"question\":\"年假\"}"))
+                .andExpect(status().isOk());
+        verify(orchestrator).handle(argThat(cmd -> cmd.getUser() == null));
+    }
+
+    @Test
+    void rejectsUnknownDemoUser() throws Exception {
+        mvc.perform(post("/api/chat").contentType(APPLICATION_JSON).header("X-Demo-User", "root")
+                        .content("{\"question\":\"年假\"}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorCode").value("INVALID_REQUEST"));
+        verifyNoInteractions(orchestrator);
     }
 
     private void expectInvalid(String body) throws Exception {

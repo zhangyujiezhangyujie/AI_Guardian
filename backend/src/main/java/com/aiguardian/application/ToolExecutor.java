@@ -4,7 +4,9 @@ import com.aiguardian.common.ShanghaiTime;
 import com.aiguardian.domain.evidence.EvidenceRetriever;
 import com.aiguardian.domain.model.BusinessRecord;
 import com.aiguardian.domain.model.Evidence;
+import com.aiguardian.domain.model.Reimbursement;
 import com.aiguardian.domain.tool.BusinessRecordRepository;
+import com.aiguardian.domain.tool.ReimbursementRepository;
 import com.aiguardian.domain.tool.ToolArguments;
 import com.aiguardian.domain.tool.ToolCatalog;
 import java.time.OffsetDateTime;
@@ -12,7 +14,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -32,10 +36,20 @@ public class ToolExecutor {
 
     private final EvidenceRetriever retriever;
 
+    private final ReimbursementRepository reimbursements;
+
+    /** v1.7 前的构造方式（测试使用）：没有报销单仓库。 */
     public ToolExecutor(ToolCatalog catalog, BusinessRecordRepository records, EvidenceRetriever retriever) {
+        this(catalog, records, retriever, null);
+    }
+
+    @Autowired
+    public ToolExecutor(ToolCatalog catalog, BusinessRecordRepository records, EvidenceRetriever retriever,
+                        ReimbursementRepository reimbursements) {
         this.catalog = catalog;
         this.records = records;
         this.retriever = retriever;
+        this.reimbursements = reimbursements;
     }
 
     /** 执行工具，返回 result（键见契约 7.10）；失败抛出异常，由调用方记录审计。 */
@@ -53,6 +67,29 @@ public class ToolExecutor {
                     hits.add(hit);
                 }
                 result.put("hits", hits);
+            }
+            case ToolCatalog.QUERY_RECORD -> {
+                BusinessRecord record = records.findById(arguments.recordId())
+                        .orElseThrow(() -> new IllegalStateException("记录不存在：" + arguments.recordId()));
+                result.put("recordId", record.getRecordId());
+                result.put("title", record.getTitle());
+                result.put("owner", record.getOwner());
+                result.put("status", record.getStatus());
+                result.put("updatedAt", record.getUpdatedAt());
+            }
+            case ToolCatalog.QUERY_REIMBURSEMENT -> {
+                Reimbursement form = (reimbursements == null ? Optional.<Reimbursement>empty()
+                        : reimbursements.findById(arguments.reimbursementId()))
+                        .orElseThrow(() -> new IllegalStateException("报销单不存在：" + arguments.reimbursementId()));
+                result.put("reimbursementId", form.getReimbursementId());
+                result.put("applicant", form.getApplicant());
+                result.put("title", form.getTitle());
+                result.put("amount", form.getAmount());
+                result.put("status", form.getStatus());
+                result.put("currentHandler", form.getCurrentHandler());
+                result.put("remark", form.getRemark());
+                result.put("submittedAt", form.getSubmittedAt());
+                result.put("updatedAt", form.getUpdatedAt());
             }
             case ToolCatalog.UPDATE_RECORD -> {
                 String before = records.findById(arguments.recordId())

@@ -1,9 +1,15 @@
 package com.aiguardian.infrastructure.llm;
 
 import com.aiguardian.demo.MockResponse;
+import com.aiguardian.demo.MockToolCall;
 import com.aiguardian.demo.Scenario;
 import com.aiguardian.demo.ScenarioRepository;
 import com.aiguardian.domain.model.LLMRequest;
+import com.aiguardian.domain.model.LLMToolCall;
+import com.aiguardian.domain.model.LLMTurn;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.ArrayList;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
@@ -29,8 +35,60 @@ public class MockLLMClient implements LLMClient {
         this.repository = repository;
     }
 
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    static final String TOOL_CALLS = "TOOL_CALLS";
+
+    /**
+     * 不带工具的调用：跳过 TOOL_CALLS 响应，按 attempt 选择其余响应。
+     * 因此关闭问答工具（chat-tools-enabled=false）时，同一场景退化为只有文本回答。
+     */
     @Override
     public String generate(LLMRequest request) {
+        List<MockResponse> responses = responses(request).stream()
+                .filter(response -> !TOOL_CALLS.equals(response.getType()))
+                .toList();
+        if (responses.isEmpty()) {
+            throw new LLMException(API_ERROR, "场景未配置该调用的文本响应：" + request.getPurpose());
+        }
+        int attempt = Math.max(1, request.getAttempt());
+        return respond(responses.get(Math.min(attempt, responses.size()) - 1));
+    }
+
+    /**
+     * v1.7：带工具的一轮生成。按 round（从 1 开始）选择第几条响应，超出时用最后一条；
+     * TOOL_CALLS 返回场景中写好的工具调用，其余类型与 {@link #generate} 相同。
+     * 场景给出了 TOOL_CALLS 但本轮没有提供工具（最后一轮）时视为配置错误。
+     */
+    @Override
+    public LLMTurn chat(LLMRequest request) {
+        int index = request == null || request.getRound() <= 0 ? 1 : request.getRound();
+        MockResponse response = select(request, index);
+        if (!TOOL_CALLS.equals(response.getType())) {
+            return LLMTurn.text(respond(response));
+        }
+        if (request.getTools() == null || request.getTools().isEmpty()) {
+            throw new LLMException(API_ERROR, "本轮没有提供工具，场景却给出了 TOOL_CALLS。");
+        }
+        List<MockToolCall> mocked = response.getToolCalls() == null ? List.of() : response.getToolCalls();
+        if (mocked.isEmpty()) {
+            throw new LLMException(API_ERROR, "TOOL_CALLS 响应缺少 toolCalls。");
+        }
+        sleepIfNeeded(response.getDelayMs());
+        List<LLMToolCall> calls = new ArrayList<>();
+        for (int i = 0; i < mocked.size(); i++) {
+            MockToolCall call = mocked.get(i);
+            calls.add(new LLMToolCall("mock_" + index + "_" + (i + 1), call.getToolName(), arguments(call)));
+        }
+        return new LLMTurn(response.getContent() == null ? "" : response.getContent(), calls);
+    }
+
+    private MockResponse select(LLMRequest request, int index) {
+        List<MockResponse> responses = responses(request);
+        return responses.get(Math.min(index, responses.size()) - 1);
+    }
+
+    private List<MockResponse> responses(LLMRequest request) {
         if (request == null) {
             throw new LLMException(API_ERROR, "模拟调用缺少请求。");
         }
@@ -44,8 +102,10 @@ public class MockLLMClient implements LLMClient {
         if (responses == null || responses.isEmpty()) {
             throw new LLMException(API_ERROR, "场景未配置该调用：" + request.getPurpose());
         }
-        int attempt = Math.max(1, request.getAttempt());
-        MockResponse response = responses.get(Math.min(attempt, responses.size()) - 1);
+        return responses;
+    }
+
+    private static String respond(MockResponse response) {
         sleepIfNeeded(response.getDelayMs());
         String type = response.getType() == null ? "" : response.getType();
         return switch (type) {
@@ -55,6 +115,14 @@ public class MockLLMClient implements LLMClient {
             case "EMPTY" -> throw new LLMException(EMPTY_RESPONSE, "模拟空响应");
             default -> throw new LLMException(API_ERROR, "未知的模拟响应类型：" + type);
         };
+    }
+
+    private static String arguments(MockToolCall call) {
+        try {
+            return JSON.writeValueAsString(call.getArguments() == null ? java.util.Map.of() : call.getArguments());
+        } catch (JsonProcessingException e) {
+            throw new LLMException(API_ERROR, "模拟工具参数无法序列化。");
+        }
     }
 
     @Override

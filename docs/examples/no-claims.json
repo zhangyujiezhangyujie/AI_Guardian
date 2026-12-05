@@ -44,6 +44,8 @@
     "message" : "回答中没有需要核验的事实性结论。",
     "unsupportedRatio" : null
   },
+  "user" : "user",
+  "toolCalls" : [ ],
   "timing" : {
     "retrievalMs" : 0,
     "generationMs" : 0,

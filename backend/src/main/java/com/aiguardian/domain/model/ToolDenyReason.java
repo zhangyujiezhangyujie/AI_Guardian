@@ -6,6 +6,8 @@ public enum ToolDenyReason {
     PERMISSION_DENIED,
     INVALID_ARGUMENTS,
     RECORD_NOT_FOUND,
+    /** v1.7：owner-scoped 角色访问不属于自己的记录或报销单。 */
+    NOT_OWNER,
     BASIS_NOT_FOUND,
     UNVERIFIED_BASIS
 }

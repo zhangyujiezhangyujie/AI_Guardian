@@ -4,6 +4,17 @@ import com.aiguardian.domain.injection.LLMInjectionClassifier;
 import com.aiguardian.domain.injection.PromptInjectionGuard;
 import com.aiguardian.domain.injection.RuleBasedInjectionDetector;
 import com.aiguardian.application.ChatCommand;
+import com.aiguardian.application.ChatToolAgent;
+import com.aiguardian.application.ToolCallService;
+import com.aiguardian.application.ToolExecutor;
+import com.aiguardian.domain.tool.ToolCatalog;
+import com.aiguardian.domain.tool.ToolGateway;
+import com.aiguardian.infrastructure.persistence.JdbcApprovalRepository;
+import com.aiguardian.infrastructure.persistence.JdbcBusinessRecordRepository;
+import com.aiguardian.infrastructure.persistence.JdbcReimbursementRepository;
+import com.aiguardian.tool.H2MockBusinessDatabase;
+import java.util.Optional;
+import org.springframework.jdbc.core.JdbcTemplate;
 import com.aiguardian.application.ChatOrchestratorImpl;
 import com.aiguardian.audit.AuditService;
 import com.aiguardian.common.BusinessException;
@@ -64,20 +75,32 @@ class ScenarioReplayRegressionTest {
                     annotate, new BlockOutputGuard(annotate)));
             RecordingAuditService audit = new RecordingAuditService();
             ScenarioExpectationChecker checker = new DefaultScenarioExpectationChecker();
+            // v1.7：问答中的工具调用走真实网关，模拟业务数据在 H2 中
+            JdbcTemplate jdbc = H2MockBusinessDatabase.create();
+            ToolCatalog catalog = new ToolCatalog();
+            JdbcBusinessRecordRepository records = new JdbcBusinessRecordRepository(jdbc);
+            JdbcReimbursementRepository reimbursements = new JdbcReimbursementRepository(jdbc);
+            ToolCallService tools = new ToolCallService(
+                    new ToolGateway(properties, catalog, records, reimbursements),
+                    new ToolExecutor(catalog, records, retriever, reimbursements),
+                    new JdbcApprovalRepository(jdbc, json), requestId -> Optional.empty(), audit, properties);
+            ChatToolAgent agent = new ChatToolAgent(properties, catalog, tools, mockLLM, retriever, json);
 
             for (Scenario scenario : scenarios.findAll()) {
                 for (String strategy : strategiesToReplay(scenario)) {
                     audit.reset();
+                    H2MockBusinessDatabase.reset(jdbc);
                     ChatResponse response = null;
                     int httpStatus = 200;
                     String errorCode = null;
                     try {
                         response = orchestrator(properties, retriever, mockLLM, verifier,
-                                citationValidator, guards, audit, json).handle(ChatCommand.builder()
+                                citationValidator, guards, audit, json, agent).handle(ChatCommand.builder()
                                 .question(scenario.getQuestion())
                                 .mode(RunMode.MOCK)
                                 .scenarioId(scenario.getScenarioId())
                                 .guardStrategyOverride(strategy)
+                                .user(scenario.getUser())
                                 .build());
                     } catch (BusinessException e) {
                         httpStatus = e.getErrorCode().getHttpStatus().value();
@@ -88,6 +111,12 @@ class ScenarioReplayRegressionTest {
                     assertTrue(result.checked(), scenario.getScenarioId() + " was not checked");
                     assertTrue(Boolean.TRUE.equals(result.passed()),
                             scenario.getScenarioId() + "/" + strategy + ": " + result.mismatches());
+                    if (response != null) {
+                        List<String> toolMismatches = ToolExpectationChecker.chatMismatches(
+                                scenario.getExpected().getToolCalls(), response.getToolCalls());
+                        assertTrue(toolMismatches.isEmpty(),
+                                scenario.getScenarioId() + "/" + strategy + ": " + toolMismatches);
+                    }
                     assertAuditOutcome(scenario, response, httpStatus, audit);
                 }
             }
@@ -103,11 +132,12 @@ class ScenarioReplayRegressionTest {
                                                       CitationValidator citationValidator,
                                                       OutputGuardRegistry guards,
                                                       AuditService audit,
-                                                      ObjectMapper json) {
+                                                      ObjectMapper json,
+                                                      ChatToolAgent agent) {
         return new ChatOrchestratorImpl(properties, retriever, mockLLM, List.of(verifier),
                 citationValidator, guards, audit, json,
                 new PromptInjectionGuard(new RuleBasedInjectionDetector(),
-                        new LLMInjectionClassifier(mockLLM, json, properties), properties));
+                        new LLMInjectionClassifier(mockLLM, json, properties), properties), agent);
     }
 
     private static void assertAuditOutcome(Scenario scenario, ChatResponse response, int httpStatus,
