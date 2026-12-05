@@ -124,6 +124,12 @@ describe('demoSession', () => {
 })
 
 describe('DemoRunResult', () => {
+  it('正常回答没有工具调用时不显示未返回回答提示', async () => {
+    const response = buildExchange(CASES.allSupported).response
+    mounted = await mount(DemoRunResult, { run: { strategy: null, mode: 'MOCK', data: { response, check: PASSED, toolCall: null }, error: null } })
+    expect(mounted.el.querySelector('.demo-no-response')).toBeNull()
+    expect(mounted.el.textContent).toContain('符合预期')
+  })
   it('符合预期 + AnswerCard', async () => {
     const response = buildExchange(CASES.blocked, { strategy: 'block', mode: 'MOCK', scenarioId: 'SC03' }).response
     mounted = await mount(DemoRunResult, { run: { strategy: 'block', mode: 'MOCK', data: { response, check: PASSED }, error: null }, showStrategy: true })
