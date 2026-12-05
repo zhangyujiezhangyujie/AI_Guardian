@@ -82,9 +82,29 @@ class Phase4PerformanceTest {
             LLMRequest request=invocation.getArgument(0); assertEquals(RunMode.REAL,request.getMode());
             var call=new LinkedHashMap<String,Object>(); calls.add(call); call.put("request",request);
             long start=System.nanoTime();
-            try { Object value=invocation.callRealMethod(); call.put("rawContent",value); return value; }
-            catch(LLMException e){call.put("failureType",e.getType().name());throw e;}
-            finally{call.put("elapsedMs",(System.nanoTime()-start)/1_000_000.0);}
+            try {
+                Object value=invocation.callRealMethod(); call.put("rawContent",value);
+                if (Boolean.getBoolean("acceptanceStopOnApiError") && String.valueOf(value).matches("(?is).*(余额不足|insufficient[ _]balance|insufficient[ _]quota).*")) {
+                    root.put("stoppedReason","MODEL_BALANCE_WARNING");
+                    throw new AssertionError("Balance warning: stopped real smoke test");
+                }
+                return value;
+            }
+            catch(LLMException e){
+                call.put("failureType",e.getType().name());
+                if (Boolean.getBoolean("acceptanceStopOnApiError") && e.getType()==LLMException.Type.API_ERROR) {
+                    root.put("stoppedReason","API_ERROR_STOPPED_BEFORE_NEXT_CALL");
+                    throw new AssertionError("API error: stopped real smoke test",e);
+                }
+                throw e;
+            }
+            finally{
+                call.put("elapsedMs",(System.nanoTime()-start)/1_000_000.0);
+                // Persist interrupted calls without adding per-call disk I/O to successful measurements.
+                if (root.containsKey("stoppedReason")) {
+                    root.put("lastObservedCalls",new ArrayList<>(calls)); save(out,root);
+                }
+            }
         }).when(real).generate(any());
         // Three bounded REAL probes also constitute one warmup for each arm. Every probe must
         // demonstrate retrieval, actual generation, verification/citations (B/C) and JDBC readback.

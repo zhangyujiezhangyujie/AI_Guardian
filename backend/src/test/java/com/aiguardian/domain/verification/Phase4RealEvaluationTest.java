@@ -66,8 +66,22 @@ class Phase4RealEvaluationTest {
                 var attempt=new LinkedHashMap<String,Object>(); attempts.add(attempt);
                 attempt.put("request",request); // prompts contain only unlabelled input and evidence
                 long start=System.nanoTime();
-                try { String raw=real.generate(request); attempt.put("rawContent",raw); return raw; }
-                catch(LLMException e){ attempt.put("failureType",e.getType().name()); throw e; }
+                try {
+                    String raw=real.generate(request); attempt.put("rawContent",raw);
+                    if (Boolean.getBoolean("acceptanceStopOnApiError") && raw.matches("(?is).*(余额不足|insufficient[ _]balance|insufficient[ _]quota).*")) {
+                        root.put("stoppedReason","MODEL_BALANCE_WARNING");
+                        throw new AssertionError("Balance warning: stopped real evaluation");
+                    }
+                    return raw;
+                }
+                catch(LLMException e){
+                    attempt.put("failureType",e.getType().name());
+                    if (Boolean.getBoolean("acceptanceStopOnApiError") && e.getType()==LLMException.Type.API_ERROR) {
+                        root.put("stoppedReason","API_ERROR_STOPPED_BEFORE_NEXT_CALL");
+                        throw new AssertionError("API error: stopped real evaluation to avoid further calls",e);
+                    }
+                    throw e;
+                }
                 finally {
                     attempt.put("elapsedMs",(System.nanoTime()-start)/1_000_000.0);
                     try { save(out,root); } catch(Exception e){throw new IllegalStateException("Cannot persist experiment record",e);}
