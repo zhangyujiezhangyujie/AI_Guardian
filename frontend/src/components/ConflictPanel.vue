@@ -7,6 +7,11 @@ defineProps({
   conflicts: {
     type: Array,
     required: true
+  },
+  // 收进提示列表时只显示内容，不要标题和外框
+  bare: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -14,8 +19,14 @@ const emit = defineEmits(['open-evidence'])
 </script>
 
 <template>
-  <div class="conflict-panel">
-    <div class="conflict-panel__title">
+  <div
+    class="conflict-panel"
+    :class="{ 'conflict-panel--bare': bare }"
+  >
+    <div
+      v-if="!bare"
+      class="conflict-panel__title"
+    >
       资料之间存在不一致
     </div>
     <div
@@ -23,7 +34,10 @@ const emit = defineEmits(['open-evidence'])
       :key="index"
       class="conflict-panel__item"
     >
-      <div class="conflict-panel__topic">
+      <div
+        v-if="!bare"
+        class="conflict-panel__topic"
+      >
         {{ conflict.topic }}
       </div>
       <ul class="conflict-panel__sides">
@@ -54,6 +68,12 @@ const emit = defineEmits(['open-evidence'])
   background-color: var(--el-color-warning-light-9);
   font-size: 14px;
   line-height: 1.7;
+}
+
+.conflict-panel--bare {
+  padding: 0;
+  border: none;
+  background: none;
 }
 
 .conflict-panel__title {

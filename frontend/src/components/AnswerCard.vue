@@ -9,6 +9,7 @@ import EvidenceDrawer from './EvidenceDrawer.vue'
 import TimingBar from './TimingBar.vue'
 import ConflictPanel from './ConflictPanel.vue'
 import InjectionNotice from './InjectionNotice.vue'
+import AnswerNotices from './AnswerNotices.vue'
 import { VERIFICATION_FAILURE_REASON, labelText } from '@/constants/labels'
 import { resolveAnswerView } from '@/utils/answerView'
 
@@ -40,6 +41,11 @@ const props = defineProps({
   },
   // v1.8：问答页显示注入隔离提示；演示页已有自己的注入提示，默认不显示
   showInjection: {
+    type: Boolean,
+    default: false
+  },
+  // 问答页：注入、资料冲突等提示收进回答下方的可展开列表，默认收起
+  collapseNotices: {
     type: Boolean,
     default: false
   }
@@ -109,7 +115,7 @@ function openEvidence(claim) {
     />
 
     <InjectionNotice
-      v-if="showInjection"
+      v-if="showInjection && !collapseNotices"
       :injection="response.injection"
       @open-evidence="openEvidence"
     />
@@ -159,8 +165,15 @@ function openEvidence(claim) {
       />
     </div>
 
+    <AnswerNotices
+      v-if="collapseNotices"
+      :injection="showInjection ? response.injection : null"
+      :conflicts="view.showClaims ? conflicts : []"
+      @open-evidence="openEvidence"
+    />
+
     <ConflictPanel
-      v-if="view.showClaims && conflicts.length > 0"
+      v-if="!collapseNotices && view.showClaims && conflicts.length > 0"
       :conflicts="conflicts"
       @open-evidence="openEvidence"
     />
@@ -219,10 +232,10 @@ function openEvidence(claim) {
 }
 
 .answer-card--flat .answer-card__claims {
-  border: 1px solid var(--el-border-color-light);
+  border: 1px solid var(--el-border-color-lighter);
   border-radius: 12px;
   overflow: hidden;
-  background-color: var(--el-bg-color);
+  background-color: transparent;
 }
 
 .answer-card--flat .answer-card__claims :deep(.el-collapse-item__header),
@@ -233,7 +246,11 @@ function openEvidence(claim) {
 
 .answer-card--flat .answer-card__claims :deep(.el-collapse-item__header) {
   font-weight: 500;
-  color: var(--el-text-color-regular);
+  color: var(--el-text-color-secondary);
+}
+
+.answer-card--flat .answer-card__claims :deep(.el-collapse-item__wrap) {
+  border-bottom: none;
 }
 
 .answer-card__meta {
