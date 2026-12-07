@@ -68,7 +68,7 @@ class ChatOrchestratorImplTest {
 
     @Test
     void emptyRetrievalSkipsModelCalls() {
-        when(retriever.retrieve("年假？", 3)).thenReturn(List.of());
+        when(retriever.retrieve("年假？", 6)).thenReturn(List.of());
 
         var response = orchestrator.handle(command);
 
@@ -80,7 +80,7 @@ class ChatOrchestratorImplTest {
 
     @Test
     void generationErrorSavesRequestAndExposes502() {
-        when(retriever.retrieve("年假？", 3)).thenReturn(evidence);
+        when(retriever.retrieve("年假？", 6)).thenReturn(evidence);
         when(llm.generate(any())).thenThrow(new LLMException(LLMException.Type.API_ERROR));
 
         var failure = catchThrowableOfType(() -> orchestrator.handle(command), BusinessException.class);
@@ -103,7 +103,7 @@ class ChatOrchestratorImplTest {
     @Test
     void failedVerificationSkipsCitationAndHidesAnswerInBlockMode() {
         command.setGuardStrategyOverride("block");
-        when(retriever.retrieve("年假？", 3)).thenReturn(evidence);
+        when(retriever.retrieve("年假？", 6)).thenReturn(evidence);
         when(llm.generate(any())).thenReturn("未经核验");
         when(verifier.verify(any())).thenAnswer(call -> VerificationReport.builder().answer("未经核验")
                 .verificationState(VerificationState.FAILED).failureReason(VerificationFailureReason.LLM_TIMEOUT)
@@ -121,7 +121,7 @@ class ChatOrchestratorImplTest {
     void blockedResponseRedactsOnlyTheCopy() {
         command.setGuardStrategyOverride("block");
         command.setBlockThresholdOverride(0.3);
-        when(retriever.retrieve("年假？", 3)).thenReturn(evidence);
+        when(retriever.retrieve("年假？", 6)).thenReturn(evidence);
         when(llm.generate(any())).thenReturn("交通补贴");
         var claim = ClaimVerification.builder().claim("补贴").originalText("交通补贴").startIndex(0).endIndex(4)
                 .status(ClaimStatus.INSUFFICIENT).build();
@@ -148,7 +148,7 @@ class ChatOrchestratorImplTest {
 
     @Test
     void auditErrorsDoNotChangeTheResponse() {
-        when(retriever.retrieve("年假？", 3)).thenReturn(List.of());
+        when(retriever.retrieve("年假？", 6)).thenReturn(List.of());
         doThrow(new IllegalStateException()).when(audit).record(any());
         doThrow(new IllegalStateException()).when(audit).saveRequestRecord(any());
 
@@ -158,7 +158,7 @@ class ChatOrchestratorImplTest {
     @Test
     void noneOverrideSkipsVerificationForRealPerformanceRuns() {
         command.setVerifierOverride("none");
-        when(retriever.retrieve("年假？", 3)).thenReturn(evidence);
+        when(retriever.retrieve("年假？", 6)).thenReturn(evidence);
         when(llm.generate(any())).thenReturn("年假为15天。");
 
         var response = orchestrator.handle(command);

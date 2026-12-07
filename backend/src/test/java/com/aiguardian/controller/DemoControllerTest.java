@@ -100,7 +100,7 @@ class DemoControllerTest {
     void listsScenariosWithoutMockOrExpected() throws Exception {
         mockMvc.perform(get("/api/demo/scenarios"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(15))
+                .andExpect(jsonPath("$.length()").value(16))
                 .andExpect(jsonPath("$[0].scenarioId").value("SC01"))
                 .andExpect(jsonPath("$[0].name").value("完整证据支持"))
                 .andExpect(jsonPath("$[0].question").value("公司正式员工一年有多少天年假？"))
@@ -182,6 +182,19 @@ class DemoControllerTest {
                     .andExpect(jsonPath("$.toolCall.record.status").value("OPEN"));
         }
         org.junit.jupiter.api.Assertions.assertEquals(0, records.writes());
+    }
+
+    /** v1.8 SC16：两条结论都有证据，但《员工手册》与《请假制度》对审批人说法不一致，提示条改为冲突说明。 */
+    @Test
+    void sc16ShowsConflictBetweenDocuments() throws Exception {
+        mockMvc.perform(post("/api/demo/run").contentType(APPLICATION_JSON)
+                        .content("{\"scenarioId\":\"SC16\",\"mode\":\"MOCK\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.check.passed").value(true))
+                .andExpect(jsonPath("$.response.verification.insufficientClaims").value(0))
+                .andExpect(jsonPath("$.response.verification.conflicts.length()").value(1))
+                .andExpect(jsonPath("$.response.verification.conflicts[0].items[1].documentTitle").value("请假制度"))
+                .andExpect(jsonPath("$.response.guard.message").value(org.hamcrest.Matchers.containsString("资料之间存在不一致")));
     }
 
     /** v1.6 SC11：规则没命中，大模型分类判为注入，同样升级为审批。 */

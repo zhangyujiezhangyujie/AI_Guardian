@@ -14,6 +14,8 @@ public class AnnotateOutputGuard implements OutputGuard {
     static final String TRUNCATED = "回答包含的结论较多，仅核验了前 8 条，其余内容未经核验。";
     static final String FAILED_VISIBLE = "核验未完成，以下回答未经证据核验，请谨慎参考。";
     static final String FAILED_HIDDEN = "核验未完成，为避免输出未经核验的内容，系统已暂停展示回答。";
+    /** 契约 v1.8：结论都有证据，但资料之间有不一致。 */
+    static final String CONFLICT = "回答中的结论均能在知识库中找到出处，但资料之间存在不一致，请核对下方列出的原文。";
     static final String NO_CLAIMS = "回答中没有需要核验的事实性结论。";
     static final String BLOCKED = "当前回答中有较多结论缺乏充分证据，系统已限制输出，请核对原始资料。";
 
@@ -37,7 +39,10 @@ public class AnnotateOutputGuard implements OutputGuard {
         if (report.isTruncated()) {
             return TRUNCATED;
         }
-        return report.getInsufficientClaims() == 0 ? ALL_SUPPORTED : INSUFFICIENT;
+        if (report.getInsufficientClaims() > 0) {
+            return INSUFFICIENT;
+        }
+        return report.getConflicts() == null || report.getConflicts().isEmpty() ? ALL_SUPPORTED : CONFLICT;
     }
 
     static GuardResult result(VerificationReport report, GuardPolicy policy, GuardAction action,

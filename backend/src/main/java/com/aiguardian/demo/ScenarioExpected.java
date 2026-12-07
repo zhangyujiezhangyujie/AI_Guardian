@@ -26,4 +26,6 @@ public class ScenarioExpected {
     private ExpectedInjection injection;
     /** v1.7，可空：对问答中模型发起的工具调用（response.toolCalls）的期望，按顺序比对（契约 10.9）。 */
     private List<ExpectedChatToolCall> toolCalls;
+    /** v1.8，可空：对资料冲突的期望（契约 10.10）。 */
+    private ExpectedConflicts conflicts;
 }

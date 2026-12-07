@@ -38,4 +38,16 @@ class AnnotateOutputGuardTest {
         }
         assertThat(result.getUnsupportedRatio()).isEqualTo(ratio);
     }
+
+    /** 契约 v1.8：结论都有证据但资料之间不一致时，提示改为冲突说明，处理结果不变。 */
+    @org.junit.jupiter.api.Test
+    void conflictsChangeMessageButNotAction() {
+        var report = VerificationReport.builder().answer("原始回答").verificationState(VerificationState.COMPLETED)
+                .unsupportedRatio(0.0).insufficientClaims(0)
+                .conflicts(new java.util.ArrayList<>(java.util.List.of(com.aiguardian.domain.model.EvidenceConflict.builder()
+                        .topic("年假天数").build()))).build();
+        var result = guard.evaluate(report, new GuardPolicy(guard.name(), 0.5));
+        assertThat(result.getAction()).isEqualTo(GuardAction.ANNOTATED);
+        assertThat(result.getMessage()).isEqualTo("回答中的结论均能在知识库中找到出处，但资料之间存在不一致，请核对下方列出的原文。");
+    }
 }

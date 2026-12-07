@@ -31,6 +31,7 @@ public class DefaultScenarioExpectationChecker implements ScenarioExpectationChe
         compareClaims(expected.getClaims(), response, mismatches);
         compareGuard(expected.getGuardByStrategy(), response, mismatches);
         compareInjection(expected.getInjection(), response, mismatches);
+        compareConflicts(expected.getConflicts(), response, mismatches);
 
         return new ScenarioCheckResult(true, mismatches.isEmpty(), mismatches);
     }
@@ -146,6 +147,28 @@ public class DefaultScenarioExpectationChecker implements ScenarioExpectationChe
             for (String category : expected.getCategoriesContain()) {
                 if (!actual.contains(category)) {
                     mismatches.add("injection.categoriesContain 缺少 " + category);
+                }
+            }
+        }
+    }
+
+    /** v1.8（契约 10.10）：未配置 expected.conflicts 的场景不比对。 */
+    private static void compareConflicts(ExpectedConflicts expected, ChatResponse response, List<String> mismatches) {
+        if (expected == null) {
+            return;
+        }
+        List<com.aiguardian.domain.model.EvidenceConflict> conflicts =
+                response == null || response.getVerification() == null || response.getVerification().getConflicts() == null
+                        ? List.of() : response.getVerification().getConflicts();
+        if (expected.getCount() != null) {
+            compare("conflicts.count", expected.getCount(), conflicts.size(), mismatches);
+        }
+        if (expected.getEvidenceIdsContain() != null) {
+            Set<String> actual = new HashSet<>();
+            conflicts.forEach(c -> c.getItems().forEach(i -> actual.add(i.getEvidenceId())));
+            for (String id : expected.getEvidenceIdsContain()) {
+                if (!actual.contains(id)) {
+                    mismatches.add("conflicts.evidenceIdsContain 缺少 " + id);
                 }
             }
         }

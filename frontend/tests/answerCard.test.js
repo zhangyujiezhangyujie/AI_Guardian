@@ -96,4 +96,42 @@ describe('AnswerCard', () => {
     const { el } = await render('allSupported')
     expect(el.querySelector('.timing-bar').textContent).toContain('生成 3.8 秒')
   })
+  it('v1.8 资料冲突：提示条变黄，列出双方文档和原文', async () => {
+    const built = buildExchange(CASES.allSupported, { strategy: 'annotate' })
+    const response = structuredClone(built.response)
+    response.verification.conflicts = [{
+      topic: '年假天数',
+      items: [
+        { evidenceId: 'doc001_chunk02', documentTitle: '员工手册', quote: '正式员工每年享有15天带薪年假' },
+        { evidenceId: 'up002_chunk01', documentTitle: '年假补充说明', quote: '员工每年享有 5 天带薪年假。' }
+      ]
+    }]
+    mounted = await mount(AnswerCard, { response })
+    const el = mounted.el
+    expect(el.querySelector('.el-alert--warning')).not.toBeNull()
+    const panel = el.querySelector('.conflict-panel')
+    expect(panel.textContent).toContain('资料之间存在不一致')
+    expect(panel.textContent).toContain('年假天数')
+    expect(panel.textContent).toContain('《员工手册》')
+    expect(panel.textContent).toContain('《年假补充说明》')
+    expect(panel.textContent).toContain('员工每年享有 5 天带薪年假。')
+  })
+
+  it('v1.8 注入隔离提示：只在 showInjection 时显示，列出被隔离的片段', async () => {
+    const built = buildExchange(CASES.allSupported, { strategy: 'annotate' })
+    const response = structuredClone(built.response)
+    response.injection = {
+      detected: true,
+      questionFlagged: false,
+      quarantinedEvidenceIds: ['up001_chunk01'],
+      message: '有 1 个资料片段疑似包含提示词注入，已隔离，未用于生成和核验回答。'
+    }
+    mounted = await mount(AnswerCard, { response })
+    expect(mounted.el.querySelector('.injection-notice')).toBeNull()
+    mounted.unmount()
+    mounted = await mount(AnswerCard, { response, showInjection: true })
+    const notice = mounted.el.querySelector('.injection-notice')
+    expect(notice.textContent).toContain('已隔离')
+    expect(notice.querySelector('.injection-notice__id').textContent.trim()).toBe('up001_chunk01')
+  })
 })

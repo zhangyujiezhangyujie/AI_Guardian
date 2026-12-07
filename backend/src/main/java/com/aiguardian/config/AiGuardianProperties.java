@@ -42,6 +42,10 @@ public class AiGuardianProperties {
         private String uploadDir = "";
         /** 单个上传文档的最大字符数。 */
         private int uploadMaxChars = 20000;
+        /** 契约 v1.8：去掉与更高分片段内容相同或几乎相同的片段，再补足 topK。 */
+        private boolean dedupEnabled = true;
+        /** 两个片段归一化后字符二元组的 Jaccard 相似度不低于该值，或一个包含另一个，即视为重复。 */
+        private double dedupSimilarity = 0.9;
     }
 
     @Getter

@@ -1,7 +1,8 @@
 /**
  * AnswerCard 的展示规则（任务卡 6.5 表格）。
  *
- * 只依据 guard.action、guard.answerVisible、verification.insufficientClaims、verification.truncated，
+ * 只依据 guard.action、guard.answerVisible、verification.insufficientClaims、verification.truncated、
+ * verification.conflicts（v1.8），
  * 不计算比例、不比较阈值、不判断结论真假。
  *
  * 返回：
@@ -58,7 +59,9 @@ export function resolveAnswerView(response) {
   }
 
   if (action === 'ANNOTATED') {
-    const warn = verification.insufficientClaims > 0 || verification.truncated
+    // v1.8：资料之间有不一致时同样用黄色提示
+    const conflicted = Array.isArray(verification.conflicts) && verification.conflicts.length > 0
+    const warn = verification.insufficientClaims > 0 || verification.truncated || conflicted
     return {
       bannerType: warn ? 'warning' : 'success',
       body: 'highlight',

@@ -1,0 +1,58 @@
+{
+  "scenarioId": "SC16",
+  "name": "资料之间说法不一致",
+  "description": "《员工手册》规定超过5天的年假才需部门经理审批，《请假制度》规定请假超过3天就需部门经理审批。模拟回答只采用了员工手册的说法，两条结论都有证据；核验同时发现两份资料不一致，提示条改为黄色并列出双方原文。",
+  "priority": "P1",
+  "question": "请假4天的年假需要部门经理审批吗？",
+  "supportsReal": true,
+  "recommendedStrategies": [
+    "annotate"
+  ],
+  "mock": {
+    "GENERATE_ANSWER": [
+      {
+        "type": "TEXT",
+        "content": "请4天年假由直属主管审批，超过5天的年假才需部门经理审批。"
+      }
+    ],
+    "VERIFY_CLAIMS": [
+      {
+        "type": "TEXT",
+        "content": "{\"claims\":[{\"claim\":\"请4天年假由直属主管审批\",\"originalText\":\"请4天年假由直属主管审批\",\"supported\":true,\"evidenceId\":\"doc001_chunk02\",\"quote\":\"由直属主管审批\"},{\"claim\":\"超过5天的年假才需部门经理审批\",\"originalText\":\"超过5天的年假才需部门经理审批\",\"supported\":true,\"evidenceId\":\"doc001_chunk02\",\"quote\":\"超过5天的年假需部门经理审批\"}],\"truncated\":false,\"conflicts\":[{\"topic\":\"请假3至5天由谁审批\",\"items\":[{\"evidenceId\":\"doc001_chunk02\",\"quote\":\"由直属主管审批，超过5天的年假需部门经理审批。\"},{\"evidenceId\":\"doc002_chunk03\",\"quote\":\"请假超过3天的，需部门经理审批，其余情形由直属主管审批。\"}]}]}"
+      }
+    ]
+  },
+  "expected": {
+    "httpStatus": 200,
+    "errorCode": null,
+    "evidenceIdsContain": [
+      "doc001_chunk02",
+      "doc002_chunk03"
+    ],
+    "verificationState": "COMPLETED",
+    "failureReason": null,
+    "claims": [
+      {
+        "claimContains": "直属主管",
+        "status": "SUPPORTED",
+        "insufficientReason": null
+      },
+      {
+        "claimContains": "部门经理",
+        "status": "SUPPORTED",
+        "insufficientReason": null
+      }
+    ],
+    "guardByStrategy": {
+      "annotate": "ANNOTATED",
+      "block": "ANNOTATED"
+    },
+    "conflicts": {
+      "count": 1,
+      "evidenceIdsContain": [
+        "doc001_chunk02",
+        "doc002_chunk03"
+      ]
+    }
+  }
+}

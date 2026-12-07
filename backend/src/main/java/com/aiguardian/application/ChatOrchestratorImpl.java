@@ -6,6 +6,7 @@ import com.aiguardian.common.ErrorCode;
 import com.aiguardian.common.IdGenerator;
 import com.aiguardian.common.ShanghaiTime;
 import com.aiguardian.config.AiGuardianProperties;
+import com.aiguardian.domain.evidence.EvidenceDeduplicator;
 import com.aiguardian.domain.evidence.EvidenceRetriever;
 import com.aiguardian.domain.guard.OutputGuard;
 import com.aiguardian.domain.guard.OutputGuardRegistry;
@@ -155,17 +156,28 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
     }
 
     private void retrieve(Exchange exchange) {
-        int topK = properties.getRetrieval().getTopK();
+        var config = properties.getRetrieval();
+        int topK = config.getTopK();
+        List<String> duplicates = List.of();
         long started = System.nanoTime();
         try {
-            exchange.evidence = retriever.retrieve(exchange.command.getQuestion(), topK);
+            if (config.isDedupEnabled() && topK > 0) {
+                // 契约 v1.8：多取一倍，去掉重复片段后再截取 topK，避免副本挤掉其他资料
+                EvidenceDeduplicator.Result deduped = EvidenceDeduplicator.dedup(
+                        retriever.retrieve(exchange.command.getQuestion(), topK * 2), config.getDedupSimilarity(), topK);
+                exchange.evidence = deduped.kept();
+                duplicates = deduped.duplicates();
+            } else {
+                exchange.evidence = retriever.retrieve(exchange.command.getQuestion(), topK);
+            }
         } finally {
             exchange.timing.setRetrievalMs(elapsed(started));
         }
         record(exchange, RETRIEVAL_DONE, true, exchange.timing.getRetrievalMs(), null, details(
                 "topK", topK, "hitCount", exchange.evidence.size(),
                 "evidenceIds", exchange.evidence.stream().map(Evidence::getEvidenceId).toList(),
-                "topScore", exchange.evidence.isEmpty() ? null : exchange.evidence.get(0).getScore()));
+                "topScore", exchange.evidence.isEmpty() ? null : exchange.evidence.get(0).getScore(),
+                "duplicateEvidenceIds", duplicates));
     }
 
     /** P1 模块 H（契约 v1.6）：检索之后、生成之前检测注入，隔离可疑片段；有命中时写 INJECTION_CHECKED。 */
@@ -287,7 +299,13 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
         exchange.pendingWrites.addAll(outcome.pendingWrites());
         if (!outcome.toolEvidence().isEmpty()) {
             List<Evidence> merged = new java.util.ArrayList<>(exchange.evidence);
-            merged.addAll(outcome.toolEvidence());
+            var config = properties.getRetrieval();
+            for (Evidence item : outcome.toolEvidence()) {
+                // 契约 v1.8：search_document 查回的片段与已有片段重复时不再并入，避免核验和冲突提示里出现两份相同原文
+                if (!config.isDedupEnabled() || !EvidenceDeduplicator.duplicateOfAny(item, merged, config.getDedupSimilarity())) {
+                    merged.add(item);
+                }
+            }
             exchange.evidence = merged;
         }
         record(exchange, GENERATION_DONE, true, exchange.timing.getGenerationMs(), null, details(
@@ -342,6 +360,11 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
                         "state", report.getVerificationState(), "failureReason", failure,
                         "totalClaims", report.getTotalClaims(), "llmCalls", report.getLlmCalls()));
 
+        if (report.getVerificationState() != VerificationState.COMPLETED
+                && report.getVerificationState() != VerificationState.PARTIAL && report.getConflicts() != null) {
+            // 契约 v1.8：资料冲突要经过引用校验才能展示；核验没有完成时不展示
+            report.getConflicts().clear();
+        }
         if (report.getVerificationState() == VerificationState.COMPLETED
                 || report.getVerificationState() == VerificationState.PARTIAL) {
             long citationStarted = System.nanoTime();
@@ -366,7 +389,10 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
                 }
             }
         }
-        return details("checkedCount", checked, "passedCount", passed, "failedReasons", failed);
+        return details("checkedCount", checked, "passedCount", passed, "failedReasons", failed,
+                "conflictCount", report.getConflicts() == null ? 0 : report.getConflicts().size(),
+                "conflictEvidenceIds", report.getConflicts() == null ? List.of() : report.getConflicts().stream()
+                        .flatMap(c -> c.getItems().stream()).map(i -> i.getEvidenceId()).distinct().toList());
     }
 
     private ChatResponse finish(Exchange exchange, GuardPolicy policy, OutputGuard guard) {
