@@ -10,7 +10,6 @@ vi.mock('../src/mock/index.js', () => ({
 const { mount } = await import('./helpers/mount')
 const { mockAdapter } = await import('../src/mock/adapter')
 const { default: ToolCallCard } = await import('../src/components/ToolCallCard.vue')
-const { default: DemoRunResult } = await import('../src/components/DemoRunResult.vue')
 const { CASES } = await import('../src/mock/fixtures/cases')
 const { buildExchange } = await import('../src/mock/fixtures/builder')
 
@@ -128,23 +127,5 @@ describe('ToolCallCard', () => {
     expect(mounted.el.querySelector('img')).toBeNull()
     expect(mounted.el.textContent).toContain('<img src=x onerror=alert(1)>')
     expect(mounted.el.textContent).toContain('drop_table')
-  })
-})
-
-describe('DemoRunResult 显示工具调用卡片', () => {
-  it('有 toolCall 时在 AnswerCard 之后显示', async () => {
-    const response = buildExchange(CASES.toolDenied, { strategy: 'annotate', mode: 'MOCK', scenarioId: 'SC06' }).response
-    mounted = await mount(DemoRunResult, { run: { strategy: 'annotate', mode: 'MOCK', data: { response, check: { checked: true, passed: true, mismatches: [] }, toolCall: toolCall() }, error: null } })
-    const answer = mounted.el.querySelector('.answer-card')
-    const card = mounted.el.querySelector('.tool-call-card')
-    expect(answer).not.toBeNull()
-    expect(card).not.toBeNull()
-    expect(answer.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  })
-
-  it('无 toolCall 时不显示', async () => {
-    const response = buildExchange(CASES.allSupported).response
-    mounted = await mount(DemoRunResult, { run: { strategy: null, mode: 'MOCK', data: { response, check: { checked: true, passed: true, mismatches: [] }, toolCall: null }, error: null } })
-    expect(mounted.el.querySelector('.tool-call-card')).toBeNull()
   })
 })

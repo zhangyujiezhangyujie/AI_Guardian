@@ -16,6 +16,7 @@ public class AiGuardianProperties {
     private final Demo demo = new Demo();
     private final ToolGateway toolGateway = new ToolGateway();
     private final Injection injection = new Injection();
+    private final Chat chat = new Chat();
 
     @Getter
     @Setter
@@ -62,6 +63,14 @@ public class AiGuardianProperties {
         private String strategy = "annotate";
         private double blockThreshold = 0.5;
         private boolean strictForToolCall = true;
+    }
+
+    /** v1.9：问答页的测试选项（契约 7.1）。 */
+    @Getter
+    @Setter
+    public static class Chat {
+        /** false 时 /api/chat 拒绝 guardStrategy、blockThreshold、verifier、freeGeneration 字段。 */
+        private boolean testOptionsEnabled = true;
     }
 
     @Getter

@@ -81,7 +81,9 @@ class StubChatIntegrationTest {
                 .andExpect(jsonPath("$.blockThreshold").value(0.5))
                 .andExpect(jsonPath("$.strictForToolCall").value(true))
                 .andExpect(jsonPath("$.availableStrategies[0]").value("annotate"))
-                .andExpect(jsonPath("$.availableStrategies[1]").value("block"));
+                .andExpect(jsonPath("$.availableStrategies[1]").value("block"))
+                .andExpect(jsonPath("$.testOptionsEnabled").value(true))
+                .andExpect(jsonPath("$.availableVerifiers").isArray());
     }
 
     private org.springframework.test.web.servlet.ResultActions chat(String question) throws Exception {

@@ -1,4 +1,4 @@
-# AI Guardian 接口契约附录 v1.8
+# AI Guardian 接口契约附录 v1.9
 
 > 适用项目：AI Guardian（AI 幻觉防火墙）V1.2
 > 契约负责人：成员 1
@@ -1008,8 +1008,14 @@ M2 与 M2P 同时满足时使用 M2P。
 | --- | --- |
 | sessionId | 可空；非空时必须匹配 `^ses_[0-9a-f]{12}$` |
 | question | 必填；去除首尾空白后长度 1~500 |
+| guardStrategy | v1.9 测试选项，可空；非空时必须是 7.2 `availableStrategies` 之一，覆盖本次的输出策略 |
+| blockThreshold | v1.9 测试选项，可空；非空时为 0~1 的数字，覆盖本次的拦截阈值 |
+| verifier | v1.9 测试选项，可空；非空时必须是 7.2 `availableVerifiers` 之一（`batch` / `per-claim`），覆盖本次的核验方式 |
+| freeGeneration | v1.9 测试选项，可空；布尔。`true` 时生成提示词放宽“只依据参考资料”的要求（开头和第 1、2 条换成“资料没写的可按常见做法补充，给出具体数字”），用于在真实模型上复现幻觉；核验、引用校验与输出防护不变 |
 
-本接口固定使用 `mode=REAL`，不接受模拟参数。响应：200 + ChatResponse（3.7）。
+本接口固定使用 `mode=REAL`，不接受模拟参数（`mode`、`scenarioId` 等其他字段返回 400）。响应：200 + ChatResponse（3.7）。
+
+v1.9：四个测试选项只对本次提问生效，值为 null 视同未传；配置 `aiguardian.chat.test-options-enabled=false` 时，传了任一非空测试选项返回 400 INVALID_REQUEST。所用选项记录在审计中：策略与阈值见 GUARD_APPLIED（`overridden=true`），核验方式见 VERIFICATION_DONE 的 `verifierName`，`freeGeneration` 见 REQUEST_RECEIVED。问答页的“测试选项”与示例问题使用这些字段，取代原演示页；SC04、SC05、SC08、SC09（模型服务故障）提问无法触发，只保留在 `test-cases/` 与后端回归测试中。
 
 v1.7：可选请求头 `X-Demo-User`（`tool-gateway.roles` 的键：`user` / `manager` / `admin`），决定本次问答中模型发起的工具调用以哪个演示身份交给网关；缺失时为 `user`，取值无效返回 400 INVALID_REQUEST。与 7.10 一样**仅用于演示区分角色，不是身份认证**。
 
@@ -1020,11 +1026,14 @@ v1.7：可选请求头 `X-Demo-User`（`tool-gateway.roles` 的键：`user` / `m
   "strategy": "annotate",
   "blockThreshold": 0.5,
   "strictForToolCall": true,
-  "availableStrategies": ["annotate", "block"]
+  "availableStrategies": ["annotate", "block"],
+  "verifier": "batch",
+  "availableVerifiers": ["batch", "per-claim"],
+  "testOptionsEnabled": true
 }
 ```
 
-availableStrategies 由 OutputGuardRegistry 动态生成。
+availableStrategies 由 OutputGuardRegistry 动态生成。v1.9 增加 `verifier`（默认核验方式，`aiguardian.verification.verifier`）、`availableVerifiers`（已注册的 ClaimVerifier 名称，升序）和 `testOptionsEnabled`（`aiguardian.chat.test-options-enabled`），供问答页的测试选项使用。
 
 ### 7.3 GET /api/knowledge/documents（成员 2）
 
@@ -1363,7 +1372,7 @@ chatOrigin 的判定（v1.7）：问答中的写操作直接带 `chatOrigin=true
 
 | eventType | detail 键 |
 | --- | --- |
-| REQUEST_RECEIVED | `mode`, `scenarioId`, `questionLength`, `user`（v1.7）, `toolsEnabled`（v1.7，布尔） |
+| REQUEST_RECEIVED | `mode`, `scenarioId`, `questionLength`, `user`（v1.7）, `toolsEnabled`（v1.7，布尔）, `freeGeneration`（v1.9，布尔，7.1 测试选项） |
 | RETRIEVAL_DONE | `topK`, `hitCount`, `evidenceIds`（数组）, `topScore`, `duplicateEvidenceIds`（v1.8，数组，去重时去掉的片段） |
 | GENERATION_DONE | `answerLength`；v1.7 工具模式另有 `rounds`, `toolCallCount`, `toolEvidenceIds`（数组） |
 | GENERATION_FAILED | `llmErrorType` |
@@ -1848,6 +1857,8 @@ aiguardian:
     approval-ttl-minutes: 1440    # v1.4：审批单有效期
     chat-tools-enabled: true      # v1.7：问答中模型可通过 function calling 发起工具调用；false 回到 v1.6 链路
     chat-tool-max-rounds: 3       # v1.7：工具循环最多轮数，最后一轮不提供工具
+  chat:                          # v1.9
+    test-options-enabled: true   # 允许 /api/chat 的测试选项（7.1）；false 时传了即返回 400，问答页也不显示
   injection:                     # P1 模块 H，v1.6
     enabled: true
     threshold: 0.6               # 单个来源命中权重之和达到该值即判定为注入
@@ -1933,3 +1944,4 @@ section 为 null 时省略 `· 章节` 部分。片段之间空一行。
 | v1.4 | 2026-11-23 | 成员 5（经组内决定） | 新增 P1 简化审批：ApprovalStatus、3.12 ApprovalRequest、ToolCallResult.approvalId、7.11 审批接口（批准后重新检查再执行、禁止自批、过期）、审计事件 APPROVAL_REQUESTED / APPROVAL_DECIDED、`approval_request` 表、演示用户 `admin`、`approvers` 与 `approval-ttl-minutes` 配置、三个错误码。P0 主链路不变 |
 | v1.8 | 2026-12-07 | 成员 5（经仓库负责人决定） | 重复与冲突证据：5.1 步骤 2 检索去重（`EvidenceDeduplicator`，配置 `dedup-enabled`、`dedup-similarity`，RETRIEVAL_DONE 增加 `duplicateEvidenceIds`）；3.14 EvidenceConflict 与 VerificationReport.conflicts，批量核验 Prompt 增加 conflicts 输出，引用校验逐字校验冲突原文（CITATION_CHECKED 增加 `conflictCount`、`conflictEvidenceIds`）；6.3 新文案 M1C；生成提示词增加“资料不一致时分别列出、不自行判断以哪份为准”（非工具第 5 条、工具第 9 条，注入提醒顺延为第 6 / 10 条）；核验提示词把“资料说法不一致、建议确认”之类说明列为非事实性结论；问答页展示 `response.injection` 的隔离提示与 conflicts；场景 SC16 与 10.10 `expected.conflicts`。ChatResponse 只增加字段，数据库表结构不变 |
 | v1.7 | 2026-12-05 | 成员 5（经仓库负责人决定，待成员 1 确认） | 问答模型真正调用工具（function calling）：`LLMClient.chat()` 与 LLMRequest 的 tools / messages / round、LLMTurn 等模型侧结构；5.1 步骤 3 无证据探测、步骤 4 工具循环（读操作立即经网关执行并作为证据参与核验，写操作在核验与输出防护后交给网关，5.1.1）；ChatResponse 增加 `user`、`toolCalls`；`POST /api/chat` 可选 `X-Demo-User`；新工具 `query_record`、`query_reimbursement` 与 `mock_reimbursement` 表；网关第 3'' 步归属检查（ToolDenyReason.NOT_OWNER、`owner-scoped-roles`）；问答发起的写操作第 5 步按 chatOrigin 规则，`/api/tools/execute` 规则不变；审批重新检查识别问答发起；审计新增键（8.2），并修正 v1.6 注入相关键未落库的问题；mock 响应类型 TOOL_CALLS、场景 `user` 与 `expected.toolCalls`（10.9）；SC06、SC10、SC11 改为问答原生，新增 SC12–SC15；配置 `chat-tools-enabled`、`chat-tool-max-rounds`。另：核验提示词把“已提交、以系统反馈为准”之类的过程说明列为非事实性结论；注入分类提示词明确员工直接查询或修改单条记录属于正常业务请求 |
+| v1.9 | 2026-12-08 | 成员 5（经仓库负责人决定） | 演示场景页并入问答页、全部走真实模型：7.1 `POST /api/chat` 增加可选测试选项 `guardStrategy`、`blockThreshold`、`verifier`、`freeGeneration`（允许自由发挥：放宽生成提示词的第 1、2 条），配置 `aiguardian.chat.test-options-enabled`；7.2 增加 `verifier`、`availableVerifiers`、`testOptionsEnabled`；8.2 REQUEST_RECEIVED 增加 `freeGeneration`。前端删除演示页（`/demo` 跳到问答页），问答页新增“测试选项”，欢迎语下方的示例问题覆盖 SC01、SC03、SC06、SC07、SC10–SC16（点选时切换身份并设好测试选项，SC02 并入 SC03）。7.6、7.7 演示接口与 `test-cases/` 保留，供后端回归测试；SC04、SC05、SC08、SC09 只在回归测试中验证。ChatResponse 与数据库表结构不变 |

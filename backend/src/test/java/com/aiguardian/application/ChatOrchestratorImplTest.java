@@ -100,6 +100,29 @@ class ChatOrchestratorImplTest {
                 AuditEventType.REQUEST_FAILED);
     }
 
+    /** v1.9：允许自由发挥只放宽生成提示词，并记录到 REQUEST_RECEIVED；核验照常进行。 */
+    @Test
+    void freeGenerationRelaxesGenerationPromptAndIsAudited() {
+        ChatCommand free = ChatCommand.builder().mode(RunMode.REAL).question("年假？").freeGeneration(true).build();
+        when(retriever.retrieve("年假？", 6)).thenReturn(evidence);
+        when(llm.generate(any())).thenReturn("年假为15天，另有20天带薪病假。");
+        when(verifier.verify(any())).thenAnswer(call -> VerificationReport.builder().answer("年假为15天，另有20天带薪病假。")
+                .verificationState(VerificationState.FAILED).failureReason(VerificationFailureReason.LLM_TIMEOUT)
+                .verifierName("batch").llmCalls(1).build());
+
+        orchestrator.handle(free);
+
+        var requests = ArgumentCaptor.forClass(com.aiguardian.domain.model.LLMRequest.class);
+        verify(llm).generate(requests.capture());
+        assertThat(requests.getValue().getSystemPrompt()).contains(PromptTemplates.FREE_RULE_1)
+                .doesNotContain("你只能依据“参考资料”回答员工的问题");
+        verify(verifier).verify(any());
+        var events = ArgumentCaptor.forClass(AuditEvent.class);
+        verify(audit, org.mockito.Mockito.atLeastOnce()).record(events.capture());
+        assertThat(events.getAllValues().get(0).getEventType()).isEqualTo(AuditEventType.REQUEST_RECEIVED);
+        assertThat(events.getAllValues().get(0).getDetail()).containsEntry("freeGeneration", true);
+    }
+
     @Test
     void failedVerificationSkipsCitationAndHidesAnswerInBlockMode() {
         command.setGuardStrategyOverride("block");

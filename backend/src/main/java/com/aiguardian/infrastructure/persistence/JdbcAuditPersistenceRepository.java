@@ -33,7 +33,7 @@ public class JdbcAuditPersistenceRepository {
     // v1.7 增加问答工具调用的键）
     private static final Map<AuditEventType, Set<String>> EVENT_DETAIL_KEYS = Map.ofEntries(
             Map.entry(AuditEventType.REQUEST_RECEIVED,
-                    Set.of("mode", "scenarioId", "questionLength", "user", "toolsEnabled")),
+                    Set.of("mode", "scenarioId", "questionLength", "user", "toolsEnabled", "freeGeneration")),
             Map.entry(AuditEventType.RETRIEVAL_DONE, Set.of("topK", "hitCount", "evidenceIds", "topScore", "duplicateEvidenceIds")),
             Map.entry(AuditEventType.GENERATION_DONE,
                     Set.of("answerLength", "rounds", "toolCallCount", "toolEvidenceIds")),

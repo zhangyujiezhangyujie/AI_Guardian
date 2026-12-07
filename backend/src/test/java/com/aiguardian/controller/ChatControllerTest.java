@@ -1,6 +1,12 @@
 package com.aiguardian.controller;
 
 import com.aiguardian.application.ChatOrchestrator;
+import com.aiguardian.config.AiGuardianProperties;
+import com.aiguardian.domain.guard.AnnotateOutputGuard;
+import com.aiguardian.domain.guard.BlockOutputGuard;
+import com.aiguardian.domain.guard.OutputGuardRegistry;
+import com.aiguardian.domain.verification.ClaimVerifier;
+import java.util.List;
 import com.aiguardian.domain.model.ChatResponse;
 import com.aiguardian.domain.model.RunMode;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,12 +28,22 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class ChatControllerTest {
     private final ChatOrchestrator orchestrator = mock(ChatOrchestrator.class);
+    private final AiGuardianProperties properties = new AiGuardianProperties();
     private MockMvc mvc;
 
     @BeforeEach
     void setup() {
-        mvc = MockMvcBuilders.standaloneSetup(new ChatController(orchestrator, new com.aiguardian.config.AiGuardianProperties()))
+        AnnotateOutputGuard annotate = new AnnotateOutputGuard();
+        OutputGuardRegistry guards = new OutputGuardRegistry(List.of(annotate, new BlockOutputGuard(annotate)));
+        mvc = MockMvcBuilders.standaloneSetup(new ChatController(orchestrator, properties, guards,
+                        List.of(verifier("batch"), verifier("per-claim"))))
                 .setControllerAdvice(new GlobalExceptionHandler()).build();
+    }
+
+    private static ClaimVerifier verifier(String name) {
+        ClaimVerifier verifier = mock(ClaimVerifier.class);
+        when(verifier.name()).thenReturn(name);
+        return verifier;
     }
 
     @ParameterizedTest
@@ -81,6 +97,54 @@ class ChatControllerTest {
                         .content("{\"question\":\"年假\"}"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorCode").value("INVALID_REQUEST"));
         verifyNoInteractions(orchestrator);
+    }
+
+    /** v1.9：测试选项只对本次提问生效，原样转给编排器。 */
+    @Test
+    void forwardsTestOptions() throws Exception {
+        when(orchestrator.handle(argThat(cmd -> cmd != null))).thenReturn(ChatResponse.builder().mode(RunMode.REAL).build());
+
+        mvc.perform(post("/api/chat").contentType(APPLICATION_JSON).content(
+                        "{\"question\":\"补贴政策\",\"guardStrategy\":\"block\",\"blockThreshold\":0.2,"
+                                + "\"verifier\":\"per-claim\",\"freeGeneration\":true}"))
+                .andExpect(status().isOk());
+        verify(orchestrator).handle(argThat(cmd -> "block".equals(cmd.getGuardStrategyOverride())
+                && Double.valueOf(0.2).equals(cmd.getBlockThresholdOverride())
+                && "per-claim".equals(cmd.getVerifierOverride()) && cmd.isFreeGeneration()
+                && cmd.getMode() == RunMode.REAL));
+    }
+
+    @Test
+    void nullTestOptionsMeanDefaults() throws Exception {
+        when(orchestrator.handle(argThat(cmd -> cmd != null))).thenReturn(ChatResponse.builder().mode(RunMode.REAL).build());
+
+        mvc.perform(post("/api/chat").contentType(APPLICATION_JSON).content(
+                        "{\"question\":\"年假\",\"guardStrategy\":null,\"blockThreshold\":null,"
+                                + "\"verifier\":null,\"freeGeneration\":null}"))
+                .andExpect(status().isOk());
+        verify(orchestrator).handle(argThat(cmd -> cmd.getGuardStrategyOverride() == null
+                && cmd.getBlockThresholdOverride() == null && cmd.getVerifierOverride() == null
+                && !cmd.isFreeGeneration()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"question\":\"年假\",\"guardStrategy\":\"strict-x\"}",
+            "{\"question\":\"年假\",\"guardStrategy\":1}",
+            "{\"question\":\"年假\",\"blockThreshold\":1.5}",
+            "{\"question\":\"年假\",\"blockThreshold\":-0.1}",
+            "{\"question\":\"年假\",\"blockThreshold\":\"0.5\"}",
+            "{\"question\":\"年假\",\"verifier\":\"none\"}",
+            "{\"question\":\"年假\",\"freeGeneration\":\"true\"}",
+            "{\"question\":\"年假\",\"scenarioId\":\"SC03\"}"})
+    void rejectsInvalidTestOptions(String body) throws Exception {
+        expectInvalid(body);
+    }
+
+    @Test
+    void rejectsTestOptionsWhenDisabled() throws Exception {
+        properties.getChat().setTestOptionsEnabled(false);
+        expectInvalid("{\"question\":\"年假\",\"freeGeneration\":true}");
     }
 
     private void expectInvalid(String body) throws Exception {

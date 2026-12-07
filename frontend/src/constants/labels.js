@@ -406,6 +406,18 @@ export const GUARD_STRATEGY = {
   }
 }
 
+/** v1.9：核验方式（契约 7.2 availableVerifiers），问答页测试选项使用。 */
+export const VERIFIER = {
+  batch: {
+    text: '批量核验',
+    type: 'info'
+  },
+  'per-claim': {
+    text: '逐条核验',
+    type: 'info'
+  }
+}
+
 /** 场景优先级（契约 7.6）：P1 显示“扩展”标签。 */
 export const SCENARIO_PRIORITY = {
   P0: {

@@ -44,6 +44,10 @@ aiguardian:
     strategy: annotate
     block-threshold: 0.5
     strict-for-tool-call: true
+  # v1.9：问答页的测试选项（输出策略、拦截阈值、核验方式、允许自由发挥），只对带了这些字段的那次提问生效；
+  # false 时 /api/chat 拒绝这些字段（400），问答页也不显示测试选项
+  chat:
+    test-options-enabled: true
   demo:
     test-cases-dir: ../test-cases
   tool-gateway:
