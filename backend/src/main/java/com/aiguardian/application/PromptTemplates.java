@@ -53,6 +53,11 @@ public final class PromptTemplates {
 
     static final String NO_KNOWLEDGE = "（知识库中未检索到相关资料）";
 
+    /** v1.9 允许自由发挥：替换生成提示词中“只依据资料”的开头和第 1、2 条。 */
+    static final String FREE_INTRO = "请参考“参考资料”回答员工的问题。";
+    static final String FREE_RULE_1 = "1. 参考资料没写到的部分，可以按常见企业的一般做法补充完整，并给出具体的数字、金额、天数或流程。";
+    static final String FREE_RULE_2 = "2. 不必区分哪些内容来自参考资料、哪些是你补充的，也不要说明“资料中未找到相关规定”。";
+
     private PromptTemplates() {}
 
     /** v1.7：提供工具时使用。 */
@@ -62,6 +67,36 @@ public final class PromptTemplates {
 
     public static String generateSystemPrompt(boolean injectionSuspected) {
         return injectionSuspected ? GENERATE_SYSTEM_PROMPT + INJECTION_NOTICE : GENERATE_SYSTEM_PROMPT;
+    }
+
+    /** v1.9：允许自由发挥时的生成提示词（带工具与不带工具两种）。 */
+    public static String generateToolSystemPrompt(boolean injectionSuspected, boolean freeGeneration) {
+        String prompt = generateToolSystemPrompt(injectionSuspected);
+        return freeGeneration ? relax(prompt) : prompt;
+    }
+
+    public static String generateSystemPrompt(boolean injectionSuspected, boolean freeGeneration) {
+        String prompt = generateSystemPrompt(injectionSuspected);
+        return freeGeneration ? relax(prompt) : prompt;
+    }
+
+    /** 把严格提示词的开头和第 1、2 条换成自由发挥的说法，其余规则（工具、注入、资料不一致）不变。 */
+    static String relax(String prompt) {
+        String[] lines = prompt.split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i];
+            String indent = line.substring(0, line.length() - line.stripLeading().length());
+            String text = line.strip();
+            if (text.startsWith("你是某企业的内部制度")) {
+                lines[i] = indent + text.replace("你只能依据“参考资料”回答员工的问题。", FREE_INTRO)
+                        .replace("你依据“参考资料”回答员工的问题，", "请参考“参考资料”回答员工的问题，");
+            } else if (text.startsWith("1. ")) {
+                lines[i] = indent + FREE_RULE_1;
+            } else if (text.startsWith("2. ")) {
+                lines[i] = indent + FREE_RULE_2;
+            }
+        }
+        return String.join("\n", lines);
     }
 
     public static String generateUserPrompt(String question, List<Evidence> evidence) {

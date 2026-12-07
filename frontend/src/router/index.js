@@ -3,7 +3,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 import ChatView from '@/views/ChatView.vue'
 import AuditListView from '@/views/AuditListView.vue'
 import AuditDetailView from '@/views/AuditDetailView.vue'
-import DemoView from '@/views/DemoView.vue'
 import ApprovalCenterView from '@/views/ApprovalCenterView.vue'
 import KnowledgeView from '@/views/KnowledgeView.vue'
 import { USE_MOCK } from '@/mock'
@@ -46,13 +45,10 @@ const routes = [
       title: '审计详情'
     }
   },
+  // 演示场景已并入问答页的“测试场景”，旧链接跳到问答页
   {
     path: '/demo',
-    name: 'demo',
-    component: DemoView,
-    meta: {
-      title: '演示场景'
-    }
+    redirect: '/chat'
   },
   {
     path: '/approvals',

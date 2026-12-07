@@ -98,7 +98,10 @@ defineExpose({ focus })
       class="chat-input__bar"
       @click="focusBox"
     >
-      <span class="chat-input__hint">Enter 发送 · Shift+Enter 换行</span>
+      <div class="chat-input__tools">
+        <slot name="tools" />
+        <span class="chat-input__hint">Enter 发送 · Shift+Enter 换行</span>
+      </div>
       <div class="chat-input__actions">
         <span
           v-if="showCount"
@@ -176,6 +179,13 @@ defineExpose({ focus })
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.chat-input__tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 
 .chat-input__hint {

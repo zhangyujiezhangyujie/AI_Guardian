@@ -2,6 +2,7 @@ import { reactive, watch } from 'vue'
 
 import { sendQuestion } from '@/api/chat'
 import { demoUser } from '@/stores/demoUser'
+import { snapshotTestOptions } from '@/stores/testOptions'
 
 /**
  * 问答页的会话状态（任务卡 6.6、契约 5.2）。
@@ -12,7 +13,7 @@ import { demoUser } from '@/stores/demoUser'
  *
  * 会话：{ key, sessionId, title, messages, pending, pendingSince, createdAt, updatedAt }
  * 消息类型：
- * - { id, type: 'question', text, user }  // v1.7：user 为提问时的演示身份
+ * - { id, type: 'question', text, user, testOptions }  // v1.7：user 为提问时的演示身份；v1.9：testOptions 为本次的测试选项（无则 null）
  * - { id, type: 'answer', response }      // response 为 ChatResponse（契约 3.7）
  * - { id, type: 'error', error }          // error 为 { errorCode, message, requestId, httpStatus }
  *
@@ -160,16 +161,18 @@ export async function ask(question) {
   }
 
   const user = demoUser.current
+  const testOptions = snapshotTestOptions()
   push(conversation, {
     type: 'question',
     text,
-    user
+    user,
+    testOptions
   })
   conversation.pending = true
   conversation.pendingSince = Date.now()
 
   try {
-    const response = await sendQuestion(conversation.sessionId, text, user)
+    const response = await sendQuestion(conversation.sessionId, text, user, testOptions)
     if (!findConversation(conversation.key)) {
       return true
     }

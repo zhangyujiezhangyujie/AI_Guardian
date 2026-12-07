@@ -111,7 +111,7 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
         record(exchange, REQUEST_RECEIVED, true, null, null, details(
                 "mode", command.getMode(), "scenarioId", command.getScenarioId(),
                 "questionLength", command.getQuestion().length(), "user", exchange.user,
-                "toolsEnabled", toolsActive()));
+                "toolsEnabled", toolsActive(), "freeGeneration", command.isFreeGeneration()));
 
         String stage = "RETRIEVAL";
         try {
@@ -216,8 +216,8 @@ public class ChatOrchestratorImpl implements ChatOrchestrator {
         return LLMRequest.builder().requestId(exchange.requestId)
                 .mode(command.getMode()).scenarioId(command.getScenarioId())
                 .purpose(LLMPurpose.GENERATE_ANSWER).attempt(1).temperature(0.3).jsonMode(false)
-                .systemPrompt(withTools ? PromptTemplates.generateToolSystemPrompt(flagged)
-                        : PromptTemplates.generateSystemPrompt(flagged))
+                .systemPrompt(withTools ? PromptTemplates.generateToolSystemPrompt(flagged, command.isFreeGeneration())
+                        : PromptTemplates.generateSystemPrompt(flagged, command.isFreeGeneration()))
                 .userPrompt(PromptTemplates.generateUserPrompt(command.getQuestion(), exchange.evidence))
                 .timeoutMs(properties.getLlm().getGenerateTimeoutMs())
                 .build();

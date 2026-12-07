@@ -4,9 +4,14 @@ import com.aiguardian.application.ChatCommand;
 import com.aiguardian.application.ChatOrchestrator;
 import com.aiguardian.common.BusinessException;
 import com.aiguardian.config.AiGuardianProperties;
+import com.aiguardian.domain.guard.OutputGuardRegistry;
 import com.aiguardian.domain.model.ChatResponse;
 import com.aiguardian.domain.model.RunMode;
+import com.aiguardian.domain.verification.ClaimVerifier;
 import com.fasterxml.jackson.databind.JsonNode;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,8 +25,14 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 @RequiredArgsConstructor
 public class ChatController {
     private static final Pattern SESSION_ID = Pattern.compile("^ses_[0-9a-f]{12}$");
+    /** v1.9：测试选项字段（契约 7.1），只对本次提问生效，值为 null 视为未传。 */
+    static final Set<String> TEST_OPTION_FIELDS = Set.of("guardStrategy", "blockThreshold", "verifier", "freeGeneration");
+    private static final Set<String> BASE_FIELDS = Set.of("question", "sessionId");
+
     private final ChatOrchestrator orchestrator;
     private final AiGuardianProperties properties;
+    private final OutputGuardRegistry guards;
+    private final List<ClaimVerifier> verifiers;
 
     /**
      * v1.7：可选请求头 X-Demo-User（user / manager / admin，默认 user）决定问答中工具调用的权限。
@@ -37,9 +48,12 @@ public class ChatController {
         if (!body.isObject()) {
             throw BusinessException.invalidRequest("请求体必须为 JSON 对象。");
         }
-        int allowedFields = (body.has("question") ? 1 : 0) + (body.has("sessionId") ? 1 : 0);
-        if (body.size() > allowedFields) {
-            throw BusinessException.invalidRequest("只允许 question 和 sessionId 字段。");
+        for (Iterator<String> names = body.fieldNames(); names.hasNext(); ) {
+            String name = names.next();
+            if (!BASE_FIELDS.contains(name) && !TEST_OPTION_FIELDS.contains(name)) {
+                throw BusinessException.invalidRequest(
+                        "只允许 question、sessionId 和测试选项 guardStrategy、blockThreshold、verifier、freeGeneration 字段。");
+            }
         }
         String question = body.path("question").isTextual() ? body.get("question").textValue().strip() : "";
         if (question.isEmpty() || question.length() > 500) {
@@ -53,7 +67,55 @@ public class ChatController {
             }
             sessionId = session.textValue();
         }
-        return orchestrator.handle(ChatCommand.builder().question(question).sessionId(sessionId)
-                .mode(RunMode.REAL).user(user).build());
+        ChatCommand.ChatCommandBuilder command = ChatCommand.builder().question(question).sessionId(sessionId)
+                .mode(RunMode.REAL).user(user);
+        applyTestOptions(body, command);
+        return orchestrator.handle(command.build());
+    }
+
+    /** v1.9：校验并带上测试选项；配置关闭时传了任何一项（非 null）都返回 400。 */
+    private void applyTestOptions(JsonNode body, ChatCommand.ChatCommandBuilder command) {
+        boolean present = TEST_OPTION_FIELDS.stream().anyMatch(name -> body.hasNonNull(name));
+        if (!present) {
+            return;
+        }
+        if (!properties.getChat().isTestOptionsEnabled()) {
+            throw BusinessException.invalidRequest("测试选项已关闭（aiguardian.chat.test-options-enabled=false）。");
+        }
+        JsonNode strategy = body.get("guardStrategy");
+        if (strategy != null && !strategy.isNull()) {
+            if (!strategy.isTextual() || !guards.availableStrategies().contains(strategy.textValue())) {
+                throw BusinessException.invalidRequest("guardStrategy 必须为 "
+                        + String.join("、", guards.availableStrategies()) + " 之一。");
+            }
+            command.guardStrategyOverride(strategy.textValue());
+        }
+        JsonNode threshold = body.get("blockThreshold");
+        if (threshold != null && !threshold.isNull()) {
+            double value = threshold.isNumber() ? threshold.doubleValue() : Double.NaN;
+            if (!Double.isFinite(value) || value < 0 || value > 1) {
+                throw BusinessException.invalidRequest("blockThreshold 必须是 0 到 1 之间的数字。");
+            }
+            command.blockThresholdOverride(value);
+        }
+        JsonNode verifier = body.get("verifier");
+        if (verifier != null && !verifier.isNull()) {
+            List<String> names = verifierNames();
+            if (!verifier.isTextual() || !names.contains(verifier.textValue())) {
+                throw BusinessException.invalidRequest("verifier 必须为 " + String.join("、", names) + " 之一。");
+            }
+            command.verifierOverride(verifier.textValue());
+        }
+        JsonNode free = body.get("freeGeneration");
+        if (free != null && !free.isNull()) {
+            if (!free.isBoolean()) {
+                throw BusinessException.invalidRequest("freeGeneration 必须是布尔值。");
+            }
+            command.freeGeneration(free.booleanValue());
+        }
+    }
+
+    private List<String> verifierNames() {
+        return verifiers.stream().map(ClaimVerifier::name).sorted().toList();
     }
 }

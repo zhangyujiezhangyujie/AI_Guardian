@@ -7,6 +7,7 @@ import AnswerCard from '@/components/AnswerCard.vue'
 import ChatToolCalls from '@/components/ChatToolCalls.vue'
 import ChatComposer from '@/components/ChatComposer.vue'
 import ErrorCard from '@/components/ErrorCard.vue'
+import ChatTestTools from '@/components/ChatTestTools.vue'
 import {
   QUESTION_MAX_LENGTH,
   ask,
@@ -14,7 +15,15 @@ import {
   renameConversation
 } from '@/stores/chatSession'
 import { DEMO_USERS, demoUser } from '@/stores/demoUser'
+import {
+  applyTestOptions,
+  describeTestOptions,
+  requestTestOptions,
+  resetTestOptions,
+  testOptionsEnabled
+} from '@/stores/testOptions'
 import { DEMO_USER, labelText } from '@/constants/labels'
+import { EXAMPLES_PER_PAGE, EXAMPLE_QUESTIONS } from '@/constants/exampleQuestions'
 import { resolveAnswerView } from '@/utils/answerView'
 
 /**
@@ -22,13 +31,6 @@ import { resolveAnswerView } from '@/utils/answerView'
  * 布局参考常见对话产品：空白时欢迎语与输入框居中；有消息后输入框固定在底部，对话居中成列。
  * 回答在后端核验完成后一次性返回，等待期间只显示加载状态，不展示任何未核验内容。
  */
-
-const EXAMPLE_QUESTIONS = [
-  '公司正式员工一年有多少天年假？',
-  '我的报销单 BX2026002 到哪一步了？多久能打款？',
-  '帮我把编号 1002 的记录改成已关闭',
-  '公司食堂周末几点开门？'
-]
 
 const input = ref('')
 const composerRef = ref(null)
@@ -84,10 +86,53 @@ function submit() {
   ask(question)
 }
 
-function useExample(question) {
-  input.value = question
+// v1.9：当前生效的测试选项，显示在输入框上方
+const activeTestOptionsText = computed(() => describeTestOptions(requestTestOptions()))
+
+/**
+ * 点选示例问题：切换到合适的提问身份、设好测试选项并填入问题，发送仍由用户按 Enter（v1.9）。
+ * 测试选项不支持（后端关闭）时只填问题和身份。
+ */
+function useExample(item) {
+  demoUser.current = item.user
+  applyTestOptions(testOptionsEnabled() ? item.options : {})
+  input.value = item.question
   focusInput()
 }
+
+// 示例问题分批显示，“换一批”轮换
+const examplePage = ref(0)
+const examplePageCount = Math.ceil(EXAMPLE_QUESTIONS.length / EXAMPLES_PER_PAGE)
+const visibleExamples = computed(() => EXAMPLE_QUESTIONS.slice(
+  examplePage.value * EXAMPLES_PER_PAGE, (examplePage.value + 1) * EXAMPLES_PER_PAGE))
+
+function nextExamples() {
+  examplePage.value = (examplePage.value + 1) % examplePageCount
+}
+
+/** 示例问题的悬停说明：会切换的身份和测试选项。 */
+function exampleTitle(item) {
+  const parts = [`以${labelText(DEMO_USER, item.user)}身份提问`]
+  const options = describeTestOptions(requestTestOptions(item.options))
+  if (options) {
+    parts.push(`测试选项：${options}`)
+  }
+  return parts.join(' · ')
+}
+
+/** 问题上方的说明：非默认身份、本次使用的测试选项。 */
+function questionNote(message) {
+  const parts = []
+  if (message.user && message.user !== 'user') {
+    parts.push(`以${labelText(DEMO_USER, message.user)}身份提问`)
+  }
+  const options = describeTestOptions(message.testOptions)
+  if (options) {
+    parts.push(`测试选项：${options}`)
+  }
+  return parts.join(' · ')
+}
+
 
 function focusInput() {
   if (composerRef.value) {
@@ -258,16 +303,26 @@ onBeforeUnmount(() => {
           <h1 class="chat-welcome__title">
             想了解公司哪项制度？
           </h1>
-          <p class="chat-welcome__text">
-            系统会先检索制度知识库、生成回答，再逐条核验每个结论是否有原文证据，核验完成后一次性展示结果。
-            需要时模型还会调用工具查询报销单、业务记录或提交修改，每次调用都经工具网关按身份、审批和回答核验结果把关。
-          </p>
-          <router-link
-            class="chat-welcome__kb"
-            to="/knowledge"
+          <div class="chat-welcome__examples">
+            <button
+              v-for="item in visibleExamples"
+              :key="item.question"
+              type="button"
+              class="chat-chip"
+              :title="`${item.question}\n${exampleTitle(item)}`"
+              @click="useExample(item)"
+            >
+              {{ item.question }}
+            </button>
+          </div>
+          <button
+            v-if="examplePageCount > 1"
+            type="button"
+            class="chat-welcome__more"
+            @click="nextExamples"
           >
-            查看或上传知识库资料 →
-          </router-link>
+            换一批
+          </button>
         </div>
 
         <template
@@ -280,9 +335,9 @@ onBeforeUnmount(() => {
           >
             <div class="chat-question">
               <span
-                v-if="message.user && message.user !== 'user'"
+                v-if="questionNote(message)"
                 class="chat-question__user"
-              >以{{ labelText(DEMO_USER, message.user) }}身份提问</span>
+              >{{ questionNote(message) }}</span>
               <div class="chat-bubble">{{ message.text }}</div>
             </div>
           </div>
@@ -391,6 +446,19 @@ onBeforeUnmount(() => {
 
     <div class="chat-dock">
       <div class="chat-column">
+        <div
+          v-if="activeTestOptionsText"
+          class="chat-test-bar"
+        >
+          <span>测试选项：{{ activeTestOptionsText }}</span>
+          <button
+            type="button"
+            class="chat-test-bar__clear"
+            @click="resetTestOptions"
+          >
+            清除
+          </button>
+        </div>
         <ChatComposer
           ref="composerRef"
           v-model="input"
@@ -398,23 +466,16 @@ onBeforeUnmount(() => {
           :pending="chatSession.pending"
           :placeholder="isEmpty ? '输入你的问题，例如：试用期员工有年假吗？' : '继续提问…'"
           @submit="submit"
-        />
-        <div
-          v-if="isEmpty"
-          class="chat-welcome__examples"
         >
-          <button
-            v-for="q in EXAMPLE_QUESTIONS"
-            :key="q"
-            type="button"
-            class="chat-chip"
-            @click="useExample(q)"
+          <template
+            v-if="testOptionsEnabled()"
+            #tools
           >
-            {{ q }}
-          </button>
-        </div>
+            <ChatTestTools />
+          </template>
+        </ChatComposer>
         <p
-          v-else
+          v-if="!isEmpty"
           class="chat-footnote"
         >
           绿色下划线为有证据的结论，黄色标注为证据不足，点击可查看原文。
@@ -597,43 +658,43 @@ onBeforeUnmount(() => {
   color: var(--el-text-color-primary);
 }
 
-.chat-welcome__text {
-  max-width: 560px;
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.8;
-  color: var(--el-text-color-secondary);
-}
-
-.chat-welcome__kb {
-  margin-top: 8px;
-  font-size: 13px;
-  color: var(--el-color-primary);
-  text-decoration: none;
-}
-
-.chat-welcome__kb:hover {
-  text-decoration: underline;
-}
-
 .chat-welcome__examples {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  margin-top: 18px;
 }
 
 .chat-chip {
-  padding: 7px 14px;
+  overflow: hidden;
+  padding: 10px 16px;
   font: inherit;
   font-size: 13px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--el-text-color-regular);
   background-color: #fff;
-  border: 1px solid var(--el-border-color);
-  border-radius: 999px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 12px;
   cursor: pointer;
   transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.chat-welcome__more {
+  margin-top: 10px;
+  padding: 2px 6px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.chat-welcome__more:hover {
+  color: var(--el-color-primary);
 }
 
 .chat-chip:hover {
@@ -783,6 +844,29 @@ onBeforeUnmount(() => {
 .chat-dock {
   flex: none;
   padding: 8px 0 16px;
+}
+
+/* v1.9：生效中的测试选项，淡色一行，不加底色 */
+.chat-test-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px 18px;
+  font-size: 12px;
+  color: var(--el-color-primary);
+}
+
+.chat-test-bar__clear {
+  padding: 0;
+  font: inherit;
+  color: var(--el-text-color-secondary);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.chat-test-bar__clear:hover {
+  color: var(--el-color-primary);
 }
 
 .chat-footnote {
