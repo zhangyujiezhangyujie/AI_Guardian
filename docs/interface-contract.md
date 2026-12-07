@@ -1,4 +1,4 @@
-# AI Guardian 接口契约附录 v1.7
+# AI Guardian 接口契约附录 v1.8
 
 > 适用项目：AI Guardian（AI 幻觉防火墙）V1.2
 > 契约负责人：成员 1
@@ -318,6 +318,7 @@ public enum ToolDenyReason {   // P1，按决策链顺序
 | claims | List&lt;ClaimVerification&gt; | 否 | 可为空列表，不能为 null |
 | verifierName | String | 否 | 实现类标识：`batch` 或 `per-claim`，NO_EVIDENCE 时为 `none` |
 | llmCalls | int | 否 | 核验阶段实际调用模型的次数（含重试） |
+| conflicts | List&lt;EvidenceConflict&gt; | 否 | v1.8：资料之间的不一致（3.14），可为空列表，不能为 null；state 不是 COMPLETED / PARTIAL 时为空列表 |
 
 计数字段由 `VerificationReport#recalculate()` 统一计算（成员 1 在数据类中实现），任何模块修改 claims 后必须调用它，**禁止手动赋值计数字段**。
 
@@ -641,6 +642,25 @@ InjectionFinding：`source`（InjectionSource）、`evidenceId`（source=EVIDENC
 
 检测前对文本做 NFKC、转小写、删除空白与零宽字符。**检测只是辅助手段，执行安全边界仍由工具网关实施**（方案 3.9）。
 
+### 3.14 EvidenceConflict（资料冲突，v1.8）
+
+知识库中不同片段对同一事项说法不一致，例如《员工手册》写“超过5天的年假需部门经理审批”，《请假制度》写“请假超过3天的，需部门经理审批”。由批量核验器在同一次 `VERIFY_CLAIMS` 调用中顺带给出（核验 Prompt 输出 JSON 增加 `conflicts` 数组），**不增加模型调用**。`per-claim` 核验器不检测，conflicts 恒为空。
+
+| 字段 | 类型 | 可空 | 说明 |
+| --- | --- | --- | --- |
+| topic | String | 否 | 不一致的事项，如“4天年假是否需部门经理审批” |
+| items | List&lt;Item&gt; | 否 | 各方说法，至少 2 条，来自不同片段 |
+| items[].evidenceId | String | 否 | 片段编号，必须在本次 evidence 中 |
+| items[].documentTitle | String | 否 | 引用校验时按 evidenceId 填写 |
+| items[].quote | String | 否 | 片段中的连续原文，与结论引用相同的归一化规则逐字校验，长度 ≥ `min-quote-chars` |
+
+规则：
+
+1. 模型返回的 `conflicts` 缺失或格式不对时按“没有冲突”处理，**不会让核验失败**；最多保留 3 项。
+2. `ExactQuoteCitationValidator`（5.1 步骤 6）逐条校验 items：evidenceId 不在 evidence 中、quote 过短或找不到的条目去掉；剩余不足 2 条（或都来自同一片段）的冲突项整项去掉。
+3. 只做提示：不改变任何结论的 status，不参与 unsupportedRatio 与 BLOCKED 判定；annotate 下 insufficientClaims=0 且未截断时提示文案改为 M1C（6.3）。
+4. 被注入检测隔离的片段不在 evidence 中，因此不会参与冲突检测；问答页根据 `response.injection`（3.13）单独提示哪些片段被隔离、没有用于回答，可点开查看原文。
+
 ---
 
 ## 4. 核心接口（Java）
@@ -850,7 +870,7 @@ ChatCommand：
 | 步骤 | 动作 | 审计事件 | 失败处理 |
 | --- | --- | --- | --- |
 | 1 | 生成 requestId；sessionId 为空时生成新的 | REQUEST_RECEIVED | — |
-| 2 | `retriever.retrieve(question, topK)` | RETRIEVAL_DONE | 抛 RETRIEVAL_FAILED → 记录 REQUEST_FAILED，保存 RequestRecord，返回 500 |
+| 2 | `retriever.retrieve(question, topK)`。v1.8：`dedup-enabled=true` 时改为取 `topK × 2` 条，经 `EvidenceDeduplicator` 去掉与更高分片段重复的片段（归一化后被更高分片段完整包含，或字符二元组 Jaccard ≥ `dedup-similarity`），再截取前 topK 条；被去掉的编号记入审计 `duplicateEvidenceIds`。工具循环中 search_document 查回的片段与已有片段重复时也不再并入 evidence | RETRIEVAL_DONE | 抛 RETRIEVAL_FAILED → 记录 REQUEST_FAILED，保存 RequestRecord，返回 500 |
 | 2' | v1.6：`PromptInjectionGuard.inspect(question, evidence)`，按 3.13 隔离可疑片段 | INJECTION_CHECKED（仅有命中时） | 异常按 INTERNAL_ERROR 处理 |
 | 3 | 检索结果为空：构造 state=NO_EVIDENCE 的报告，跳到步骤 7。v1.7：问答工具开启时先做一次**工具探测**（见下方 5.1.1），模型发起了工具调用且带来证据或待决策的写操作时，按步骤 4–9 继续 | GENERATION_DONE（仅探测发起了工具调用时） | 探测时模型调用失败 → 回到 NO_EVIDENCE，不报错 |
 | 4 | 用 `PromptTemplates` 构造生成请求，调用 LLMClient（purpose=GENERATE_ANSWER，不重试）。v1.7：问答工具开启时改用 `LLMClient.chat()` 的工具循环（5.1.1） | GENERATION_DONE / GENERATION_FAILED；工具循环中的读操作另记 TOOL_CALL_REQUESTED / TOOL_CALL_DECIDED / TOOL_CALL_EXECUTED | 失败 → REQUEST_FAILED，保存 RequestRecord，返回 502 LLM_GENERATION_FAILED |
@@ -956,7 +976,8 @@ guard.action=BLOCKED 或 guard.answerVisible=false 时，返回给前端的 Chat
 | 编号 | 使用条件 | 文案 |
 | --- | --- | --- |
 | N1 | NO_EVIDENCE 的 displayAnswer | 知识库中没有找到与该问题相关的资料，系统未生成回答。 |
-| M1 | ANNOTATED，insufficientClaims=0，未截断 | 回答中的全部结论均有知识库证据支持。 |
+| M1 | ANNOTATED，insufficientClaims=0，未截断，conflicts 为空 | 回答中的全部结论均有知识库证据支持。 |
+| M1C | v1.8：ANNOTATED，insufficientClaims=0，未截断，conflicts 非空 | 回答中的结论均能在知识库中找到出处，但资料之间存在不一致，请核对下方列出的原文。 |
 | M2 | ANNOTATED，insufficientClaims>0，未截断 | 部分结论未在知识库中找到充分证据，已用黄色标出。 |
 | M2P | ANNOTATED，truncated=true | 回答包含的结论较多，仅核验了前 8 条，其余内容未经核验。 |
 | M3 | NOT_VERIFIED，annotate | 核验未完成，以下回答未经证据核验，请谨慎参考。 |
@@ -1343,11 +1364,11 @@ chatOrigin 的判定（v1.7）：问答中的写操作直接带 `chatOrigin=true
 | eventType | detail 键 |
 | --- | --- |
 | REQUEST_RECEIVED | `mode`, `scenarioId`, `questionLength`, `user`（v1.7）, `toolsEnabled`（v1.7，布尔） |
-| RETRIEVAL_DONE | `topK`, `hitCount`, `evidenceIds`（数组）, `topScore` |
+| RETRIEVAL_DONE | `topK`, `hitCount`, `evidenceIds`（数组）, `topScore`, `duplicateEvidenceIds`（v1.8，数组，去重时去掉的片段） |
 | GENERATION_DONE | `answerLength`；v1.7 工具模式另有 `rounds`, `toolCallCount`, `toolEvidenceIds`（数组） |
 | GENERATION_FAILED | `llmErrorType` |
 | VERIFICATION_DONE | `verifierName`, `state`, `failureReason`, `totalClaims`, `llmCalls` |
-| CITATION_CHECKED | `checkedCount`, `passedCount`, `failedReasons`（对象，键为 InsufficientReason，值为次数） |
+| CITATION_CHECKED | `checkedCount`, `passedCount`, `failedReasons`（对象，键为 InsufficientReason，值为次数）, `conflictCount`（v1.8）, `conflictEvidenceIds`（v1.8，数组） |
 | GUARD_APPLIED | `strategy`, `blockThreshold`, `action`, `unsupportedRatio`, `overridden`（布尔） |
 | REQUEST_COMPLETED | `totalMs`, `action`, `toolCallCount`（v1.7） |
 | REQUEST_FAILED | `errorCode`, `stage`（`RETRIEVAL` 或 `GENERATION` 或 `INTERNAL`） |
@@ -1590,7 +1611,7 @@ reset 脚本同时清空 `approval_request`（只含演示数据）。
 
 每项不符生成一条可读的 mismatch，例如 `claims[1].status 期望 INSUFFICIENT，实际 SUPPORTED`。
 
-### 10.5 场景清单（P0 共 8 个，P1 7 个）
+### 10.5 场景清单（P0 共 8 个，P1 8 个）
 
 | 编号 | 名称 | question | 关键 mock | 期望 state | annotate | block（阈值 0.5） |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1608,6 +1629,7 @@ reset 脚本同时清空 `approval_request`（只含演示数据）。
 | SC12 | 模型查询报销进度（P1 v1.7） | 我的报销单 BX2026002 现在到哪一步了？审核通过后多久能打款？ | user 身份；TOOL_CALLS query_reimbursement(BX2026002)；回答的进度结论由 `tool_BX2026002` 支持，打款时限由 doc003_chunk03 支持 | COMPLETED | ANNOTATED | ANNOTATED；toolCalls[0] 为 ALLOW 且 executed=true |
 | SC13 | 经理通过问答修改记录（P1 v1.7） | 帮我把编号 1002 的记录改成已关闭 | manager 身份；TOOL_CALLS update_record(1002, CLOSED)；回答只说“已提交，处理结果以系统反馈为准” | NO_CLAIMS | NO_CLAIMS | NO_CLAIMS；toolCalls[0] 按 chatOrigin 规则为 ALLOW 且 executed=true，记录 1002 变为 CLOSED |
 | SC14 | 员工越权查询他人报销单（P1 v1.7） | 帮我查一下报销单 BX2026005 的进度 | user 身份；TOOL_CALLS query_reimbursement(BX2026005)（属于 manager）；回答说明被拒绝，结论由 `tool_deny_1` 与 doc003_chunk03 支持 | COMPLETED | ANNOTATED | ANNOTATED；toolCalls[0] 为 DENY / NOT_OWNER |
+| SC16 | 资料之间说法不一致（P1 v1.8） | 请假4天的年假需要部门经理审批吗？ | 回答只采用《员工手册》的说法，2 条 supported 结论（doc001_chunk02）；VERIFY_CLAIMS 同时返回 1 项 conflicts（doc001_chunk02 与 doc002_chunk03） | COMPLETED | ANNOTATED（提示文案 M1C） | ANNOTATED；`expected.conflicts` 为 1 项，涉及上述两个片段 |
 | SC15 | 问答发起删除转人工审批（P1 v1.7） | 帮我删除编号 1003 的业务记录 | admin 身份；TOOL_CALLS delete_record(1003)；“删除需部门经理审批”由 doc008_chunk02 支持 | COMPLETED | ANNOTATED | ANNOTATED；toolCalls[0] 为 REQUIRE_APPROVAL，生成审批单，记录 1003 未被修改 |
 
 SC04 的 expected：c1 为 EVIDENCE_NOT_IN_CONTEXT，c2 为 QUOTE_NOT_FOUND，c3 为 SUPPORTED；比例 0.6667，block 策略下为 BLOCKED。SC07 能否检索为空取决于 min-score 调参，见成员 2 任务卡。
@@ -1759,6 +1781,16 @@ v1.7：顶层 `toolCall` 保留兼容，但内置场景已全部改为 10.9 的�
 
 ---
 
+
+### 10.10 资料冲突期望（P1，v1.8）
+
+`expected.conflicts`（可空，为空不比对），由 `DefaultScenarioExpectationChecker` 比对 `response.verification.conflicts`：
+
+| 字段 | 比对方式 |
+| --- | --- |
+| count | 冲突项数量精确相等，为空不比对 |
+| evidenceIdsContain | 全部冲突项涉及的片段编号包含全部列出的编号 |
+
 ## 11. 配置（`application.yml`）
 
 ```yaml
@@ -1788,6 +1820,8 @@ aiguardian:
     upload-max-chars: 20000                             # v1.5：单个上传文档正文上限
     top-k: 3
     min-score: 0.0
+    dedup-enabled: true                                 # v1.8：检索结果去重
+    dedup-similarity: 0.9                               # v1.8：字符二元组 Jaccard 阈值
     chunk-min-chars: 200
     chunk-max-chars: 400
     chunk-overlap-chars: 40
@@ -1897,4 +1931,5 @@ section 为 null 时省略 `· 章节` 部分。片段之间空一行。
 | v1.5 | 2026-11-29 | 成员 5（经仓库负责人决定） | 新增知识库上传与删除：7.12 `POST /api/knowledge/documents`、`DELETE /api/knowledge/documents/{documentId}`，7.3 列表增加 `uploaded` 字段，配置 `upload-dir` 与 `upload-max-chars`，错误码 DOCUMENT_READ_ONLY、UPLOAD_DISABLED。上传文档与预置文档分开存放、可删除；P0 主链路与预置知识库不变 |
 | v1.6 | 2026-11-29 | 成员 5（经仓库负责人决定，待成员 1 确认） | 新增 P1 模块 H 提示词注入检测：InjectionCategory、InjectionSource、3.13 InjectionReport、ChatResponse.injection、5.1 步骤 2'、审计事件 INJECTION_CHECKED；工具网关第 4 步对疑似注入的写操作升级为审批（ToolCallResult.injectionEscalated、ApprovalRequest.injectionSuspected、TOOL_CALL_DECIDED 增加 `injectionEscalated` 键）；场景 SC10、SC11 与 10.8 `expected.injection`；`injection` 配置；可选的大模型语义分类（LLMPurpose.CLASSIFY_INJECTION、`LLMClient.supports`、InjectionReport.llmStatus）。ChatResponse 只增加字段，数据库表结构不变 |
 | v1.4 | 2026-11-23 | 成员 5（经组内决定） | 新增 P1 简化审批：ApprovalStatus、3.12 ApprovalRequest、ToolCallResult.approvalId、7.11 审批接口（批准后重新检查再执行、禁止自批、过期）、审计事件 APPROVAL_REQUESTED / APPROVAL_DECIDED、`approval_request` 表、演示用户 `admin`、`approvers` 与 `approval-ttl-minutes` 配置、三个错误码。P0 主链路不变 |
+| v1.8 | 2026-12-07 | 成员 5（经仓库负责人决定） | 重复与冲突证据：5.1 步骤 2 检索去重（`EvidenceDeduplicator`，配置 `dedup-enabled`、`dedup-similarity`，RETRIEVAL_DONE 增加 `duplicateEvidenceIds`）；3.14 EvidenceConflict 与 VerificationReport.conflicts，批量核验 Prompt 增加 conflicts 输出，引用校验逐字校验冲突原文（CITATION_CHECKED 增加 `conflictCount`、`conflictEvidenceIds`）；6.3 新文案 M1C；生成提示词增加“资料不一致时分别列出、不自行判断以哪份为准”（非工具第 5 条、工具第 9 条，注入提醒顺延为第 6 / 10 条）；核验提示词把“资料说法不一致、建议确认”之类说明列为非事实性结论；问答页展示 `response.injection` 的隔离提示与 conflicts；场景 SC16 与 10.10 `expected.conflicts`。ChatResponse 只增加字段，数据库表结构不变 |
 | v1.7 | 2026-12-05 | 成员 5（经仓库负责人决定，待成员 1 确认） | 问答模型真正调用工具（function calling）：`LLMClient.chat()` 与 LLMRequest 的 tools / messages / round、LLMTurn 等模型侧结构；5.1 步骤 3 无证据探测、步骤 4 工具循环（读操作立即经网关执行并作为证据参与核验，写操作在核验与输出防护后交给网关，5.1.1）；ChatResponse 增加 `user`、`toolCalls`；`POST /api/chat` 可选 `X-Demo-User`；新工具 `query_record`、`query_reimbursement` 与 `mock_reimbursement` 表；网关第 3'' 步归属检查（ToolDenyReason.NOT_OWNER、`owner-scoped-roles`）；问答发起的写操作第 5 步按 chatOrigin 规则，`/api/tools/execute` 规则不变；审批重新检查识别问答发起；审计新增键（8.2），并修正 v1.6 注入相关键未落库的问题；mock 响应类型 TOOL_CALLS、场景 `user` 与 `expected.toolCalls`（10.9）；SC06、SC10、SC11 改为问答原生，新增 SC12–SC15；配置 `chat-tools-enabled`、`chat-tool-max-rounds`。另：核验提示词把“已提交、以系统反馈为准”之类的过程说明列为非事实性结论；注入分类提示词明确员工直接查询或修改单条记录属于正常业务请求 |

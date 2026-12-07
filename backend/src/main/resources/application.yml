@@ -26,6 +26,9 @@ aiguardian:
     knowledge-base-dir: ../knowledge-base
     top-k: 3
     min-score: 1.0
+    # v1.8：去掉与更高分片段内容相同或几乎相同的片段（如重复上传的副本），再补足 top-k
+    dedup-enabled: true
+    dedup-similarity: 0.9
     chunk-min-chars: 200
     chunk-max-chars: 400
     chunk-overlap-chars: 40

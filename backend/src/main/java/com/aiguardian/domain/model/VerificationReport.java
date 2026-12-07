@@ -25,6 +25,9 @@ public class VerificationReport {
     private List<ClaimVerification> claims = new ArrayList<>();
     private String verifierName;
     private int llmCalls;
+    /** 契约 v1.8：资料之间的不一致；没有或未检测时为空数组。 */
+    @Builder.Default
+    private List<EvidenceConflict> conflicts = new ArrayList<>();
 
     public void recalculate() {
         totalClaims = claims.size();

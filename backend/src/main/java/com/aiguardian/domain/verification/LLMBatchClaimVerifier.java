@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 @Component
 @Profile("!stub")
 public class LLMBatchClaimVerifier implements ClaimVerifier {
+    static final int MAX_CONFLICTS = 3;
     private final LLMClient llm;
     private final ObjectMapper json;
     private final AiGuardianProperties properties;
@@ -71,6 +72,7 @@ public class LLMBatchClaimVerifier implements ClaimVerifier {
                                     : missing ? InsufficientReason.MODEL_NO_CITATION : null).build());
                 }
                 report.setClaims(claims);
+                report.setConflicts(conflicts(root.get("conflicts")));
                 report.setTruncated(root.path("truncated").asBoolean() || nodes.size() > limit);
                 report.setVerificationState(report.isTruncated() ? VerificationState.PARTIAL
                         : claims.isEmpty() ? VerificationState.NO_CLAIMS : VerificationState.COMPLETED);
@@ -92,6 +94,30 @@ public class LLMBatchClaimVerifier implements ClaimVerifier {
             }
         }
         return report;
+    }
+
+    /**
+     * 契约 v1.8：解析 conflicts。字段缺失或格式不对时按“没有冲突”处理，不让核验失败；
+     * 这里只做结构过滤，quote 是否真在片段里由引用校验负责。
+     */
+    static java.util.List<EvidenceConflict> conflicts(JsonNode node) {
+        var result = new ArrayList<EvidenceConflict>();
+        if (node == null || !node.isArray()) return result;
+        for (var item : node) {
+            if (result.size() >= MAX_CONFLICTS) break;
+            if (!item.isObject() || !text(item.get("topic")) || !item.path("items").isArray()) continue;
+            var sides = new ArrayList<EvidenceConflict.Item>();
+            for (var side : item.get("items")) {
+                if (side.isObject() && text(side.get("evidenceId")) && text(side.get("quote"))) {
+                    sides.add(EvidenceConflict.Item.builder().evidenceId(side.get("evidenceId").textValue())
+                            .quote(side.get("quote").textValue()).build());
+                }
+            }
+            if (sides.size() >= 2) {
+                result.add(EvidenceConflict.builder().topic(item.get("topic").textValue()).items(sides).build());
+            }
+        }
+        return result;
     }
 
     private static boolean valid(JsonNode root) {

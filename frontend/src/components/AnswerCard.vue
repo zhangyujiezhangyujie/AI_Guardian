@@ -7,6 +7,8 @@ import HighlightedAnswer from './HighlightedAnswer.vue'
 import ClaimTable from './ClaimTable.vue'
 import EvidenceDrawer from './EvidenceDrawer.vue'
 import TimingBar from './TimingBar.vue'
+import ConflictPanel from './ConflictPanel.vue'
+import InjectionNotice from './InjectionNotice.vue'
 import { VERIFICATION_FAILURE_REASON, labelText } from '@/constants/labels'
 import { resolveAnswerView } from '@/utils/answerView'
 
@@ -35,6 +37,11 @@ const props = defineProps({
   claimsOpen: {
     type: Boolean,
     default: true
+  },
+  // v1.8：问答页显示注入隔离提示；演示页已有自己的注入提示，默认不显示
+  showInjection: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -45,6 +52,9 @@ const guard = computed(() => props.response.guard)
 const verification = computed(() => props.response.verification)
 
 const claims = computed(() => verification.value.claims || [])
+
+// v1.8：资料之间的不一致（核验完成且引用校验通过的才会返回）
+const conflicts = computed(() => verification.value.conflicts || [])
 
 const claimsTitle = computed(() => {
   const v = verification.value
@@ -67,6 +77,7 @@ const drawerEvidenceId = ref(null)
 const drawerQuote = ref(null)
 
 function openEvidence(claim) {
+  // claim 也可以是 { evidenceId, quote }（资料冲突、被隔离片段）
   drawerEvidenceId.value = claim.evidenceId
   drawerQuote.value = claim.quote
   drawerVisible.value = true
@@ -95,6 +106,12 @@ function openEvidence(claim) {
     <GuardBanner
       :guard="guard"
       :type="view.bannerType"
+    />
+
+    <InjectionNotice
+      v-if="showInjection"
+      :injection="response.injection"
+      @open-evidence="openEvidence"
     />
 
     <div
@@ -141,6 +158,12 @@ function openEvidence(claim) {
         :highlight="false"
       />
     </div>
+
+    <ConflictPanel
+      v-if="view.showClaims && conflicts.length > 0"
+      :conflicts="conflicts"
+      @open-evidence="openEvidence"
+    />
 
     <el-collapse
       v-if="view.showClaims && claims.length > 0"

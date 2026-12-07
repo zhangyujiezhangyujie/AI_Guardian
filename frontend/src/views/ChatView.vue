@@ -310,6 +310,7 @@ onBeforeUnmount(() => {
                 :response="message.response"
                 :show-request-id="false"
                 :claims-open="claimsOpen(message.response)"
+                show-injection
                 flat
               />
               <ChatToolCalls
