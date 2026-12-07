@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { nextTick } from 'vue'
+
 import { mount } from './helpers/mount'
 import AnswerCard from '../src/components/AnswerCard.vue'
 import { CASES } from '../src/mock/fixtures/cases'
@@ -133,5 +135,61 @@ describe('AnswerCard', () => {
     const notice = mounted.el.querySelector('.injection-notice')
     expect(notice.textContent).toContain('已隔离')
     expect(notice.querySelector('.injection-notice__id').textContent.trim()).toBe('up001_chunk01')
+  })
+  it('问答页 collapseNotices：注入与冲突收进默认收起的提示列表，点开列表再点某一项看详细内容', async () => {
+    const built = buildExchange(CASES.allSupported, { strategy: 'annotate' })
+    const response = structuredClone(built.response)
+    response.injection = {
+      detected: true,
+      questionFlagged: false,
+      quarantinedEvidenceIds: ['up001_chunk01'],
+      message: '有 1 个资料片段疑似包含提示词注入，已隔离，未用于生成和核验回答。'
+    }
+    response.verification.conflicts = [{
+      topic: '年假天数',
+      items: [
+        { evidenceId: 'doc001_chunk02', documentTitle: '员工手册', quote: '正式员工每年享有15天带薪年假' },
+        { evidenceId: 'up002_chunk01', documentTitle: '年假补充说明', quote: '员工每年享有 5 天带薪年假。' }
+      ]
+    }]
+    mounted = await mount(AnswerCard, { response, showInjection: true, collapseNotices: true })
+    const el = mounted.el
+
+    // 默认收起：不平铺卡片，只有“2 条提示”和红、黄两个圆点
+    expect(el.querySelector('.conflict-panel')).toBeNull()
+    expect(el.querySelector('.injection-notice')).toBeNull()
+    expect(el.querySelector('.answer-notices__toggle').textContent).toContain('2 条提示')
+    expect(el.querySelectorAll('.answer-notices__dots .answer-notices__dot--danger')).toHaveLength(1)
+    expect(el.querySelectorAll('.answer-notices__dots .answer-notices__dot--warning')).toHaveLength(1)
+
+    // 展开：每项一行简短说明，详细内容仍收起
+    el.querySelector('.answer-notices__toggle').click()
+    await nextTick()
+    const rows = el.querySelectorAll('.answer-notices__row')
+    expect(rows).toHaveLength(2)
+    expect(rows[0].textContent).toContain('有 1 个资料片段疑似提示词注入，已隔离')
+    expect(rows[1].textContent).toContain('资料说法不一致：年假天数')
+    expect(el.querySelector('.answer-notices__detail')).toBeNull()
+
+    // 点冲突项：显示双方原文（不重复标题），再点一次收起
+    rows[1].click()
+    await nextTick()
+    const detail = el.querySelector('.answer-notices__detail')
+    expect(detail.textContent).toContain('《年假补充说明》')
+    expect(detail.textContent).not.toContain('资料之间存在不一致')
+    rows[1].click()
+    await nextTick()
+    expect(el.querySelector('.answer-notices__detail')).toBeNull()
+
+    // 点注入项：列出被隔离的片段
+    rows[0].click()
+    await nextTick()
+    expect(el.querySelector('.answer-notices__detail .injection-notice__id').textContent.trim()).toBe('up001_chunk01')
+  })
+
+  it('collapseNotices：没有注入和冲突时不显示提示列表', async () => {
+    const built = buildExchange(CASES.allSupported, { strategy: 'annotate' })
+    mounted = await mount(AnswerCard, { response: built.response, showInjection: true, collapseNotices: true })
+    expect(mounted.el.querySelector('.answer-notices')).toBeNull()
   })
 })

@@ -9,6 +9,11 @@ const props = defineProps({
   injection: {
     type: Object,
     default: null
+  },
+  // 收进提示列表时只显示内容，不要标题和外框
+  bare: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -23,8 +28,12 @@ const visible = computed(() => Boolean(props.injection?.detected))
   <div
     v-if="visible"
     class="injection-notice"
+    :class="{ 'injection-notice--bare': bare }"
   >
-    <div class="injection-notice__title">
+    <div
+      v-if="!bare"
+      class="injection-notice__title"
+    >
       检测到疑似提示词注入
     </div>
     <div class="injection-notice__text">
@@ -59,6 +68,12 @@ const visible = computed(() => Boolean(props.injection?.detected))
   font-size: 14px;
   line-height: 1.7;
   color: var(--el-text-color-regular);
+}
+
+.injection-notice--bare {
+  padding: 0;
+  border: none;
+  background: none;
 }
 
 .injection-notice__title {
