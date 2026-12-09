@@ -93,7 +93,7 @@ describe('ChatView', () => {
     expect(mounted.el.querySelector('.chat-welcome')).not.toBeNull()
     mounted.el.querySelector('.chat-welcome__examples .chat-chip').click()
     await flush()
-    expect(textarea().value).toBe('公司正式员工一年有多少天年假？')
+    expect(textarea().value).toBe(EXAMPLE_QUESTIONS[0].question)
     expect(sendQuestion).not.toHaveBeenCalled()
   })
 
